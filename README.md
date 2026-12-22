@@ -2,6 +2,26 @@
 
 BrianOS is a complete, macOS-inspired Linux desktop for **Arch Linux and Arch-based systems**. It includes a Liquid Glass shell, Dynamic Island, Control Center, Settings, Finder, Spotlight, widgets, an App Store and a one-command installer.
 
+## Screenshots
+
+### Control Center
+
+![BrianOS Control Center with Wi-Fi, Bluetooth, Focus, media, display and sound tiles](docs/screenshots/control-center.jpg)
+
+*Control Center: a glass panel with Wi-Fi, Bluetooth, Focus, media playback, display and sound sliders, quick toggles and the Edit Controls button. The top menu bar, Dynamic Island and Dock stay visible.*
+
+### Launchpad (Applications)
+
+![BrianOS Launchpad with an applications grid and category filters](docs/screenshots/launchpad.jpg)
+
+*Launchpad: search all applications, filter by category (All, Social media, Internet, Development, Audio, Video, System, Utilities) and open apps from a glass grid over the wallpaper.*
+
+### Settings and Calculator
+
+![BrianOS Settings About page and the Calculator app side by side](docs/screenshots/settings-about-calculator.jpg)
+
+*Settings and Calculator: the Settings app open on the About page with the laptop card, computer information (model, processor, memory) and sidebar sections. The Calculator app is open beside it with a glass keypad. Both use the Liquid Glass window material.*
+
 ## Installation on Arch Linux
 
 Open a terminal as your normal user (not root) and run:
