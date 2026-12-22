@@ -13,7 +13,7 @@ Singleton {
  function item(label,mods,key,action,disabled){return {label:I18n.tr(label),mods:mods,key:key,desktopAction:action || '',disabled:!!disabled}}
  function path(label,value){return command(label,['rice-file-manager',value])}
  readonly property var applicationMenu:[
-  command('About BrianOS',['xdg-open','https://github.com/jaysanthosh/BrianOS']),
+  command('About BrianOS',['xdg-open','https://github.com/jaysanthosh/Brian-dots']),
   command('Settings…',['gapplication','action','org.gnome.Nautilus','preferences']),
   {separator:true},{label:I18n.tr('Desktop & Dock Settings…'),finderAction:'settings'}
  ]
@@ -60,7 +60,7 @@ Singleton {
    item('Next Tab','CTRL','Page_Down','',desktop),item('Previous Tab','CTRL','Page_Up','',desktop)
   ]},
   {label:I18n.tr('Help'),items:[
-   command('BrianOS Help',['xdg-open','https://github.com/jaysanthosh/BrianOS#readme']),
+   command('BrianOS Help',['xdg-open','https://github.com/jaysanthosh/Brian-dots#readme']),
    command('Files Help',['xdg-open','help:gnome-help/files'])
   ]}
  ]

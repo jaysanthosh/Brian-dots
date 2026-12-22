@@ -16,7 +16,7 @@ A recaptura de 12 de dezembro usa o BrianOS de `e74dc964`, com a galeria de widg
 
 - [Uso de apps](../../website/assets/usage.mp4) e [tour pelos ajustes e editor nativo da Central de Controle](../../website/assets/preferences.mp4), com [barra de menus](../../website/assets/menu-bar.webp?v=ac9bc40021f9) e [drives em nuvem](../../website/assets/drives.webp?v=f5dc88e324b6). A conta Alex e os períodos de uso são dados de demonstração. A tela de conexão mostra os provedores disponíveis sem vincular uma conta real.
 
-[Explore a apresentação interativa](https://github.com/jaysanthosh/BrianOS/pt.html). A página agrupa loops por função, com autoplay silencioso em viewport, seletores acessíveis, diálogos e preferência de movimento reduzido.
+[Explore a apresentação interativa](https://github.com/jaysanthosh/Brian-dots/pt.html). A página agrupa loops por função, com autoplay silencioso em viewport, seletores acessíveis, diálogos e preferência de movimento reduzido.
 
 - Ilha: [música](../../website/assets/music-expanded.mp4), [personalização](../../website/assets/widget-editor.mp4), [catálogo](../../website/assets/widget-catalog.mp4), [clima](../../website/assets/weather.mp4), [foco](../../website/assets/focus.mp4), [notas](../../website/assets/notes.mp4), [áudio](../../website/assets/audio.mp4), [clipboard](../../website/assets/clipboard.mp4).
 - Integrações: [chamada Discord](../../website/assets/discord-call.mp4), [Playing Next do Spotify](../../website/assets/spotify-queue.mp4). Participantes, faixas e eventos são fictícios; a reordenação demonstrada passa pela ponte local e nenhuma chamada externa é feita.

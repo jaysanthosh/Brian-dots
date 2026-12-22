@@ -139,8 +139,8 @@ preview local aprovado não comprova o resultado publicado.
 
 ## Publicação autorizada
 
-O destino oficial é a branch `main` de `jaysanthosh/BrianOS` e de
-`jaysanthosh/BrianOS.github.io`, com hospedagem em GitHub Pages, sem Cloudflare.
+O destino oficial é a branch `main` de `jaysanthosh/Brian-dots` e de
+`jaysanthosh/Brian-dots.github.io`, com hospedagem em GitHub Pages, sem Cloudflare.
 Revise o diff e os artefatos antes de publicar e preserve alterações alheias.
 Nunca envie backups, configurações privadas, credenciais, caminhos pessoais ou
 arquivos auxiliares locais privados. Registre revisão, validações e URLs somente
@@ -162,7 +162,7 @@ pedido. Aliases e wallpapers de versões antigas, áudio Snowfall, adaptações 
 protocolo, alterações da cópia QML e a saída nominal de 120 Hz não descrevem a
 captura atual. Os relatórios `showcase-*-validation.json` descrevem a versão anterior.
 
-Consulte o [histórico deste documento](https://github.com/jaysanthosh/BrianOS/commits/main/docs/presentation/PRODUCTION.md)
+Consulte o [histórico deste documento](https://github.com/jaysanthosh/Brian-dots/commits/main/docs/presentation/PRODUCTION.md)
 para recuperar o roteiro arquivado completo. Os comandos do build Astro descritos
 acima continuam documentados separadamente por serem úteis ao site atual. Nenhum
 helper local privado é apresentado aqui como script atual versionado.

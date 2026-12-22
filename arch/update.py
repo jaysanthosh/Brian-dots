@@ -22,12 +22,12 @@ ROOT = HOME / '.local/share/brianos'
 STATE = HOME / '.local/state/brianos-arch'
 UPDATES = STATE / 'updates'
 RECORD = STATE / 'installation.json'
-REPOSITORY = 'https://github.com/jaysanthosh/BrianOS.git'
+REPOSITORY = 'https://github.com/jaysanthosh/Brian-dots.git'
 NIX = ['nix', '--extra-experimental-features', 'nix-command flakes']
 BUSY = ('checking', 'downloading', 'validating', 'applying')
 CACHE_URL = ''
 CACHE_KEY = ''
-RELEASES = 'https://github.com/jaysanthosh/BrianOS/releases/download/arch-'
+RELEASES = 'https://github.com/jaysanthosh/Brian-dots/releases/download/arch-'
 STORE = Path('/nix/store')
 NIX_CONF_DIR = Path('/etc/nix')
 # The trusted cache file, its include in nix.conf and a daemon reload, as root.
@@ -124,7 +124,7 @@ def status():
 
 def remote_revision():
     # Only the upstream branch can select a revision.
-    request = urllib.request.Request('https://api.github.com/repos/jaysanthosh/BrianOS/commits/main',
+    request = urllib.request.Request('https://api.github.com/repos/jaysanthosh/Brian-dots/commits/main',
                                      headers={'Accept': 'application/vnd.github.sha', 'User-Agent': 'BrianOS-Updater'})
     try:
         with urllib.request.urlopen(request, timeout=12) as response:
@@ -227,7 +227,7 @@ def remove(path):
 def source_ref(target, stream):
     """Use committed Git objects only. Never fetch into the user's checkout."""
     target = revision(target)
-    fallback = "github:jaysanthosh/BrianOS/" + target
+    fallback = "github:jaysanthosh/Brian-dots/" + target
     git = shutil.which("git")
     if not git:
         return fallback

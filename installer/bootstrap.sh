@@ -2,7 +2,7 @@
 # One-command entry point: downloads the current BrianOS installer from main.
 # Options are passed on: --uninstall, --yes, --graphics MODE, --help.
 set -euo pipefail
-url=${BRIANOS_INSTALL_URL:-https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh}
+url=${BRIANOS_INSTALL_URL:-https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh}
 if ! installer=$(curl -q -fsSL --proto '=https' --tlsv1.2 --max-time 120 "$url"); then
     echo 'Cannot download the BrianOS installer. Check your connection and try again.' >&2
     exit 1

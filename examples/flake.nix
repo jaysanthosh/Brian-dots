@@ -1,7 +1,7 @@
 {
   description = "Meu NixOS com BrianOS";
   inputs = {
-    brianos.url = "git+ssh://git@github.com/jaysanthosh/BrianOS.git?ref=main";
+    brianos.url = "git+ssh://git@github.com/jaysanthosh/Brian-dots.git?ref=main";
     nixpkgs.follows = "brianos/nixpkgs";
   };
   outputs = inputs@{ nixpkgs, ... }: {

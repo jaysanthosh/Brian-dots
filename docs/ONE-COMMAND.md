@@ -1,7 +1,7 @@
 # BrianOS · Arch Linux & NixOS
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
 ## Português

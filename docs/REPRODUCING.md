@@ -47,7 +47,7 @@ O caminho padrão de `say.sh` usa o eSpeak NG instalado pelo módulo. Os helpers
 
 ```sh
 git clone --branch main --single-branch \
-  https://github.com/jaysanthosh/BrianOS.git ~/brianos
+  https://github.com/jaysanthosh/Brian-dots.git ~/brianos
 cd ~/brianos
 git fetch origin tag rice-share-2026-11-28-r1
 git checkout rice-share-2026-11-28-r1
@@ -77,7 +77,7 @@ Um build completo pode precisar baixar dependências e compilar o compositor, GT
 Use [examples/flake.nix](../examples/flake.nix) como referência. Mantenha os módulos do seu próprio host e importe `inputs.brianos.nixosModules.default`. Para usar a tag fixa no input:
 
 ```nix
-inputs.brianos.url = "git+https://github.com/jaysanthosh/BrianOS.git?ref=rice-share-2026-11-28-r1";
+inputs.brianos.url = "git+https://github.com/jaysanthosh/Brian-dots.git?ref=rice-share-2026-11-28-r1";
 inputs.nixpkgs.follows = "brianos/nixpkgs";
 ```
 

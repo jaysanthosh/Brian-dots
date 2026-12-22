@@ -1,11 +1,11 @@
 # Atualizar o BrianOS
 
-A página **Ajustes → Geral → Atualização do BrianOS** compara a revisão instalada com a `main` pública de `jaysanthosh/BrianOS`. Uma atualização contém o desktop completo, com Hyprland, plugins, shell, Finder, portais, assets e dependências fixadas no `flake.lock`. Ardia, Discord e a integração gráfica são incluídos quando instalados pelo BrianOS. Pacotes pessoais e atualizações gerais do sistema continuam nos gerenciadores da distribuição.
+A página **Ajustes → Geral → Atualização do BrianOS** compara a revisão instalada com a `main` pública de `jaysanthosh/Brian-dots`. Uma atualização contém o desktop completo, com Hyprland, plugins, shell, Finder, portais, assets e dependências fixadas no `flake.lock`. Ardia, Discord e a integração gráfica são incluídos quando instalados pelo BrianOS. Pacotes pessoais e atualizações gerais do sistema continuam nos gerenciadores da distribuição.
 
 O mesmo comando usado na primeira instalação detecta uma instalação existente e executa o atualizador.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
 Os lançadores existentes também expõem as operações abaixo.

@@ -3,7 +3,7 @@
 [Consulte os requisitos e as integrações](../docs/ONE-COMMAND.md) e execute como usuário comum.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
 As instruções abaixo são para o método manual anterior. Evite combinar os dois instaladores.

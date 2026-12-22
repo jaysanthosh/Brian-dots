@@ -1,16 +1,16 @@
-<p align="center"><a href="https://github.com/jaysanthosh/BrianOS/en.html"><img src="../../website/assets/leaf.webp?v=4c693ca31b94" width="132" alt="BrianOS"></a></p>
+<p align="center"><a href="https://github.com/jaysanthosh/Brian-dots/en.html"><img src="../../website/assets/leaf.webp?v=4c693ca31b94" width="132" alt="BrianOS"></a></p>
 <h1 align="center">BrianOS</h1>
 <p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
 <p align="center">
-  <a href="https://github.com/jaysanthosh/BrianOS/en.html" title="Watch the desktop tour"><kbd>&ensp;<strong>Website</strong>&ensp;</kbd></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/en.html" title="Watch the desktop tour"><kbd>&ensp;<strong>Website</strong>&ensp;</kbd></a>
   <a href="../REPRODUCING.md" title="NixOS"><kbd>&ensp;<strong>NixOS</strong>&ensp;</kbd></a>
   <a href="../ARCH.md" title="Arch Linux"><kbd>&ensp;<strong>Arch Linux</strong>&ensp;</kbd></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jaysanthosh/BrianOS/releases" title="Releases"><img src="badges/releases.png" height="20" alt="Releases"></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/releases" title="Releases"><img src="badges/releases.png" height="20" alt="Releases"></a>
   <a href="../../LICENSE" title="License GPL-3.0"><picture><source media="(max-width: 400px)" srcset="badges/gpl.png"><img src="badges/license.png" height="20" alt="License GPL-3.0"></picture></a>
   <a href="#credits-and-licenses" title="Credits"><img src="badges/credits.png" height="20" alt="Credits"></a>
-  <a href="https://github.com/jaysanthosh/BrianOS/issues/new" title="Report a bug"><img src="badges/bug-en.png" height="20" alt="Report a bug"></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new" title="Report a bug"><img src="badges/bug-en.png" height="20" alt="Report a bug"></a>
 </p>
 <p align="center">
   <a href="pt.md" title="Português"><img src="icons/pt.png" width="36" alt="Português"></a>
@@ -18,7 +18,7 @@
   <a href="es.md" title="Español"><img src="icons/es.png" width="36" alt="Español"></a>
 </p>
 
-[![BrianOS](../../website/assets/desktop-dark.webp?v=00312fa94b32)](https://github.com/jaysanthosh/BrianOS/en.html)
+[![BrianOS](../../website/assets/desktop-dark.webp?v=00312fa94b32)](https://github.com/jaysanthosh/Brian-dots/en.html)
 
 Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 
@@ -26,7 +26,7 @@ Check a download, change tracks or open your files from the Dynamic Island. Liqu
 
 Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.
 
-[![Dynamic Island](../../website/assets/widget-editor.gif?v=6495039caffd)](https://github.com/jaysanthosh/BrianOS/en.html#widgets)
+[![Dynamic Island](../../website/assets/widget-editor.gif?v=6495039caffd)](https://github.com/jaysanthosh/Brian-dots/en.html#widgets)
 
 ### <img id="discord-calls" src="icons/discord.png" width="36" align="absmiddle" alt=""> Discord calls
 
@@ -44,33 +44,33 @@ Automatic setup is available only for the [Spotify Flatpak](https://flathub.org/
 
 Switch between daily, weekly and monthly app usage. Open Settings to choose which controls stay in the menu bar.
 
-<table><tr><td width="50%"><a href="https://github.com/jaysanthosh/BrianOS/en.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="App activity" width="100%"></a><br><strong>App activity</strong></td><td width="50%"><a href="https://github.com/jaysanthosh/BrianOS/en.html#workspace"><img src="../../website/assets/preferences.gif?v=4b4b54d632ff" alt="Settings" width="100%"></a><br><strong>Settings</strong></td></tr></table>
+<table><tr><td width="50%"><a href="https://github.com/jaysanthosh/Brian-dots/en.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="App activity" width="100%"></a><br><strong>App activity</strong></td><td width="50%"><a href="https://github.com/jaysanthosh/Brian-dots/en.html#workspace"><img src="../../website/assets/preferences.gif?v=4b4b54d632ff" alt="Settings" width="100%"></a><br><strong>Settings</strong></td></tr></table>
 
 ## <img src="../../modules/brianos/apps-icon/finder.png" width="36" align="absmiddle" alt=""> Your files, local and remote
 
 Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or iCloud Drive from File Servers.
 
-<table><tr><td width="50%"><a href="https://github.com/jaysanthosh/BrianOS/en.html#files"><img src="../../website/assets/file-tray.webp?v=5eccafc84041" alt="File tray" width="100%"></a><br><strong>File tray</strong></td><td width="50%"><a href="https://github.com/jaysanthosh/BrianOS/en.html#files"><img src="../../website/assets/drives.webp?v=f5dc88e324b6" alt="Cloud drives" width="100%"></a><br><strong>Cloud drives</strong></td></tr></table>
+<table><tr><td width="50%"><a href="https://github.com/jaysanthosh/Brian-dots/en.html#files"><img src="../../website/assets/file-tray.webp?v=5eccafc84041" alt="File tray" width="100%"></a><br><strong>File tray</strong></td><td width="50%"><a href="https://github.com/jaysanthosh/Brian-dots/en.html#files"><img src="../../website/assets/drives.webp?v=f5dc88e324b6" alt="Cloud drives" width="100%"></a><br><strong>Cloud drives</strong></td></tr></table>
 
-[Cloud drives](../CLOUD-DRIVES.md) · [Quick Look](https://github.com/jaysanthosh/BrianOS/en.html#files) · [Liquid Glass](https://github.com/jaysanthosh/BrianOS/en.html#glass) · [Spotlight](https://github.com/jaysanthosh/BrianOS/en.html#desktop)
+[Cloud drives](../CLOUD-DRIVES.md) · [Quick Look](https://github.com/jaysanthosh/Brian-dots/en.html#files) · [Liquid Glass](https://github.com/jaysanthosh/Brian-dots/en.html#glass) · [Spotlight](https://github.com/jaysanthosh/Brian-dots/en.html#desktop)
 
 ## <img src="../../modules/brianos/settings-icons/assets/lock.png" width="36" align="absmiddle" alt=""> Even a pause deserves care.
 
-[![Even a pause deserves care.](../../website/assets/lock-screen.webp?v=2e1324e09781)](https://github.com/jaysanthosh/BrianOS/en.html#lock)
+[![Even a pause deserves care.](../../website/assets/lock-screen.webp?v=2e1324e09781)](https://github.com/jaysanthosh/Brian-dots/en.html#lock)
 
 ## <img id="installation--source" src="../../modules/brianos/settings-icons/assets/updates.png" width="36" align="absmiddle" alt=""> Installation & source
 
 On Arch Linux, CachyOS, EndeavourOS or NixOS, open a terminal as your normal user.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
 The installer uses Nix and requires x86_64, systemd and sudo. Allow tens of GB for the first build. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On Arch it requests a complete pacman upgrade; on NixOS it asks before preparing the next boot. [Requirements and recovery · PT / EN / ES](../ONE-COMMAND.md)
 
 - [NixOS](../REPRODUCING.md)
 - [Arch Linux](../ARCH.md)
-- [Releases](https://github.com/jaysanthosh/BrianOS/releases)
+- [Releases](https://github.com/jaysanthosh/Brian-dots/releases)
 
 Current official demos are silent recordings of a real graphical session at native 1920×1080, 60 FPS, captured with GPU Screen Recorder without audio or cursor. Demonstration files and system events include fictional music metadata, Discord call events and Spotify queue metadata; no external calls are made for these demonstrations. Earlier demos used “Snowfall” by Scott Buckley; that historical music credit remains applicable to those recordings. See [Media](MEDIA.md) for recording context and attribution.
 
@@ -84,8 +84,8 @@ Current official demos are silent recordings of a real graphical session at nati
 
 <p>
   <a href="../../CONTRIBUTING.md"><kbd>&ensp;<strong>Contribution&nbsp;guide</strong>&ensp;</kbd></a>
-  <a href="https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BBug%5D%20"><kbd>&ensp;<strong>Report&nbsp;a&nbsp;bug</strong>&ensp;</kbd></a>
-  <a href="https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BFeature%5D%20"><kbd>&ensp;<strong>Suggest&nbsp;a&nbsp;feature</strong>&ensp;</kbd></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20"><kbd>&ensp;<strong>Report&nbsp;a&nbsp;bug</strong>&ensp;</kbd></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20"><kbd>&ensp;<strong>Suggest&nbsp;a&nbsp;feature</strong>&ensp;</kbd></a>
 </p>
 
 ### Code & documentation

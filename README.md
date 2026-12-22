@@ -27,7 +27,7 @@ BrianOS is a complete, macOS-inspired Linux desktop for **Arch Linux and Arch-ba
 Open a terminal as your normal user (not root) and run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
 Choose **1** to install. The installer:
@@ -42,15 +42,15 @@ The first build compiles locally. It needs x86_64, systemd, sudo, internet and f
 Options:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --yes
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --graphics nvidia
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --yes
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --graphics nvidia
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
 ```
 
 ### Manual installation
 
 ```bash
-git clone https://github.com/jaysanthosh/BrianOS.git ~/.local/share/brianos/source
+git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
 cd ~/.local/share/brianos/source
 sudo bash arch/system-setup.sh
 bash arch/install.sh doctor

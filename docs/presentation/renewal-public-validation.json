@@ -1,5 +1,5 @@
 {
-  "base": "https://github.com/jaysanthosh/BrianOS",
+  "base": "https://github.com/jaysanthosh/Brian-dots",
   "started": null,
   "headless": true,
   "screenshots": [
@@ -154,215 +154,215 @@
       "passed": true,
       "detail": [
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.webp?v=cab5b95ba1fb",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.webp?v=00312fa94b32",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.webp?v=00312fa94b32",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/music-expanded.webp?v=16fddf83b355",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/music-expanded.webp?v=16fddf83b355",
           "width": 620
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.webp?v=e1b558e96498",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.webp?v=e1b558e96498",
           "width": 1180
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.webp?v=4c292de7cb15",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.webp?v=4c292de7cb15",
           "width": 1200
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.webp?v=5d22c6c94ffb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.webp?v=5d22c6c94ffb",
           "width": 720
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.webp?v=0bf0474a591e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.webp?v=0bf0474a591e",
           "width": 520
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.webp?v=5888d1d8c580",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.webp?v=5888d1d8c580",
           "width": 520
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.webp?v=63a051ae5dc1",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.webp?v=63a051ae5dc1",
           "width": 800
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.webp?v=fd586c5df50f",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.webp?v=fd586c5df50f",
           "width": 1120
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.webp?v=5eccafc84041",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.webp?v=5eccafc84041",
           "width": 840
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.webp?v=14e9589960f1",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.webp?v=14e9589960f1",
           "width": 840
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.webp?v=921489d20d5e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.webp?v=921489d20d5e",
           "width": 470
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notifications.webp?v=b35e7cff4816",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notifications.webp?v=b35e7cff4816",
           "width": 700
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.webp?v=45db662eaec2",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.webp?v=9d603dcd55cb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.webp?v=cab5b95ba1fb",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.webp?v=00312fa94b32",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.webp?v=00312fa94b32",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look.webp?v=fde084694117",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look.webp?v=fde084694117",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.webp?v=8cc45eb72f8e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.webp?v=8cc45eb72f8e",
           "width": 700
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.webp?v=8491707593a0",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.webp?v=8491707593a0",
           "width": 620
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/usage.webp?v=a1416905fa53",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/usage.webp?v=a1416905fa53",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/preferences.webp?v=e4e52000fd60",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/menu-bar.webp?v=ac9bc40021f9",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/menu-bar.webp?v=ac9bc40021f9",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/drives.webp?v=f5dc88e324b6",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/drives.webp?v=f5dc88e324b6",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/finder.webp?v=3bf33860c5ff",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/finder.webp?v=3bf33860c5ff",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/dock-demo.webp?v=602f11246e91",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/dock-demo.webp?v=602f11246e91",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         }
       ],
@@ -390,15 +390,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -427,15 +427,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -464,15 +464,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -501,15 +501,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -783,7 +783,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.mp4?v=fbeac662edc7",
         "width": 1200,
         "height": 620,
         "error": null,
@@ -805,7 +805,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.mp4?v=7316ee124a9d",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.mp4?v=7316ee124a9d",
         "width": 720,
         "height": 460,
         "error": null,
@@ -827,7 +827,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.mp4?v=d31e13ec3b5b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.mp4?v=d31e13ec3b5b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -849,7 +849,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.mp4?v=52109e38160b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.mp4?v=52109e38160b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -871,7 +871,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.mp4?v=841c3ba9b7ff",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.mp4?v=841c3ba9b7ff",
         "width": 800,
         "height": 540,
         "error": null,
@@ -893,7 +893,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.mp4?v=ecb70681e8f3",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.mp4?v=ecb70681e8f3",
         "width": 1120,
         "height": 440,
         "error": null,
@@ -915,7 +915,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.mp4?v=195dd601bb41",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.mp4?v=195dd601bb41",
         "width": 1180,
         "height": 430,
         "error": null,
@@ -937,7 +937,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.mp4?v=ba5173cbcdc5",
         "width": 840,
         "height": 500,
         "error": null,
@@ -959,7 +959,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.mp4?v=56b6db631244",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.mp4?v=56b6db631244",
         "width": 840,
         "height": 500,
         "error": null,
@@ -981,7 +981,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.mp4?v=101a3105cff0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.mp4?v=101a3105cff0",
         "width": 470,
         "height": 760,
         "error": null,
@@ -1003,7 +1003,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look-demo.mp4?v=e986a1210211",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look-demo.mp4?v=e986a1210211",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -1025,7 +1025,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
         "width": 1920,
         "height": 1080
       },
@@ -1037,7 +1037,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
         "width": 1920,
         "height": 1080
       },
@@ -1049,7 +1049,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
         "width": 1920,
         "height": 1080
       },
@@ -1061,7 +1061,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
         "width": 1920,
         "height": 1080
       },
@@ -1073,7 +1073,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
         "width": 1920,
         "height": 1080
       },
@@ -1085,7 +1085,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
         "width": 1280,
         "height": 880
       },
@@ -1097,7 +1097,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
         "width": 1280,
         "height": 880
       },
@@ -1109,7 +1109,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
         "width": 1280,
         "height": 880
       },
@@ -1121,7 +1121,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
         "width": 1280,
         "height": 880
       },
@@ -1133,7 +1133,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
         "width": 1280,
         "height": 880
       },
@@ -1145,7 +1145,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-power.mp4?v=d516803ec69c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-power.mp4?v=d516803ec69c",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1166,7 +1166,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-timer.mp4?v=ef56547aee35",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-timer.mp4?v=ef56547aee35",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1187,7 +1187,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-focus.mp4?v=e9a9f8a9bb48",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1208,7 +1208,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-volume.mp4?v=c7e1f3a0d799",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1229,7 +1229,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download.mp4?v=e0c152b36d60",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download.mp4?v=e0c152b36d60",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1250,7 +1250,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download-done.mp4?v=533f1d8c45f8",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1271,7 +1271,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-bt.mp4?v=a919ed1d42fe",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-bt.mp4?v=a919ed1d42fe",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1292,7 +1292,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-vpn.mp4?v=8e315b5bdadc",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1313,7 +1313,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-notif.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-notif.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1334,7 +1334,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-music.mp4?v=dc696361536b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-music.mp4?v=dc696361536b",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1355,7 +1355,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.mp4?v=30d52f6b2432",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -1376,7 +1376,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.mp4?v=26160f36c352",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
@@ -1397,7 +1397,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.mp4?v=83e5cc8fb230",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
@@ -1418,7 +1418,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.mp4?v=579ac1c73680",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.mp4?v=579ac1c73680",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1439,7 +1439,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.mp4?v=4270e479f37c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.mp4?v=4270e479f37c",
         "width": 620,
         "height": 660,
         "error": null,
@@ -1466,7 +1466,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/music-expanded.mp4?v=16037995b284",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/music-expanded.mp4?v=16037995b284",
         "width": 620,
         "height": 340,
         "error": null,
@@ -1487,7 +1487,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.mp4?v=195dd601bb41",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.mp4?v=195dd601bb41",
         "width": 1180,
         "height": 430,
         "error": null,
@@ -1508,7 +1508,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.mp4?v=fbeac662edc7",
         "width": 1200,
         "height": 620,
         "error": null,
@@ -1529,7 +1529,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.mp4?v=7316ee124a9d",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.mp4?v=7316ee124a9d",
         "width": 720,
         "height": 460,
         "error": null,
@@ -1550,7 +1550,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.mp4?v=d31e13ec3b5b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.mp4?v=d31e13ec3b5b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -1571,7 +1571,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.mp4?v=52109e38160b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.mp4?v=52109e38160b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -1592,7 +1592,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.mp4?v=841c3ba9b7ff",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.mp4?v=841c3ba9b7ff",
         "width": 800,
         "height": 540,
         "error": null,
@@ -1613,7 +1613,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.mp4?v=ecb70681e8f3",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.mp4?v=ecb70681e8f3",
         "width": 1120,
         "height": 440,
         "error": null,
@@ -1634,7 +1634,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.mp4?v=ba5173cbcdc5",
         "width": 840,
         "height": 500,
         "error": null,
@@ -1655,7 +1655,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.mp4?v=56b6db631244",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.mp4?v=56b6db631244",
         "width": 840,
         "height": 500,
         "error": null,
@@ -1676,7 +1676,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.mp4?v=101a3105cff0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.mp4?v=101a3105cff0",
         "width": 470,
         "height": 760,
         "error": null,
@@ -1697,7 +1697,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notifications.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notifications.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1718,7 +1718,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.mp4?v=83e5cc8fb230",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
@@ -1739,7 +1739,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.mp4?v=26160f36c352",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
@@ -1760,7 +1760,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.mp4?v=f74db65d149f",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.mp4?v=f74db65d149f",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -1781,7 +1781,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.mp4?v=30d52f6b2432",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -1802,7 +1802,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look-demo.mp4?v=e986a1210211",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look-demo.mp4?v=e986a1210211",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -1823,7 +1823,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
         "width": 1920,
         "height": 1080
       },
@@ -1834,7 +1834,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
         "width": 1280,
         "height": 880
       },
@@ -1845,7 +1845,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
         "height": 1080
       },
@@ -1856,7 +1856,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
         "width": 1280,
         "height": 880
       },
@@ -1867,7 +1867,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
         "width": 1280,
         "height": 880
       },
@@ -1878,7 +1878,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
         "width": 1280,
         "height": 880
       },
@@ -1889,7 +1889,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
         "width": 1280,
         "height": 880
       },
@@ -1900,7 +1900,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
         "width": 1920,
         "height": 1080
       },
@@ -1911,7 +1911,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
         "width": 1920,
         "height": 1080
       },
@@ -1922,7 +1922,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
         "width": 1920,
         "height": 1080
       },
@@ -1933,7 +1933,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
         "width": 1920,
         "height": 1080
       },
@@ -1944,7 +1944,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.mp4?v=579ac1c73680",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.mp4?v=579ac1c73680",
         "width": 700,
         "height": 250,
         "error": null,
@@ -1965,7 +1965,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.mp4?v=4270e479f37c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.mp4?v=4270e479f37c",
         "width": 620,
         "height": 660,
         "error": null,
@@ -1986,7 +1986,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/usage.mp4?v=4901bf9386d7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/usage.mp4?v=4901bf9386d7",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -2007,7 +2007,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/preferences.mp4?v=56660755fd13",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -2028,7 +2028,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/menu-bar.webp?v=ac9bc40021f9",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/menu-bar.webp?v=ac9bc40021f9",
         "width": 1280,
         "height": 880
       },
@@ -2039,7 +2039,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drives.webp?v=f5dc88e324b6",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drives.webp?v=f5dc88e324b6",
         "width": 1280,
         "height": 880
       },
@@ -2050,7 +2050,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/finder.mp4?v=e99d91349769",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/finder.mp4?v=e99d91349769",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -2071,7 +2071,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/dock-demo.mp4?v=c64a0b16394c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/dock-demo.mp4?v=c64a0b16394c",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -2418,215 +2418,215 @@
       "passed": true,
       "detail": [
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.webp?v=cab5b95ba1fb",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.webp?v=00312fa94b32",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.webp?v=00312fa94b32",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/music-expanded.webp?v=16fddf83b355",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/music-expanded.webp?v=16fddf83b355",
           "width": 620
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.webp?v=e1b558e96498",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.webp?v=e1b558e96498",
           "width": 1180
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.webp?v=4c292de7cb15",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.webp?v=4c292de7cb15",
           "width": 1200
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.webp?v=5d22c6c94ffb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.webp?v=5d22c6c94ffb",
           "width": 720
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.webp?v=0bf0474a591e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.webp?v=0bf0474a591e",
           "width": 520
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.webp?v=5888d1d8c580",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.webp?v=5888d1d8c580",
           "width": 520
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.webp?v=63a051ae5dc1",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.webp?v=63a051ae5dc1",
           "width": 800
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.webp?v=fd586c5df50f",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.webp?v=fd586c5df50f",
           "width": 1120
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.webp?v=5eccafc84041",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.webp?v=5eccafc84041",
           "width": 840
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.webp?v=14e9589960f1",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.webp?v=14e9589960f1",
           "width": 840
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.webp?v=921489d20d5e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.webp?v=921489d20d5e",
           "width": 470
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notifications.webp?v=b35e7cff4816",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notifications.webp?v=b35e7cff4816",
           "width": 700
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.webp?v=45db662eaec2",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.webp?v=9d603dcd55cb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.webp?v=cab5b95ba1fb",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.webp?v=00312fa94b32",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.webp?v=00312fa94b32",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look.webp?v=fde084694117",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look.webp?v=fde084694117",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.webp?v=8cc45eb72f8e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.webp?v=8cc45eb72f8e",
           "width": 700
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.webp?v=8491707593a0",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.webp?v=8491707593a0",
           "width": 620
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/usage.webp?v=a1416905fa53",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/usage.webp?v=a1416905fa53",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/preferences.webp?v=e4e52000fd60",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/menu-bar.webp?v=ac9bc40021f9",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/menu-bar.webp?v=ac9bc40021f9",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/drives.webp?v=f5dc88e324b6",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/drives.webp?v=f5dc88e324b6",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/finder.webp?v=3bf33860c5ff",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/finder.webp?v=3bf33860c5ff",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/dock-demo.webp?v=602f11246e91",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/dock-demo.webp?v=602f11246e91",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         }
       ],
@@ -2654,15 +2654,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -2691,15 +2691,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -2728,15 +2728,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -2765,15 +2765,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": "page"
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": null
         }
       ],
@@ -3047,7 +3047,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.mp4?v=fbeac662edc7",
         "width": 1200,
         "height": 620,
         "error": null,
@@ -3069,7 +3069,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.mp4?v=7316ee124a9d",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.mp4?v=7316ee124a9d",
         "width": 720,
         "height": 460,
         "error": null,
@@ -3091,7 +3091,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.mp4?v=d31e13ec3b5b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.mp4?v=d31e13ec3b5b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -3113,7 +3113,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.mp4?v=52109e38160b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.mp4?v=52109e38160b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -3135,7 +3135,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.mp4?v=841c3ba9b7ff",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.mp4?v=841c3ba9b7ff",
         "width": 800,
         "height": 540,
         "error": null,
@@ -3157,7 +3157,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.mp4?v=ecb70681e8f3",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.mp4?v=ecb70681e8f3",
         "width": 1120,
         "height": 440,
         "error": null,
@@ -3179,7 +3179,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.mp4?v=195dd601bb41",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.mp4?v=195dd601bb41",
         "width": 1180,
         "height": 430,
         "error": null,
@@ -3201,7 +3201,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.mp4?v=ba5173cbcdc5",
         "width": 840,
         "height": 500,
         "error": null,
@@ -3223,7 +3223,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.mp4?v=56b6db631244",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.mp4?v=56b6db631244",
         "width": 840,
         "height": 500,
         "error": null,
@@ -3245,7 +3245,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.mp4?v=101a3105cff0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.mp4?v=101a3105cff0",
         "width": 470,
         "height": 760,
         "error": null,
@@ -3267,7 +3267,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look-demo.mp4?v=e986a1210211",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look-demo.mp4?v=e986a1210211",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -3289,7 +3289,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
         "width": 1920,
         "height": 1080
       },
@@ -3301,7 +3301,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
         "width": 1920,
         "height": 1080
       },
@@ -3313,7 +3313,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
         "width": 1920,
         "height": 1080
       },
@@ -3325,7 +3325,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
         "width": 1920,
         "height": 1080
       },
@@ -3337,7 +3337,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
         "width": 1920,
         "height": 1080
       },
@@ -3349,7 +3349,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
         "width": 1280,
         "height": 880
       },
@@ -3361,7 +3361,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
         "width": 1280,
         "height": 880
       },
@@ -3373,7 +3373,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
         "width": 1280,
         "height": 880
       },
@@ -3385,7 +3385,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
         "width": 1280,
         "height": 880
       },
@@ -3397,7 +3397,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
         "width": 1280,
         "height": 880
       },
@@ -3409,7 +3409,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-power.mp4?v=d516803ec69c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-power.mp4?v=d516803ec69c",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3430,7 +3430,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-timer.mp4?v=ef56547aee35",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-timer.mp4?v=ef56547aee35",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3451,7 +3451,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-focus.mp4?v=e9a9f8a9bb48",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3472,7 +3472,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-volume.mp4?v=c7e1f3a0d799",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3493,7 +3493,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download.mp4?v=e0c152b36d60",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download.mp4?v=e0c152b36d60",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3514,7 +3514,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download-done.mp4?v=533f1d8c45f8",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3535,7 +3535,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-bt.mp4?v=a919ed1d42fe",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-bt.mp4?v=a919ed1d42fe",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3556,7 +3556,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-vpn.mp4?v=8e315b5bdadc",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3577,7 +3577,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-notif.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-notif.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3598,7 +3598,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-music.mp4?v=dc696361536b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-music.mp4?v=dc696361536b",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3619,7 +3619,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.mp4?v=30d52f6b2432",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -3640,7 +3640,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.mp4?v=26160f36c352",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
@@ -3661,7 +3661,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.mp4?v=83e5cc8fb230",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
@@ -3682,7 +3682,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.mp4?v=579ac1c73680",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.mp4?v=579ac1c73680",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3703,7 +3703,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.mp4?v=4270e479f37c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.mp4?v=4270e479f37c",
         "width": 620,
         "height": 660,
         "error": null,
@@ -3730,7 +3730,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/music-expanded.mp4?v=16037995b284",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/music-expanded.mp4?v=16037995b284",
         "width": 620,
         "height": 340,
         "error": null,
@@ -3751,7 +3751,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.mp4?v=195dd601bb41",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.mp4?v=195dd601bb41",
         "width": 1180,
         "height": 430,
         "error": null,
@@ -3772,7 +3772,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.mp4?v=fbeac662edc7",
         "width": 1200,
         "height": 620,
         "error": null,
@@ -3793,7 +3793,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.mp4?v=7316ee124a9d",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.mp4?v=7316ee124a9d",
         "width": 720,
         "height": 460,
         "error": null,
@@ -3814,7 +3814,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.mp4?v=d31e13ec3b5b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.mp4?v=d31e13ec3b5b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -3835,7 +3835,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.mp4?v=52109e38160b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.mp4?v=52109e38160b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -3856,7 +3856,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.mp4?v=841c3ba9b7ff",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.mp4?v=841c3ba9b7ff",
         "width": 800,
         "height": 540,
         "error": null,
@@ -3877,7 +3877,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.mp4?v=ecb70681e8f3",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.mp4?v=ecb70681e8f3",
         "width": 1120,
         "height": 440,
         "error": null,
@@ -3898,7 +3898,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.mp4?v=ba5173cbcdc5",
         "width": 840,
         "height": 500,
         "error": null,
@@ -3919,7 +3919,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.mp4?v=56b6db631244",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.mp4?v=56b6db631244",
         "width": 840,
         "height": 500,
         "error": null,
@@ -3940,7 +3940,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.mp4?v=101a3105cff0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.mp4?v=101a3105cff0",
         "width": 470,
         "height": 760,
         "error": null,
@@ -3961,7 +3961,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notifications.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notifications.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -3982,7 +3982,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.mp4?v=83e5cc8fb230",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
@@ -4003,7 +4003,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.mp4?v=26160f36c352",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
@@ -4024,7 +4024,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.mp4?v=f74db65d149f",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.mp4?v=f74db65d149f",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -4045,7 +4045,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.mp4?v=30d52f6b2432",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -4066,7 +4066,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look-demo.mp4?v=e986a1210211",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look-demo.mp4?v=e986a1210211",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -4087,7 +4087,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
         "width": 1920,
         "height": 1080
       },
@@ -4098,7 +4098,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
         "width": 1280,
         "height": 880
       },
@@ -4109,7 +4109,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
         "height": 1080
       },
@@ -4120,7 +4120,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
         "width": 1280,
         "height": 880
       },
@@ -4131,7 +4131,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
         "width": 1280,
         "height": 880
       },
@@ -4142,7 +4142,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
         "width": 1280,
         "height": 880
       },
@@ -4153,7 +4153,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
         "width": 1280,
         "height": 880
       },
@@ -4164,7 +4164,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
         "width": 1920,
         "height": 1080
       },
@@ -4175,7 +4175,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
         "width": 1920,
         "height": 1080
       },
@@ -4186,7 +4186,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
         "width": 1920,
         "height": 1080
       },
@@ -4197,7 +4197,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
         "width": 1920,
         "height": 1080
       },
@@ -4208,7 +4208,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.mp4?v=579ac1c73680",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.mp4?v=579ac1c73680",
         "width": 700,
         "height": 250,
         "error": null,
@@ -4229,7 +4229,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.mp4?v=4270e479f37c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.mp4?v=4270e479f37c",
         "width": 620,
         "height": 660,
         "error": null,
@@ -4250,7 +4250,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/usage.mp4?v=4901bf9386d7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/usage.mp4?v=4901bf9386d7",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -4271,7 +4271,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/preferences.mp4?v=56660755fd13",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -4292,7 +4292,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/menu-bar.webp?v=ac9bc40021f9",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/menu-bar.webp?v=ac9bc40021f9",
         "width": 1280,
         "height": 880
       },
@@ -4303,7 +4303,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drives.webp?v=f5dc88e324b6",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drives.webp?v=f5dc88e324b6",
         "width": 1280,
         "height": 880
       },
@@ -4314,7 +4314,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/finder.mp4?v=e99d91349769",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/finder.mp4?v=e99d91349769",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -4335,7 +4335,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/dock-demo.mp4?v=c64a0b16394c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/dock-demo.mp4?v=c64a0b16394c",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -4696,215 +4696,215 @@
       "passed": true,
       "detail": [
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.webp?v=cab5b95ba1fb",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.webp?v=00312fa94b32",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.webp?v=00312fa94b32",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/music-expanded.webp?v=16fddf83b355",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/music-expanded.webp?v=16fddf83b355",
           "width": 620
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.webp?v=e1b558e96498",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.webp?v=e1b558e96498",
           "width": 1180
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.webp?v=4c292de7cb15",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.webp?v=4c292de7cb15",
           "width": 1200
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.webp?v=5d22c6c94ffb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.webp?v=5d22c6c94ffb",
           "width": 720
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.webp?v=0bf0474a591e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.webp?v=0bf0474a591e",
           "width": 520
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.webp?v=5888d1d8c580",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.webp?v=5888d1d8c580",
           "width": 520
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.webp?v=63a051ae5dc1",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.webp?v=63a051ae5dc1",
           "width": 800
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.webp?v=fd586c5df50f",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.webp?v=fd586c5df50f",
           "width": 1120
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.webp?v=5eccafc84041",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.webp?v=5eccafc84041",
           "width": 840
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.webp?v=14e9589960f1",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.webp?v=14e9589960f1",
           "width": 840
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.webp?v=921489d20d5e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.webp?v=921489d20d5e",
           "width": 470
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notifications.webp?v=b35e7cff4816",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notifications.webp?v=b35e7cff4816",
           "width": 700
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.webp?v=45db662eaec2",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.webp?v=9d603dcd55cb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.webp?v=cab5b95ba1fb",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.webp?v=00312fa94b32",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.webp?v=00312fa94b32",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look.webp?v=fde084694117",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look.webp?v=fde084694117",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.webp?v=8cc45eb72f8e",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.webp?v=8cc45eb72f8e",
           "width": 700
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.webp?v=8491707593a0",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.webp?v=8491707593a0",
           "width": 620
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/usage.webp?v=a1416905fa53",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/usage.webp?v=a1416905fa53",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/preferences.webp?v=e4e52000fd60",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/menu-bar.webp?v=ac9bc40021f9",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/menu-bar.webp?v=ac9bc40021f9",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/drives.webp?v=f5dc88e324b6",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/drives.webp?v=f5dc88e324b6",
           "width": 1280
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/finder.webp?v=3bf33860c5ff",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/finder.webp?v=3bf33860c5ff",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/dock-demo.webp?v=602f11246e91",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/dock-demo.webp?v=602f11246e91",
           "width": 1920
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         },
         {
-          "src": "https://github.com/jaysanthosh/BrianOS/assets/brianos.png",
+          "src": "https://github.com/jaysanthosh/Brian-dots/assets/brianos.png",
           "width": 1254
         }
       ],
@@ -4932,15 +4932,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": "page"
         }
       ],
@@ -4969,15 +4969,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": "page"
         }
       ],
@@ -5006,15 +5006,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": "page"
         }
       ],
@@ -5043,15 +5043,15 @@
       "passed": true,
       "detail": [
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/pt.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/pt.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/en.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/en.html",
           "current": null
         },
         {
-          "href": "https://github.com/jaysanthosh/BrianOS/es.html",
+          "href": "https://github.com/jaysanthosh/Brian-dots/es.html",
           "current": "page"
         }
       ],
@@ -5325,7 +5325,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.mp4?v=fbeac662edc7",
         "width": 1200,
         "height": 620,
         "error": null,
@@ -5347,7 +5347,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.mp4?v=7316ee124a9d",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.mp4?v=7316ee124a9d",
         "width": 720,
         "height": 460,
         "error": null,
@@ -5369,7 +5369,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.mp4?v=d31e13ec3b5b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.mp4?v=d31e13ec3b5b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -5391,7 +5391,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.mp4?v=52109e38160b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.mp4?v=52109e38160b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -5413,7 +5413,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.mp4?v=841c3ba9b7ff",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.mp4?v=841c3ba9b7ff",
         "width": 800,
         "height": 540,
         "error": null,
@@ -5435,7 +5435,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.mp4?v=ecb70681e8f3",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.mp4?v=ecb70681e8f3",
         "width": 1120,
         "height": 440,
         "error": null,
@@ -5457,7 +5457,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.mp4?v=195dd601bb41",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.mp4?v=195dd601bb41",
         "width": 1180,
         "height": 430,
         "error": null,
@@ -5479,7 +5479,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.mp4?v=ba5173cbcdc5",
         "width": 840,
         "height": 500,
         "error": null,
@@ -5501,7 +5501,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.mp4?v=56b6db631244",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.mp4?v=56b6db631244",
         "width": 840,
         "height": 500,
         "error": null,
@@ -5523,7 +5523,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.mp4?v=101a3105cff0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.mp4?v=101a3105cff0",
         "width": 470,
         "height": 760,
         "error": null,
@@ -5545,7 +5545,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look-demo.mp4?v=e986a1210211",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look-demo.mp4?v=e986a1210211",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -5567,7 +5567,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
         "width": 1920,
         "height": 1080
       },
@@ -5579,7 +5579,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
         "width": 1920,
         "height": 1080
       },
@@ -5591,7 +5591,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
         "width": 1920,
         "height": 1080
       },
@@ -5603,7 +5603,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
         "width": 1920,
         "height": 1080
       },
@@ -5615,7 +5615,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
         "width": 1920,
         "height": 1080
       },
@@ -5627,7 +5627,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
         "width": 1280,
         "height": 880
       },
@@ -5639,7 +5639,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
         "width": 1280,
         "height": 880
       },
@@ -5651,7 +5651,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
         "width": 1280,
         "height": 880
       },
@@ -5663,7 +5663,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
         "width": 1280,
         "height": 880
       },
@@ -5675,7 +5675,7 @@
       "name": "deck_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
         "width": 1280,
         "height": 880
       },
@@ -5687,7 +5687,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-power.mp4?v=d516803ec69c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-power.mp4?v=d516803ec69c",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5708,7 +5708,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-timer.mp4?v=ef56547aee35",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-timer.mp4?v=ef56547aee35",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5729,7 +5729,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-focus.mp4?v=e9a9f8a9bb48",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5750,7 +5750,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-volume.mp4?v=c7e1f3a0d799",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5771,7 +5771,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download.mp4?v=e0c152b36d60",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download.mp4?v=e0c152b36d60",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5792,7 +5792,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download-done.mp4?v=533f1d8c45f8",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5813,7 +5813,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-bt.mp4?v=a919ed1d42fe",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-bt.mp4?v=a919ed1d42fe",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5834,7 +5834,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-vpn.mp4?v=8e315b5bdadc",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5855,7 +5855,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-notif.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-notif.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5876,7 +5876,7 @@
       "name": "activity_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-music.mp4?v=dc696361536b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-music.mp4?v=dc696361536b",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5897,7 +5897,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.mp4?v=30d52f6b2432",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -5918,7 +5918,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.mp4?v=26160f36c352",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
@@ -5939,7 +5939,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.mp4?v=83e5cc8fb230",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
@@ -5960,7 +5960,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.mp4?v=579ac1c73680",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.mp4?v=579ac1c73680",
         "width": 700,
         "height": 250,
         "error": null,
@@ -5981,7 +5981,7 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.mp4?v=4270e479f37c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.mp4?v=4270e479f37c",
         "width": 620,
         "height": 660,
         "error": null,
@@ -6008,7 +6008,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/music-expanded.mp4?v=16037995b284",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/music-expanded.mp4?v=16037995b284",
         "width": 620,
         "height": 340,
         "error": null,
@@ -6029,7 +6029,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.mp4?v=195dd601bb41",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.mp4?v=195dd601bb41",
         "width": 1180,
         "height": 430,
         "error": null,
@@ -6050,7 +6050,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.mp4?v=fbeac662edc7",
         "width": 1200,
         "height": 620,
         "error": null,
@@ -6071,7 +6071,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.mp4?v=7316ee124a9d",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.mp4?v=7316ee124a9d",
         "width": 720,
         "height": 460,
         "error": null,
@@ -6092,7 +6092,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.mp4?v=d31e13ec3b5b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.mp4?v=d31e13ec3b5b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -6113,7 +6113,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.mp4?v=52109e38160b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.mp4?v=52109e38160b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -6134,7 +6134,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.mp4?v=841c3ba9b7ff",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.mp4?v=841c3ba9b7ff",
         "width": 800,
         "height": 540,
         "error": null,
@@ -6155,7 +6155,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.mp4?v=ecb70681e8f3",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.mp4?v=ecb70681e8f3",
         "width": 1120,
         "height": 440,
         "error": null,
@@ -6176,7 +6176,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.mp4?v=ba5173cbcdc5",
         "width": 840,
         "height": 500,
         "error": null,
@@ -6197,7 +6197,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.mp4?v=56b6db631244",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.mp4?v=56b6db631244",
         "width": 840,
         "height": 500,
         "error": null,
@@ -6218,7 +6218,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.mp4?v=101a3105cff0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.mp4?v=101a3105cff0",
         "width": 470,
         "height": 760,
         "error": null,
@@ -6239,7 +6239,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notifications.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notifications.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -6260,7 +6260,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.mp4?v=83e5cc8fb230",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
@@ -6281,7 +6281,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.mp4?v=26160f36c352",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
@@ -6302,7 +6302,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.mp4?v=f74db65d149f",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.mp4?v=f74db65d149f",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -6323,7 +6323,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.mp4?v=30d52f6b2432",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -6344,7 +6344,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look-demo.mp4?v=e986a1210211",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look-demo.mp4?v=e986a1210211",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -6365,7 +6365,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/floating-player.webp?v=1ec89c19a572",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/floating-player.webp?v=1ec89c19a572",
         "width": 1920,
         "height": 1080
       },
@@ -6376,7 +6376,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings.webp?v=c98d68f7914a",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings.webp?v=c98d68f7914a",
         "width": 1280,
         "height": 880
       },
@@ -6387,7 +6387,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/lock-screen.webp?v=2e1324e09781",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
         "height": 1080
       },
@@ -6398,7 +6398,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-wallpaper.webp?v=f22093e016ab",
         "width": 1280,
         "height": 880
       },
@@ -6409,7 +6409,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-dock.webp?v=6731c6943f2c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-dock.webp?v=6731c6943f2c",
         "width": 1280,
         "height": 880
       },
@@ -6420,7 +6420,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-island.webp?v=187931fe7641",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-island.webp?v=187931fe7641",
         "width": 1280,
         "height": 880
       },
@@ -6431,7 +6431,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/settings-controls.webp?v=be504838edfc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/settings-controls.webp?v=be504838edfc",
         "width": 1280,
         "height": 880
       },
@@ -6442,7 +6442,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotlight.webp?v=ce590a593427",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotlight.webp?v=ce590a593427",
         "width": 1920,
         "height": 1080
       },
@@ -6453,7 +6453,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/applications.webp?v=aee2d475e9c8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/applications.webp?v=aee2d475e9c8",
         "width": 1920,
         "height": 1080
       },
@@ -6464,7 +6464,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-widgets.webp?v=52865f42ce78",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-widgets.webp?v=52865f42ce78",
         "width": 1920,
         "height": 1080
       },
@@ -6475,7 +6475,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notification-center.webp?v=fcc64e39e4cd",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notification-center.webp?v=fcc64e39e4cd",
         "width": 1920,
         "height": 1080
       },
@@ -6486,7 +6486,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.mp4?v=579ac1c73680",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.mp4?v=579ac1c73680",
         "width": 700,
         "height": 250,
         "error": null,
@@ -6507,7 +6507,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.mp4?v=4270e479f37c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.mp4?v=4270e479f37c",
         "width": 620,
         "height": 660,
         "error": null,
@@ -6528,7 +6528,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/usage.mp4?v=4901bf9386d7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/usage.mp4?v=4901bf9386d7",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -6549,7 +6549,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/preferences.mp4?v=56660755fd13",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -6570,7 +6570,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/menu-bar.webp?v=ac9bc40021f9",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/menu-bar.webp?v=ac9bc40021f9",
         "width": 1280,
         "height": 880
       },
@@ -6581,7 +6581,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drives.webp?v=f5dc88e324b6",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drives.webp?v=f5dc88e324b6",
         "width": 1280,
         "height": 880
       },
@@ -6592,7 +6592,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/finder.mp4?v=e99d91349769",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/finder.mp4?v=e99d91349769",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -6613,7 +6613,7 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/dock-demo.mp4?v=c64a0b16394c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/dock-demo.mp4?v=c64a0b16394c",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -7002,7 +7002,7 @@
     "uniqueDecodedVideos": 33,
     "videos": [
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-catalog.mp4?v=fbeac662edc7",
         "width": 1200,
         "height": 620,
         "error": null,
@@ -7017,7 +7017,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/weather.mp4?v=7316ee124a9d",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/weather.mp4?v=7316ee124a9d",
         "width": 720,
         "height": 460,
         "error": null,
@@ -7032,7 +7032,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/focus.mp4?v=d31e13ec3b5b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/focus.mp4?v=d31e13ec3b5b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -7047,7 +7047,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notes.mp4?v=52109e38160b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notes.mp4?v=52109e38160b",
         "width": 520,
         "height": 360,
         "error": null,
@@ -7062,7 +7062,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/audio.mp4?v=841c3ba9b7ff",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/audio.mp4?v=841c3ba9b7ff",
         "width": 800,
         "height": 540,
         "error": null,
@@ -7077,7 +7077,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/clipboard.mp4?v=ecb70681e8f3",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/clipboard.mp4?v=ecb70681e8f3",
         "width": 1120,
         "height": 440,
         "error": null,
@@ -7092,7 +7092,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/widget-editor.mp4?v=195dd601bb41",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/widget-editor.mp4?v=195dd601bb41",
         "width": 1180,
         "height": 430,
         "error": null,
@@ -7107,7 +7107,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/file-tray.mp4?v=ba5173cbcdc5",
         "width": 840,
         "height": 500,
         "error": null,
@@ -7122,7 +7122,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/drop-actions.mp4?v=56b6db631244",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/drop-actions.mp4?v=56b6db631244",
         "width": 840,
         "height": 500,
         "error": null,
@@ -7137,7 +7137,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/transform.mp4?v=101a3105cff0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/transform.mp4?v=101a3105cff0",
         "width": 470,
         "height": 760,
         "error": null,
@@ -7152,7 +7152,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/quick-look-demo.mp4?v=e986a1210211",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/quick-look-demo.mp4?v=e986a1210211",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -7167,7 +7167,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-power.mp4?v=d516803ec69c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-power.mp4?v=d516803ec69c",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7182,7 +7182,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-timer.mp4?v=ef56547aee35",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-timer.mp4?v=ef56547aee35",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7197,7 +7197,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-focus.mp4?v=e9a9f8a9bb48",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7212,7 +7212,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-volume.mp4?v=c7e1f3a0d799",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7227,7 +7227,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download.mp4?v=e0c152b36d60",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download.mp4?v=e0c152b36d60",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7242,7 +7242,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-download-done.mp4?v=533f1d8c45f8",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7257,7 +7257,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-bt.mp4?v=a919ed1d42fe",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-bt.mp4?v=a919ed1d42fe",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7272,7 +7272,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-vpn.mp4?v=8e315b5bdadc",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7287,7 +7287,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-notif.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-notif.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7302,7 +7302,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/state-music.mp4?v=dc696361536b",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/state-music.mp4?v=dc696361536b",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7317,7 +7317,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-dark.mp4?v=30d52f6b2432",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -7332,7 +7332,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-dark.mp4?v=26160f36c352",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
@@ -7347,7 +7347,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/control-glass.mp4?v=83e5cc8fb230",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
@@ -7362,7 +7362,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/discord-call.mp4?v=579ac1c73680",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/discord-call.mp4?v=579ac1c73680",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7377,7 +7377,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/spotify-queue.mp4?v=4270e479f37c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/spotify-queue.mp4?v=4270e479f37c",
         "width": 620,
         "height": 660,
         "error": null,
@@ -7392,7 +7392,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/music-expanded.mp4?v=16037995b284",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/music-expanded.mp4?v=16037995b284",
         "width": 620,
         "height": 340,
         "error": null,
@@ -7407,7 +7407,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/notifications.mp4?v=56635081b7f0",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/notifications.mp4?v=56635081b7f0",
         "width": 700,
         "height": 250,
         "error": null,
@@ -7422,7 +7422,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/desktop-light.mp4?v=f74db65d149f",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/desktop-light.mp4?v=f74db65d149f",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -7437,7 +7437,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/usage.mp4?v=4901bf9386d7",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/usage.mp4?v=4901bf9386d7",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -7452,7 +7452,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/preferences.mp4?v=56660755fd13",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
@@ -7467,7 +7467,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/finder.mp4?v=e99d91349769",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/finder.mp4?v=e99d91349769",
         "width": 1920,
         "height": 1080,
         "error": null,
@@ -7482,7 +7482,7 @@
         }
       },
       {
-        "src": "https://github.com/jaysanthosh/BrianOS/assets/dock-demo.mp4?v=c64a0b16394c",
+        "src": "https://github.com/jaysanthosh/Brian-dots/assets/dock-demo.mp4?v=c64a0b16394c",
         "width": 1920,
         "height": 1080,
         "error": null,

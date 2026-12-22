@@ -60,7 +60,7 @@ in pkgs.runCommand "brianos-arch-bundle" {} ''
   cp ${../modules/rice/catalog.json} $out/config/rices.json
   cp -r ${../arch}/. $out/arch/
   cat > $out/update.json <<'EOF'
-${builtins.toJSON { schema = 1; repository = "https://github.com/jaysanthosh/BrianOS.git"; revision = inputs.self.rev or null; }}
+${builtins.toJSON { schema = 1; repository = "https://github.com/jaysanthosh/Brian-dots.git"; revision = inputs.self.rev or null; }}
 EOF
   mkdir -p $out/discord-repair/systemd
   for file in guard.py install-clients.py main-hook.cjs electron-menu.cjs discord-bridge.js; do

@@ -422,7 +422,7 @@ class Bootstrap(unittest.TestCase):
         result, curl = self.run_bootstrap('#!/usr/bin/env bash\necho "ran $0 with $*"\n', '--uninstall', '--yes')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, 'ran install.sh with --uninstall --yes\n')
-        self.assertIn('https://github.com/jaysanthosh/BrianOS/releases/latest/download/install.sh', curl)
+        self.assertIn('https://github.com/jaysanthosh/Brian-dots/releases/latest/download/install.sh', curl)
         self.assertIn("--proto =https", curl)
 
     def test_download_failures_and_non_scripts_stop_cleanly(self):

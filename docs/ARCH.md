@@ -3,7 +3,7 @@
 [Consulte os requisitos e as integrações](ONE-COMMAND.md) e execute como usuário comum.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
 As instruções abaixo são para o método manual anterior. Evite combinar os dois instaladores.
@@ -19,7 +19,7 @@ O suporte Arch usa **pacman para os serviços do sistema e Nix para a rice**. O 
 Requisitos: Arch ou derivada com systemd, arquitetura x86_64, acesso a sudo e ao repositório, espaço livre para o Nix store e conexão para baixar/compilar os componentes. Reserve dezenas de GB; a primeira compilação pode ser longa. Use o driver de vídeo já apropriado à máquina. Não misture o plugin daqui com um Hyprland de versão diferente.
 
 ```sh
-git clone https://github.com/jaysanthosh/BrianOS.git ~/brianos
+git clone https://github.com/jaysanthosh/Brian-dots.git ~/brianos
 cd ~/brianos
 # Leia o script; esta etapa usa pacman e mantém seus prompts normais.
 sudo bash arch/system-setup.sh

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "checked_at_utc": "2026-12-13T18:49:57.121910+00:00",
-  "repository": "https://github.com/jaysanthosh/BrianOS",
+  "repository": "https://github.com/jaysanthosh/Brian-dots",
   "expected_source_push_commit": "60e042f9535f2101d2e4e2558f0e730b0123ac84",
   "authorization": "Explicit source-asset push signal received before this verification.",
   "expected_sha256": {
@@ -14,9 +14,9 @@
   "canonical_gifs": [
     {
       "filename": "widget-editor.gif",
-      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/widget-editor.gif?v=6495039caffd",
+      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/widget-editor.gif?v=6495039caffd",
       "http_status": 200,
-      "final_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/widget-editor.gif?v=6495039caffd",
+      "final_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/widget-editor.gif?v=6495039caffd",
       "content_type": "image/gif",
       "bytes": 2428203,
       "sha256": "6495039caffd92f15125ecaca388ab91c64b821412c0ab4aed7fa0fa7caf9d10",
@@ -96,9 +96,9 @@
     },
     {
       "filename": "usage.gif",
-      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/usage.gif?v=50056a8c30f2",
+      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/usage.gif?v=50056a8c30f2",
       "http_status": 200,
-      "final_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/usage.gif?v=50056a8c30f2",
+      "final_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/usage.gif?v=50056a8c30f2",
       "content_type": "image/gif",
       "bytes": 5905873,
       "sha256": "50056a8c30f2ac5b7e8c45ae9d79454e7716d4ba040e9cedc8e1e21a957d79c6",
@@ -178,9 +178,9 @@
     },
     {
       "filename": "preferences.gif",
-      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/preferences.gif?v=4b4b54d632ff",
+      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/preferences.gif?v=4b4b54d632ff",
       "http_status": 200,
-      "final_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/preferences.gif?v=4b4b54d632ff",
+      "final_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/preferences.gif?v=4b4b54d632ff",
       "content_type": "image/gif",
       "bytes": 2660031,
       "sha256": "4b4b54d632ff24811b316dc5ebf5b47d5631f16cacadf3896a68baf106a4b8c4",
@@ -260,9 +260,9 @@
     },
     {
       "filename": "music-expanded.gif",
-      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/music-expanded.gif?v=28f0bc9d3aa8",
+      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/music-expanded.gif?v=28f0bc9d3aa8",
       "http_status": 200,
-      "final_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/music-expanded.gif?v=28f0bc9d3aa8",
+      "final_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/music-expanded.gif?v=28f0bc9d3aa8",
       "content_type": "image/gif",
       "bytes": 1971057,
       "sha256": "28f0bc9d3aa827e61bbed336eb42daba17bd8dda343958be2630f6b5fed0159e",
@@ -342,9 +342,9 @@
     },
     {
       "filename": "control-glass.gif",
-      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/control-glass.gif?v=87b10136cf62",
+      "requested_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/control-glass.gif?v=87b10136cf62",
       "http_status": 200,
-      "final_url": "https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/website/assets/control-glass.gif?v=87b10136cf62",
+      "final_url": "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/website/assets/control-glass.gif?v=87b10136cf62",
       "content_type": "image/gif",
       "bytes": 997058,
       "sha256": "87b10136cf62bc6d04a8c6a017d303e67338781e865dcfbd519142cb9363aec3",
@@ -426,7 +426,7 @@
   "documents": [
     {
       "path": "README.md",
-      "frontend_url": "https://github.com/jaysanthosh/BrianOS",
+      "frontend_url": "https://github.com/jaysanthosh/Brian-dots",
       "expected_gif_queries": {
         "widget-editor": "6495039caffd",
         "usage": "50056a8c30f2",
@@ -441,8 +441,8 @@
           "filename": "widget-editor.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -451,8 +451,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -535,8 +535,8 @@
           "filename": "usage.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "App activity",
               "complete": true,
@@ -545,8 +545,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "App activity",
               "complete": true,
@@ -629,8 +629,8 @@
           "filename": "preferences.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Settings",
               "complete": true,
@@ -639,8 +639,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Settings",
               "complete": true,
@@ -725,7 +725,7 @@
     },
     {
       "path": "docs/presentation/en.md",
-      "frontend_url": "https://github.com/jaysanthosh/BrianOS/blob/main/docs/presentation/en.md",
+      "frontend_url": "https://github.com/jaysanthosh/Brian-dots/blob/main/docs/presentation/en.md",
       "expected_gif_queries": {
         "widget-editor": "6495039caffd",
         "usage": "50056a8c30f2",
@@ -740,8 +740,8 @@
           "filename": "widget-editor.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -750,8 +750,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -834,8 +834,8 @@
           "filename": "usage.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "App activity",
               "complete": true,
@@ -844,8 +844,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "App activity",
               "complete": true,
@@ -928,8 +928,8 @@
           "filename": "preferences.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Settings",
               "complete": true,
@@ -938,8 +938,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Settings",
               "complete": true,
@@ -1024,7 +1024,7 @@
     },
     {
       "path": "docs/presentation/pt.md",
-      "frontend_url": "https://github.com/jaysanthosh/BrianOS/blob/main/docs/presentation/pt.md",
+      "frontend_url": "https://github.com/jaysanthosh/Brian-dots/blob/main/docs/presentation/pt.md",
       "expected_gif_queries": {
         "widget-editor": "6495039caffd",
         "usage": "50056a8c30f2",
@@ -1039,8 +1039,8 @@
           "filename": "widget-editor.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -1049,8 +1049,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -1133,8 +1133,8 @@
           "filename": "usage.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "Uso de apps",
               "complete": true,
@@ -1143,8 +1143,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "Uso de apps",
               "complete": true,
@@ -1227,8 +1227,8 @@
           "filename": "preferences.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Ajustes",
               "complete": true,
@@ -1237,8 +1237,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Ajustes",
               "complete": true,
@@ -1323,7 +1323,7 @@
     },
     {
       "path": "docs/presentation/es.md",
-      "frontend_url": "https://github.com/jaysanthosh/BrianOS/blob/main/docs/presentation/es.md",
+      "frontend_url": "https://github.com/jaysanthosh/Brian-dots/blob/main/docs/presentation/es.md",
       "expected_gif_queries": {
         "widget-editor": "6495039caffd",
         "usage": "50056a8c30f2",
@@ -1338,8 +1338,8 @@
           "filename": "widget-editor.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -1348,8 +1348,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
               "canonical": null,
               "alt": "Dynamic Island",
               "complete": true,
@@ -1432,8 +1432,8 @@
           "filename": "usage.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "Uso de apps",
               "complete": true,
@@ -1442,8 +1442,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/usage.gif?v=50056a8c30f2",
               "canonical": null,
               "alt": "Uso de apps",
               "complete": true,
@@ -1526,8 +1526,8 @@
           "filename": "preferences.gif",
           "matching_elements": [
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Ajustes",
               "complete": true,
@@ -1536,8 +1536,8 @@
               "loading": "eager"
             },
             {
-              "src": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
-              "attributeSrc": "https://github.com/jaysanthosh/BrianOS/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "src": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
+              "attributeSrc": "https://github.com/jaysanthosh/Brian-dots/raw/main/website/assets/preferences.gif?v=4b4b54d632ff",
               "canonical": null,
               "alt": "Ajustes",
               "complete": true,

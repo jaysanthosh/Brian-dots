@@ -1,7 +1,7 @@
 # BrianOS menu and identity review — 2026-11-29
 
 Reference source revision a4144b3db29f9c075545524efc268e6f66e77ba5 (MIT, Rickky).
-Product repository: https://github.com/jaysanthosh/BrianOS
+Product repository: https://github.com/jaysanthosh/Brian-dots
 
 ## Implemented
 

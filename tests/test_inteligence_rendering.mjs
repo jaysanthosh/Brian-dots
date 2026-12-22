@@ -1,10 +1,10 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {cleanAnswer,answerRuns,renderAnswerInto} from '../modules/brianos/intelligence/answer-renderer.js';
 test('website citation and URL controls never appear as private-use glyphs or reference IDs',()=>{
- const raw='O **BrianOS** está em urlhttps://github.com/jaysanthosh/BrianOS. Veja citeturn703791view1';
- const clean=cleanAnswer(raw);assert.ok(!/[\uE200-\uE20F]/.test(clean));assert.ok(!clean.includes('turn703791'));assert.ok(clean.includes('https://github.com/jaysanthosh/BrianOS'));
+ const raw='O **BrianOS** está em urlhttps://github.com/jaysanthosh/Brian-dots. Veja citeturn703791view1';
+ const clean=cleanAnswer(raw);assert.ok(!/[\uE200-\uE20F]/.test(clean));assert.ok(!clean.includes('turn703791'));assert.ok(clean.includes('https://github.com/jaysanthosh/Brian-dots'));
  assert.ok(answerRuns(raw).some(r=>r.kind==='strong' && r.text==='BrianOS'));
- assert.ok(answerRuns(raw).some(r=>r.kind==='link' && r.url==='https://github.com/jaysanthosh/BrianOS'));
+ assert.ok(answerRuns(raw).some(r=>r.kind==='link' && r.url==='https://github.com/jaysanthosh/Brian-dots'));
  assert.equal(cleanAnswer('Answer citeturn_incomplete'),'Answer ');
 });
 test('inline markdown and links render as safe nodes; HTML remains literal text',()=>{

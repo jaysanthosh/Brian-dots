@@ -243,8 +243,8 @@ def main():
     assert any(x[0]=='hyprctl' and 'send_shortcut' in str(x[1]) for x in actions)
     urls=[x[1][0] for x in actions if x[0]=='xdg-open' and x[1]]
     assert all('help:' not in u for u in urls)
-    assert 'https://github.com/jaysanthosh/BrianOS/tree/main/modules/brianos/finder' in urls,urls
-    assert 'https://github.com/jaysanthosh/BrianOS' in urls,urls
+    assert 'https://github.com/jaysanthosh/Brian-dots/tree/main/modules/brianos/finder' in urls,urls
+    assert 'https://github.com/jaysanthosh/Brian-dots' in urls,urls
     os.killpg(proc.pid,signal.SIGTERM);proc.wait(timeout=8);processes.remove(proc)
     errors=[l for l in log.read_text().splitlines() if any(x in l for x in ['ReferenceError','TypeError','Cannot assign','is not a type','Binding loop'])];assert not errors,errors[:20]
    (a.output/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=1))

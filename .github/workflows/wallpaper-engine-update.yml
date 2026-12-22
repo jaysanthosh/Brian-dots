@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
-    if: github.repository == 'jaysanthosh/BrianOS' && github.ref == 'refs/heads/main'
+    if: github.repository == 'jaysanthosh/Brian-dots' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     environment: arch-release

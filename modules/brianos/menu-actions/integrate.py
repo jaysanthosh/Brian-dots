@@ -32,7 +32,7 @@ s=s[:a]+'''    property var actionTarget:({})
         Qt.callLater(function(){
             if(modelData.nativeAction!==undefined){NativeAppMenus.invoke(modelData.nativeOwner,modelData.nativeAction,Number(target.pid || 0));return}
             if(modelData.helpAction){
-                const url=modelData.helpAction==='finder' ? 'https://github.com/jaysanthosh/BrianOS/tree/main/modules/brianos/finder':'https://github.com/jaysanthosh/BrianOS'
+                const url=modelData.helpAction==='finder' ? 'https://github.com/jaysanthosh/Brian-dots/tree/main/modules/brianos/finder':'https://github.com/jaysanthosh/Brian-dots'
                 MenuActions.command(['xdg-open',url]);return
             }
             if(modelData.windowAction){MenuActions.windowAction(target,modelData.windowAction);return}
@@ -51,9 +51,9 @@ s=s.replace(anchor,anchor+'\n            item.actionTarget = Qt.binding(function
 save(n,s)
 # About and view preferences must open their named interface, not an unrelated page.
 n=base+'data/FinderMenus.qml'
-edit(n,"command('About BrianOS',['xdg-open','https://github.com/jaysanthosh/BrianOS'])","{label:I18n.tr('About BrianOS'),finderAction:'about'}")
+edit(n,"command('About BrianOS',['xdg-open','https://github.com/jaysanthosh/Brian-dots'])","{label:I18n.tr('About BrianOS'),finderAction:'about'}")
 edit(n,"{label:I18n.tr('Show View Options…'),finderAction:'settings'}","{label:I18n.tr('Show View Options…'),finderAction:'view-options'}")
-edit(n,"command('BrianOS Help',['xdg-open','https://github.com/jaysanthosh/BrianOS#readme']),\n   command('Files Help',['xdg-open','help:gnome-help/files'])","{label:I18n.tr('BrianOS Help'),helpAction:'brianos'},\n   {label:I18n.tr('Finder Help'),helpAction:'finder'}")
+edit(n,"command('BrianOS Help',['xdg-open','https://github.com/jaysanthosh/Brian-dots#readme']),\n   command('Files Help',['xdg-open','help:gnome-help/files'])","{label:I18n.tr('BrianOS Help'),helpAction:'brianos'},\n   {label:I18n.tr('Finder Help'),helpAction:'finder'}")
 edit(n,"else if(action==='settings')SettingsLauncher.open('DockPage')","else if(action==='about')MenuActions.command(['brianos','ipc','call','rice','about'])\n  else if(action==='settings')SettingsLauncher.open('desktop')\n  else if(action==='view-options'){if(root.desktop)SettingsLauncher.open('desktop');else MenuActions.command(['gapplication','action','org.gnome.Nautilus','preferences'])}")
 edit('shell.qml','        function settings(): void { SettingsLauncher.open("") }','        function settings(): void { SettingsLauncher.open("") }\n        function about(): void { appRoot.aboutOpened=true }')
 # Selected application headers use the same checked launcher.

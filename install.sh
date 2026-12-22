@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # BrianOS installer for Arch Linux and Arch-based distributions.
-# Usage: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 # Options: --uninstall, --yes, --graphics mesa|nvidia|none, --help
 set -euo pipefail
 
-REPO_URL=${BRIANOS_REPO_URL:-https://github.com/jaysanthosh/BrianOS.git}
+REPO_URL=${BRIANOS_REPO_URL:-https://github.com/jaysanthosh/Brian-dots.git}
 BRANCH=${BRIANOS_BRANCH:-main}
 SOURCE=${BRIANOS_SOURCE:-$HOME/.local/share/brianos/source}
 GRAPHICS=mesa
@@ -25,8 +25,8 @@ usage() {
     cat >&2 <<EOF
 BrianOS installer for Arch Linux and Arch-based systems
 
-  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
-  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --yes
+  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --yes
 
 Options:
   --yes                  Skip the confirmation question
@@ -36,7 +36,7 @@ Options:
 
 Environment:
   BRIANOS_SOURCE         Clone folder (default: ~/.local/share/brianos/source)
-  BRIANOS_REPO_URL       Git repository (default: https://github.com/jaysanthosh/BrianOS.git)
+  BRIANOS_REPO_URL       Git repository (default: https://github.com/jaysanthosh/Brian-dots.git)
   BRIANOS_BRANCH         Git branch (default: main)
 EOF
 }

@@ -6,10 +6,10 @@ A reproducible bug report, a clearer installation step or a translated menu can 
 
 ## Report a bug or suggest a feature
 
-Search [existing issues](https://github.com/jaysanthosh/BrianOS/issues) first. If you can reproduce a reported problem, add your findings there.
+Search [existing issues](https://github.com/jaysanthosh/Brian-dots/issues) first. If you can reproduce a reported problem, add your findings there.
 
-- [Report a bug](https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BBug%5D%20) with the smallest set of steps that triggers it. Include what you expected, what happened, your distribution, installation method and BrianOS version or commit. For display problems, add the GPU, driver, screen scale and number of monitors.
-- [Suggest a feature](https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BFeature%5D%20) by describing what you want to do, where you get stuck and how the change would help. Include an example or a sketch if useful.
+- [Report a bug](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20) with the smallest set of steps that triggers it. Include what you expected, what happened, your distribution, installation method and BrianOS version or commit. For display problems, add the GPU, driver, screen scale and number of monitors.
+- [Suggest a feature](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20) by describing what you want to do, where you get stuck and how the change would help. Include an example or a sketch if useful.
 
 Issues are public. Read each log excerpt before posting. Replace names, home paths, hostnames, IP addresses and private URLs with placeholders. Remove tokens, cookies, keys, account details and private messages. Crop screenshots to hide notifications. Never upload a complete profile or environment dump.
 
@@ -38,7 +38,7 @@ For a tour correction, update [English](docs/presentation/en.md), [Portuguese](d
 
 ## Open a pull request
 
-Commit only relevant files, push your branch to your fork and [open a pull request](https://github.com/jaysanthosh/BrianOS/compare) against `main`. Link the issue, explain the change and list commands, results and anything you could not test. For visual changes, include before and after screenshots in light and dark mode.
+Commit only relevant files, push your branch to your fork and [open a pull request](https://github.com/jaysanthosh/Brian-dots/compare) against `main`. Link the issue, explain the change and list commands, results and anything you could not test. For visual changes, include before and after screenshots in light and dark mode.
 
 ## How recognition works
 

@@ -103,7 +103,7 @@ finish() {
         printf '  %s/%s  %s (exit %s)\n' "$stage" "$steps" "$stage_name" "$status" >&2
         printf '  %sLog%s  %s\n' "$amber" "$reset" "$log" >&2
         if [[ ${target:-} != nixos && -e /var/lib/brianos/receipt.json ]]; then
-            printf '  %s%s%s  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall\n' "$amber" \
+            printf '  %s%s%s  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall\n' "$amber" \
                 "$(msg Desfazer Undo Deshacer)" "$reset" >&2
         fi
     fi
@@ -472,7 +472,7 @@ host_main() {
         fail "$(msg 'Falha ao instalar os pacotes do sistema.' 'Could not install the system packages.' 'Error al instalar los paquetes del sistema.')"
     export NIX_REMOTE=daemon
     bundle=$generation/bundle
-    ref="github:jaysanthosh/BrianOS/$revision"
+    ref="github:jaysanthosh/Brian-dots/$revision"
     step 3 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
     cache_result=fallback
     if [[ $bundle_path =~ ^/nix/store/[a-z0-9]{32}-brianos-arch-bundle$ ]] && fetch BrianOS "$bundle" "$bundle_path"; then
@@ -531,7 +531,7 @@ host_main() {
     else
         note "$(msg 'Saia da sessão ou reinicie: o BrianOS abre no próximo login.' 'Log out or restart: BrianOS opens at your next login.' 'Cierra sesión o reinicia: BrianOS se abre al iniciar sesión.')"
     fi
-    note "$(msg 'Desinstalar' 'Uninstall' 'Desinstalar'): curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall"
+    note "$(msg 'Desinstalar' 'Uninstall' 'Desinstalar'): curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall"
 }
 uninstall_main() {
     local choice setup_link=$HOME/.local/share/brianos/setup
@@ -621,7 +621,7 @@ main() {
     if [[ -f "$HOME/.local/state/brianos-arch/installation.json" ]]; then
         local update_tool
         update_tool=$(mktemp)
-        if ! curl -q -fsSL --proto '=https' --max-time 45 "https://raw.githubusercontent.com/jaysanthosh/BrianOS/$revision/arch/update.py" -o "$update_tool"; then
+        if ! curl -q -fsSL --proto '=https' --max-time 45 "https://raw.githubusercontent.com/jaysanthosh/Brian-dots/$revision/arch/update.py" -o "$update_tool"; then
             rm -f "$update_tool"
             fail "$(msg 'Não foi possível obter o atualizador.' 'Cannot download the updater.' 'No se pudo descargar el actualizador.')"
         fi
@@ -702,7 +702,7 @@ main() {
     local nix=("$executable" --extra-experimental-features 'nix-command flakes'
                --max-jobs "$jobs" --cores "$cores")
     bundle=$generation/bundle
-    ref="github:jaysanthosh/BrianOS/$revision"
+    ref="github:jaysanthosh/Brian-dots/$revision"
     step 2 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
     if [[ $bundle_path =~ ^/nix/store/[a-z0-9]{32}-brianos-arch-bundle$ ]]; then
         cache_result=fallback

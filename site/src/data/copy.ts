@@ -1,7 +1,7 @@
 export type Locale = 'pt' | 'en' | 'es';
 export const locales: Locale[] = ['pt','en','es'];
 export const languageNames = {pt:'Português',en:'English',es:'Español'};
-export const repo = 'https://github.com/jaysanthosh/BrianOS';
+export const repo = 'https://github.com/jaysanthosh/Brian-dots';
 export const copy = {
  pt: {
   title:'BrianOS — O cuidado do Tahoe. A liberdade do Linux.',tagline:'O cuidado do Tahoe. A liberdade do Linux.',

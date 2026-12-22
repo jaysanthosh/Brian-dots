@@ -30,7 +30,7 @@ A experiência terá três contextos principais.
 
 ### 2.1 Estado do projeto
 
-A auditoria considerou o [repositório oficial](https://github.com/jaysanthosh/BrianOS), o [site oficial](https://github.com/jaysanthosh/BrianOS/), a documentação, o checkout local e a árvore QML final montada pelo Nix.
+A auditoria considerou o [repositório oficial](https://github.com/jaysanthosh/Brian-dots), o [site oficial](https://github.com/jaysanthosh/Brian-dots/), a documentação, o checkout local e a árvore QML final montada pelo Nix.
 
 O inventário local contém aproximadamente 49 mil arquivos rastreados, incluindo 580 arquivos QML e 788 arquivos Python. Foram examinados os pontos de integração relevantes, as dependências, os contratos visuais e os mecanismos de inicialização.
 
@@ -48,7 +48,7 @@ O inventário local contém aproximadamente 49 mil arquivos rastreados, incluind
 | Idiomas efetivamente suportados | Inglês, português brasileiro e espanhol |
 | Licenciamento principal | GPLv3, com licenças individuais para dependências e recursos |
 
-Também identifiquei uma [alteração remota de instalação e GPU](https://github.com/jaysanthosh/BrianOS/commit/4cc97c21e67fceefc3e03c00040255242a086d3b) ausente da árvore local. A implementação preservará os trabalhos locais e verificará a compatibilidade com essa revisão, sem executar merge ou rebase automaticamente.
+Também identifiquei uma [alteração remota de instalação e GPU](https://github.com/jaysanthosh/Brian-dots/commit/4cc97c21e67fceefc3e03c00040255242a086d3b) ausente da árvore local. A implementação preservará os trabalhos locais e verificará a compatibilidade com essa revisão, sem executar merge ou rebase automaticamente.
 
 ### 2.2 Recursos que já existem e serão aproveitados
 
@@ -70,7 +70,7 @@ Também identifiquei uma [alteração remota de instalação e GPU](https://gith
 | Renderização | Materiais, shaders, sombras e animações | Novos componentes visuais nativos |
 | Internacionalização | Catálogos centralizados | Tradução integral das novas interfaces |
 
-A arquitetura de montagem está documentada em [ARCHITECTURE.md](https://github.com/jaysanthosh/BrianOS/blob/main/docs/ARCHITECTURE.md).
+A arquitetura de montagem está documentada em [ARCHITECTURE.md](https://github.com/jaysanthosh/Brian-dots/blob/main/docs/ARCHITECTURE.md).
 
 ### 2.3 Descoberta importante sobre o Game Mode atual
 

@@ -8,8 +8,8 @@ from showcase_content import COPY
 from update_contributors import START, END, split_gallery
 
 ROOT = Path(__file__).resolve().parents[2]
-RELEASES = 'https://github.com/jaysanthosh/BrianOS/releases'
-REPORT_BUG = 'https://github.com/jaysanthosh/BrianOS/issues/new'
+RELEASES = 'https://github.com/jaysanthosh/Brian-dots/releases'
+REPORT_BUG = 'https://github.com/jaysanthosh/Brian-dots/issues/new'
 LINK_LABELS = {
     'en': ('Website', 'License', 'Credits', 'Report a bug'),
     'pt': ('Site', 'Licença', 'Créditos', 'Reportar bug'),
@@ -91,7 +91,7 @@ def render(lang, main=False, existing=None, rebuild=False):
     base = '' if main else '../../'
     docs = 'docs/' if main else '../'
     media = 'docs/presentation/' if main else ''
-    site = f'https://github.com/jaysanthosh/BrianOS/{lang}.html'
+    site = f'https://github.com/jaysanthosh/Brian-dots/{lang}.html'
     assets = base + 'website/assets/'
     icons = media + 'icons/'
     settings_icons = base + 'modules/brianos/settings-icons/assets/'

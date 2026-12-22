@@ -10,7 +10,7 @@ Um controlador externo marcou as quatro etapas com relógio monotônico, amostro
 
 ## Instalação limpa de `c111c10b`
 
-O cache oficial do Nix permaneceu disponível nas duas execuções. A VM com a [Release assinada](https://github.com/jaysanthosh/BrianOS/releases/tag/arch-c111c10b00ecf8a49fe0a7fb04f36d8fc6beeeab) importou os 19 caminhos publicados e registrou `cache=release`. Finder e brianos-anima ainda exigiram compilação local.
+O cache oficial do Nix permaneceu disponível nas duas execuções. A VM com a [Release assinada](https://github.com/jaysanthosh/Brian-dots/releases/tag/arch-c111c10b00ecf8a49fe0a7fb04f36d8fc6beeeab) importou os 19 caminhos publicados e registrou `cache=release`. Finder e brianos-anima ainda exigiram compilação local.
 
 | Métrica | Sem cache BrianOS | Com cache BrianOS |
 |---|---:|---:|
@@ -95,5 +95,5 @@ nix --extra-experimental-features 'nix-command flakes' build .#arch --no-write-l
 O instalador público continua sendo distribuído por este comando.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```

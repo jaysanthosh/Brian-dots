@@ -43,6 +43,6 @@ control center. Recovery restored the shell. The stack points to
 `QQuickItemPrivate::addToDirtyList`; the subsequent rapid-toggle test did not
 reproduce it. This is an observed runtime failure, not a proven fixed Qt bug.
 
-Repository checks: application commits belong to `jaysanthosh/BrianOS` on
+Repository checks: application commits belong to `jaysanthosh/Brian-dots` on
 main. The separate root Pages repository contains the requested generated site
 and preview changes. Its main branch was pulled and already current.

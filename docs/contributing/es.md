@@ -6,10 +6,10 @@ Puedes empezar con un informe de error que otra persona pueda reproducir, una in
 
 ## Informar de un error o proponer una función
 
-Busca primero en las [incidencias existentes](https://github.com/jaysanthosh/BrianOS/issues). Si puedes reproducir un problema conocido, añade tus observaciones a la misma conversación.
+Busca primero en las [incidencias existentes](https://github.com/jaysanthosh/Brian-dots/issues). Si puedes reproducir un problema conocido, añade tus observaciones a la misma conversación.
 
-- Para [informar de un error](https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BBug%5D%20), indica los pasos mínimos para reproducirlo. Incluye el resultado esperado, lo que sucedió, la distribución, el método de instalación y la versión o el commit de BrianOS. Para problemas gráficos, añade la GPU, el controlador, la escala y el número de monitores.
-- Para [proponer una función](https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BFeature%5D%20), explica qué quieres hacer, qué dificultad encuentras y cómo ayudaría el cambio. Incluye un ejemplo o boceto si resulta útil.
+- Para [informar de un error](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20), indica los pasos mínimos para reproducirlo. Incluye el resultado esperado, lo que sucedió, la distribución, el método de instalación y la versión o el commit de BrianOS. Para problemas gráficos, añade la GPU, el controlador, la escala y el número de monitores.
+- Para [proponer una función](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20), explica qué quieres hacer, qué dificultad encuentras y cómo ayudaría el cambio. Incluye un ejemplo o boceto si resulta útil.
 
 Las incidencias son públicas. Revisa cada fragmento del registro antes de publicarlo. Sustituye nombres, rutas personales, nombres de equipos, direcciones IP y URL privadas por ejemplos. Elimina tokens, cookies, claves, datos de cuentas y mensajes privados. Recorta las capturas para ocultar notificaciones. Nunca publiques un perfil completo ni todas las variables de entorno.
 
@@ -38,7 +38,7 @@ Para corregir la presentación, actualiza las versiones en [inglés](../presenta
 
 ## Abrir un pull request
 
-Incluye en el commit solo los archivos pertinentes, sube la rama a tu fork y [abre un pull request](https://github.com/jaysanthosh/BrianOS/compare) hacia `main`. Enlaza la incidencia, explica el cambio e indica los comandos, los resultados y lo que no pudiste probar. Para cambios visuales, incluye capturas de antes y después en los modos claro y oscuro.
+Incluye en el commit solo los archivos pertinentes, sube la rama a tu fork y [abre un pull request](https://github.com/jaysanthosh/Brian-dots/compare) hacia `main`. Enlaza la incidencia, explica el cambio e indica los comandos, los resultados y lo que no pudiste probar. Para cambios visuales, incluye capturas de antes y después en los modos claro y oscuro.
 
 ## Cómo se reconoce la participación
 

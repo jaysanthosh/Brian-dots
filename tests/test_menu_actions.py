@@ -76,5 +76,5 @@ class MenuActions(unittest.TestCase):
    process.return_value.poll.return_value=0;a.reap_detached()
    self.assertNotIn(process.return_value,a.detached)
  def test_help_routes_are_web_documents_not_unhandled_help_scheme(self):
-  source=(ROOT/'modules/brianos/menu-actions/integrate.py').read_text();self.assertIn('https://github.com/jaysanthosh/BrianOS/tree/main/modules/brianos/finder',source);self.assertIn('https://github.com/jaysanthosh/BrianOS',source)
+  source=(ROOT/'modules/brianos/menu-actions/integrate.py').read_text();self.assertIn('https://github.com/jaysanthosh/Brian-dots/tree/main/modules/brianos/finder',source);self.assertIn('https://github.com/jaysanthosh/Brian-dots',source)
 if __name__=='__main__':unittest.main()

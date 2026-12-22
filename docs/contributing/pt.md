@@ -6,10 +6,10 @@ Você pode começar com um relato de bug que outra pessoa consiga reproduzir, um
 
 ## Reportar um bug ou sugerir um recurso
 
-Pesquise nas [issues existentes](https://github.com/jaysanthosh/BrianOS/issues). Se conseguir reproduzir um problema já relatado, acrescente suas observações na mesma conversa.
+Pesquise nas [issues existentes](https://github.com/jaysanthosh/Brian-dots/issues). Se conseguir reproduzir um problema já relatado, acrescente suas observações na mesma conversa.
 
-- Para [reportar um bug](https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BBug%5D%20), descreva o mínimo de passos para reproduzi-lo. Informe o resultado esperado, o que aconteceu, a distribuição, o método de instalação e a versão ou o commit do BrianOS. Para problemas de imagem, inclua GPU, driver, escala e número de monitores.
-- Para [sugerir um recurso](https://github.com/jaysanthosh/BrianOS/issues/new?title=%5BFeature%5D%20), explique o que quer fazer, onde encontra dificuldade e como a mudança ajudaria. Se for útil, inclua um exemplo ou esboço.
+- Para [reportar um bug](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20), descreva o mínimo de passos para reproduzi-lo. Informe o resultado esperado, o que aconteceu, a distribuição, o método de instalação e a versão ou o commit do BrianOS. Para problemas de imagem, inclua GPU, driver, escala e número de monitores.
+- Para [sugerir um recurso](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20), explique o que quer fazer, onde encontra dificuldade e como a mudança ajudaria. Se for útil, inclua um exemplo ou esboço.
 
 As issues são públicas. Revise cada trecho de log antes de enviar. Substitua nomes, caminhos pessoais, nomes de máquinas, endereços IP e URLs privadas por exemplos. Remova tokens, cookies, chaves, dados de contas e mensagens privadas. Recorte capturas para ocultar notificações. Nunca envie o perfil completo ou todas as variáveis de ambiente.
 
@@ -38,7 +38,7 @@ Para corrigir a apresentação, atualize as versões em [inglês](../presentatio
 
 ## Abrir um pull request
 
-Inclua no commit apenas os arquivos relevantes, envie a branch ao seu fork e [abra um pull request](https://github.com/jaysanthosh/BrianOS/compare) para a `main`. Vincule a issue, explique a mudança e informe comandos, resultados e o que não conseguiu testar. Para mudanças visuais, inclua capturas de antes e depois nos temas claro e escuro.
+Inclua no commit apenas os arquivos relevantes, envie a branch ao seu fork e [abra um pull request](https://github.com/jaysanthosh/Brian-dots/compare) para a `main`. Vincule a issue, explique a mudança e informe comandos, resultados e o que não conseguiu testar. Para mudanças visuais, inclua capturas de antes e depois nos temas claro e escuro.
 
 ## Como funciona o reconhecimento
 

@@ -476,7 +476,7 @@ class Cache(unittest.TestCase):
         self.record(platform='arch')
         self.enterContext(patch.object(u,'metadata',return_value={'revision':self.target}))
         self.enterContext(patch.object(u,'module'))
-        self.enterContext(patch.object(u,'source_ref',return_value='github:jaysanthosh/BrianOS/'+self.target))
+        self.enterContext(patch.object(u,'source_ref',return_value='github:jaysanthosh/Brian-dots/'+self.target))
         self.calls = []
 
     def record(self, **values):

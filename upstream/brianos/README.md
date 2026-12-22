@@ -6,9 +6,9 @@
 
 **A macOS Tahoe-inspired desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).**
 
-![Last commit](https://img.shields.io/github/last-commit/jaysanthosh/BrianOS/main?style=for-the-badge&labelColor=1e1e2e)
-![Stars](https://img.shields.io/github/stars/jaysanthosh/BrianOS?style=for-the-badge&labelColor=1e1e2e)
-![Repo size](https://img.shields.io/github/repo-size/jaysanthosh/BrianOS?style=for-the-badge&labelColor=1e1e2e)
+![Last commit](https://img.shields.io/github/last-commit/jaysanthosh/Brian-dots/main?style=for-the-badge&labelColor=1e1e2e)
+![Stars](https://img.shields.io/github/stars/jaysanthosh/Brian-dots?style=for-the-badge&labelColor=1e1e2e)
+![Repo size](https://img.shields.io/github/repo-size/jaysanthosh/Brian-dots?style=for-the-badge&labelColor=1e1e2e)
 
 [Features](#-features-) · [Installation](#-installation-) · [Keybinds](#-keybinds-) · [Configuration](#-configuration-) · [FAQ](#-faq-) · [Credits](#-credits-and-licenses-)
 
@@ -80,7 +80,7 @@
 ## • installation •
 
 ```fish
-git clone https://github.com/jaysanthosh/BrianOS.git brianos
+git clone https://github.com/jaysanthosh/Brian-dots.git brianos
 cd brianos
 ./setup.fish
 ```

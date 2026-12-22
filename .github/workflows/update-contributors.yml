@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.repository == 'jaysanthosh/BrianOS' && github.ref == 'refs/heads/main'
+    if: github.repository == 'jaysanthosh/Brian-dots' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

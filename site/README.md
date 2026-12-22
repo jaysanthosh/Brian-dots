@@ -31,7 +31,7 @@ The browser runner saves JSON evidence and accepts `--base` for the public site:
 ```sh
 python3 tools/presentation/run_browser_qa.py \
   --script tools/presentation/qa_story.js \
-  --base https://github.com/jaysanthosh/BrianOS/ \
+  --base https://github.com/jaysanthosh/Brian-dots/ \
   --output /tmp/brianos-public-qa.json
 ```
 

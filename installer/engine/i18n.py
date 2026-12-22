@@ -80,9 +80,9 @@ STRINGS = {
     's_apparmor': ('Permitir sandboxes dos apps do BrianOS (regra do AppArmor)', 'Allow sandboxes for BrianOS apps (AppArmor rule)',
                    'Permitir sandboxes de las apps de BrianOS (regla de AppArmor)'),
     's_apps': ('Apps: {}', 'Apps: {}', 'Apps: {}'),
-    's_undo': ('Tudo fica registrado. Para desfazer: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall',
-               'Everything is recorded. To undo: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall',
-               'Todo queda registrado. Para deshacer: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall'),
+    's_undo': ('Tudo fica registrado. Para desfazer: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall',
+               'Everything is recorded. To undo: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall',
+               'Todo queda registrado. Para deshacer: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall'),
 }
 LANGS = ('pt', 'en', 'es')
 DESKTOPS = {'gnome': 'GNOME', 'kde': 'KDE Plasma', 'cinnamon': 'Cinnamon', 'xfce': 'Xfce', 'mate': 'MATE', 'budgie': 'Budgie',
