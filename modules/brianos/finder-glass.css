@@ -1,0 +1,368 @@
+/* Finder-only material. GTK paints the controls and files at full opacity;
+ * only the sidebar reveals the blurred background. */
+window.nautilus-window,
+window.nautilus-window.background,
+window.nautilus-window.background:backdrop {
+  background-color: transparent;
+  background-image: none;
+  backdrop-filter: blur(24px);
+}
+window.nautilus-window > contents,
+window.nautilus-window toastoverlay,
+window.nautilus-window overlay-split-view {
+  background-color: transparent;
+}
+window.nautilus-window .sidebar-pane:dir(ltr),
+window.nautilus-window .sidebar-pane:dir(rtl),
+window.nautilus-window .sidebar-pane:backdrop:dir(ltr),
+window.nautilus-window .sidebar-pane:backdrop:dir(rtl) {
+  transition: none;
+  border: none;
+  background-color: alpha(@window_bg_color, 0.38);
+  background-image: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.025));
+  box-shadow: none;
+}
+/* Leave the outer frame inset. The glass ends flush with the content;
+ * offset the spread by its full radius so it cannot mask a banner. */
+window.nautilus-window .sidebar-pane:dir(ltr),
+window.nautilus-window .sidebar-pane:dir(rtl),
+window.nautilus-window .sidebar-pane:backdrop:dir(ltr),
+window.nautilus-window .sidebar-pane:backdrop:dir(rtl) {
+  margin: 6px 0 6px 6px;
+  border-radius: 20px;
+  box-shadow: -200px -26px 0 200px @view_bg_color,
+              -200px 0 0 200px @view_bg_color,
+              -200px 26px 0 200px @view_bg_color;
+}
+window.nautilus-window .sidebar-pane:dir(rtl),
+window.nautilus-window .sidebar-pane:backdrop:dir(rtl) {
+  margin: 6px 6px 6px 0;
+  box-shadow: 200px -26px 0 200px @view_bg_color,
+              200px 0 0 200px @view_bg_color,
+              200px 26px 0 200px @view_bg_color;
+}
+window.nautilus-window .sidebar-pane headerbar,
+window.nautilus-window .sidebar-pane toolbarview,
+window.nautilus-window .sidebar-pane placessidebar,
+window.nautilus-window .sidebar-pane .navigation-sidebar {
+  background-color: transparent;
+  background-image: none;
+}
+window.nautilus-window .content-pane,
+window.nautilus-window .content-pane:backdrop {
+  background-color: @view_bg_color;
+  background-image: none;
+}
+window.nautilus-window .content-pane headerbar {
+  background-color: transparent;
+  background-image: none;
+}
+window.nautilus-window .nautilus-grid-view,
+window.nautilus-window .nautilus-list-view {
+  background-color: @view_bg_color;
+}
+
+/* Use the theme PNG artwork in focused and unfocused windows alike. */
+window.nautilus-window headerbar windowcontrols button.close {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:disabled {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:disabled:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:backdrop:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:active {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-active-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:disabled {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:disabled:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:backdrop:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:active {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-active-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:disabled {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:disabled:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:backdrop:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:active {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-active-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize image { opacity: 0; }
+
+window.nautilus-window.maximized headerbar windowcontrols button.maximize {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:backdrop {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:backdrop:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:active {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:backdrop {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:backdrop:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:active {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark@2.png"));
+}
+
+/* The native toolbar stays above scrolling file content. The outer frame
+ * remains opaque; only individual controls sample the content beneath them. */
+window.nautilus-window .content-pane toolbarview > .top-bar,
+window.nautilus-window .content-pane toolbarview > .top-bar:backdrop,
+window.nautilus-window .content-pane headerbar,
+window.nautilus-window .content-pane headerbar:backdrop {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+window.nautilus-window .content-pane headerbar button,
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation,
+window.nautilus-window .content-pane headerbar .linked,
+window.nautilus-window .content-pane headerbar .mc-toggle-group,
+window.nautilus-window .content-pane headerbar .nautilus-pathbar,
+window.nautilus-window .content-pane headerbar #NautilusPathBar {
+  backdrop-filter: blur(8px) saturate(1.2);
+  background-color: alpha(@window_bg_color, 0.24);
+  background-image: linear-gradient(to bottom, rgba(255,255,255,0.14), rgba(255,255,255,0.025));
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.24), inset 0 -1px 0 rgba(255,255,255,0.06);
+}
+window.nautilus-window .content-pane headerbar .nautilus-pathbar > menubutton,
+window.nautilus-window .content-pane headerbar .nautilus-pathbar > menubutton > button,
+window.nautilus-window .content-pane headerbar .nautilus-pathbar .nautilus-path-button,
+window.nautilus-window .content-pane headerbar #NautilusPathBar > menubutton,
+window.nautilus-window .content-pane headerbar #NautilusPathBar > menubutton > button,
+window.nautilus-window .content-pane headerbar #NautilusPathBar #NautilusPathButton,
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button,
+window.nautilus-window .content-pane headerbar .linked > button,
+window.nautilus-window .content-pane headerbar .linked > menubutton > button,
+window.nautilus-window .content-pane headerbar .mc-toggle-group > button {
+  backdrop-filter: none;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* AdwToolbarView reserves the real toolbar height for file views, scrollbars
+ * and location banners (Trash, search, read-only folders). No fixed offsets. */
+
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation {
+  border-radius: 999px;
+}
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button {
+  opacity: 1;
+  border: none;
+}
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button:disabled {
+  opacity: 1;
+  background: transparent;
+  color: alpha(@window_fg_color, 0.35);
+}
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button:hover:not(:disabled) {
+  background-color: alpha(@window_fg_color, 0.08);
+}
+/* Compact status capsule, inset from the content edge. */
+window.nautilus-window .floating-bar,
+window.nautilus-window .floating-bar:backdrop {
+  padding: 5px 12px;
+  min-height: 22px;
+  margin: 10px;
+  border: 1px solid alpha(@window_fg_color, 0.12);
+  border-radius: 15px;
+  background: alpha(@view_bg_color, 0.82);
+  color: alpha(@window_fg_color, 0.82);
+  box-shadow: 0 2px 7px alpha(black, 0.12);
+  font-size: 11px;
+  font-weight: normal;
+}
+window.nautilus-window .floating-bar label {
+  color: inherit;
+  text-shadow: none;
+  font-weight: normal;
+}
+
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation > box,
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation .linked {
+  margin: 0;
+  backdrop-filter: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Theme backdrop selectors must not introduce a second material inside a pill. */
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button:backdrop,
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button:disabled:backdrop,
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation > box:backdrop,
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation .linked:backdrop {
+  backdrop-filter: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Equal 32px hit targets with centered 16px chevrons and a 4px gap. */
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation {
+  padding: 2px 4px;
+}
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  margin: 0;
+}
+window.nautilus-window .content-pane headerbar .brianos-glass-navigation button image {
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Allow anti-aliased glyph overhang inside the glass breadcrumb buttons. */
+window.nautilus-window .content-pane headerbar .nautilus-pathbar label {
+  padding: 1px 2px;
+  text-shadow: none;
+}
+
+/* One rounded location control; the editable text and Cancel share its focus. */
+window.nautilus-window .content-pane headerbar .brianos-location {
+  border-radius: 20px;
+  min-height: 32px;
+}
+window.nautilus-window .content-pane headerbar .brianos-location:focus-within {
+  outline: none;
+  border-color: alpha(@accent_color, 0.65);
+  box-shadow: inset 0 0 0 1px alpha(@accent_color, 0.30), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+window.nautilus-window .content-pane headerbar .brianos-location entry,
+window.nautilus-window .content-pane headerbar .brianos-location entry:focus-within {
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 18px;
+  padding: 2px 10px;
+}
+
+/* The theme's universal orange drop shadow also hits the entire file view.
+ * Keep drop feedback inside the rounded target instead of the viewport edges. */
+window.nautilus-window .nautilus-grid-view:drop(active),
+window.nautilus-window .nautilus-list-view:drop(active) {
+  box-shadow: none;
+  outline: 2px solid alpha(@accent_color, 0.75);
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+
+/* Independent zoom actions need separate hit targets and focus outlines. */
+window.nautilus-window popover.menu box.inline-buttons button.flat {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 3px;
+  border-radius: 8px;
+  outline-offset: -2px;
+}
+
+/* MacTahoe uses :focus (including programmatic popup focus), rather than
+ * :focus-visible, for modelbutton's inset ring. Suppress just that decoration
+ * after pointer input; keep GTK focus, hover, and checked radio artwork. */
+window.nautilus-window.qi-pointer-focus popover.menu modelbutton:focus,
+window.nautilus-window.qi-pointer-focus popover.menu button:focus {
+  outline: none;
+  box-shadow: none;
+}
+window.nautilus-window:not(.qi-pointer-focus) popover.menu modelbutton:focus,
+window.nautilus-window:not(.qi-pointer-focus) popover.menu button:focus {
+  outline: 2px solid alpha(@accent_color, 0.75);
+  outline-offset: -2px;
+}
+
+/* The theme's two horizontal inset shadows stop at the corner arcs. A single
+ * rounded inset stroke covers all four sides without extending into the clip
+ * of the sidebar or changing row allocation / native move-copy handling. */
+window.nautilus-window placessidebar .navigation-sidebar > row:drop(active):not(:disabled),
+window.nautilus-window .sidebar-pane .navigation-sidebar > row:drop(active):not(:disabled) {
+  border-radius: 8px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px #E9873A;
+}
+
+/* Keep the empty favorite affordance discoverable on hover and focus. */
+.nautilus-list-view button.star:not(.starred):not(:hover):not(:focus-visible) image {
+  opacity: 0;
+}

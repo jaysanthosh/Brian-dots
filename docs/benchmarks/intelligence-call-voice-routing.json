@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-06T15:38:51.380137+00:00",
+  "method": "Private audio servers; PCM measured from actual application capture streams. Frequencies: physical microphone 220Hz, processed microphone 440Hz, assistant 660Hz, foreign playback 880Hz. Not a remote Discord recipient test.",
+  "results": [
+    {
+      "backend": "pulseaudio",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 4005.74,
+          "440": 17.85,
+          "660": 4802.68,
+          "880": 23.35
+        },
+        "processed_call": {
+          "220": 32.93,
+          "440": 3674.8,
+          "660": 4726.69,
+          "880": 5.98
+        },
+        "assistant_microphone": {
+          "220": 4186.15,
+          "440": 1.82,
+          "660": 2.26,
+          "880": 1.92
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    },
+    {
+      "backend": "pipewire",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 1276.06,
+          "440": 0.01,
+          "660": 1244.14,
+          "880": 0.01
+        },
+        "processed_call": {
+          "220": 0.03,
+          "440": 1213.82,
+          "660": 1196.33,
+          "880": 0.02
+        },
+        "assistant_microphone": {
+          "220": 1168.24,
+          "440": 0.01,
+          "660": 0.04,
+          "880": 0.01
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    }
+  ],
+  "stability": {
+    "backend": "PipeWire 1.6.8 with isolated WirePlumber",
+    "duration_seconds": 20,
+    "capture_reconnects": 40,
+    "interior_100ms_gaps": 0,
+    "router_survived": true,
+    "loopback_target_ms": 60,
+    "node_rate_hz": 48000
+  },
+  "pipewire_direct_links": {
+    "reason": "Observed real Discord capture repeatedly returning to easyeffects_source after move-source-output interception. Direct links preserve the original device routing.",
+    "pcm_measurements": {
+      "backend": "pipewire",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 1296.0,
+          "440": 0.02,
+          "660": 1256.7,
+          "880": 0.01
+        },
+        "processed_call": {
+          "220": 0.02,
+          "440": 1225.79,
+          "660": 1207.94,
+          "880": 0.01
+        },
+        "assistant_microphone": {
+          "220": 1184.93,
+          "440": 0.01,
+          "660": 0.04,
+          "880": 0.01
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    },
+    "stress_seconds": 20,
+    "reconnects": 40,
+    "interior_100ms_gaps": 0,
+    "original_microphone_links_verified": true
+  },
+  "computer_listening": {
+    "default": false,
+    "self_voice_excluded": true,
+    "native_playback_preserved": true,
+    "stress_seconds": 20,
+    "reconnects": 40,
+    "interior_100ms_gaps": 0,
+    "pcm": {
+      "backend": "pipewire",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 1352.34,
+          "440": 0.03,
+          "660": 1309.7,
+          "880": 0.03
+        },
+        "processed_call": {
+          "220": 0.06,
+          "440": 1269.57,
+          "660": 1256.77,
+          "880": 0.05
+        },
+        "assistant_microphone": {
+          "220": 2475.91,
+          "440": 1225.81,
+          "660": 0.15,
+          "880": 1196.31
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    }
+  }
+}

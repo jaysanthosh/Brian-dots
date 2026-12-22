@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Runtime adapter; graphical Nix programs get a GPU wrapper, not host executables."""
+import fcntl, json, os, shutil, subprocess, sys
+from pathlib import Path
+
+HOME=Path.home()
+ROOT=HOME/'.local/share/brianos'
+STATE=HOME/'.local/state/brianos-arch'
+
+def ensure_session_target():
+    """Older installs can receive this standalone launcher before a full activation."""
+    import tempfile
+    target = HOME/'.config/systemd/user/brianos-graphical-session.target'
+    if target.exists() or target.is_symlink():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Publish only complete units, without replacing a concurrent install or mask.
+    with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.brianos-') as tmp:
+        tmp.write(b'[Unit]\nDescription=BrianOS graphical session\n'
+                  b'BindsTo=graphical-session.target\nAfter=graphical-session.target\n'
+                  b'Wants=brianos-update.timer\n')
+        tmp.flush()
+        os.fchmod(tmp.fileno(), 0o644)
+        try:
+            os.link(tmp.name, target)
+        except FileExistsError:
+            return
+    print('BrianOS: restored missing '+target.name, file=sys.stderr)
+
+
+def environment(bundle):
+    env=dict(os.environ)
+    env['PATH']=str(ROOT/'bin')+':'+str(bundle/'runtime/bin')+':'+env.get('PATH','/usr/bin:/bin')
+    env['RICE_SHELL_MANIFEST']=str(ROOT/'shells.json')
+    env['RICE_CATALOG']=str(ROOT/'rices.json')
+    env['RICE_SHELL_STATE_DIR']=str(STATE/'rice')
+    env['BRIANOS_BIN']=str(ROOT/'bin')
+    env['BRIANOS_CLI']=str(ROOT/'bin/brianos')
+    env['BRIANOS_PLATFORM']='arch'
+    env['BRIANOS_ORIGINAL_LD_LIBRARY_PATH']=os.environ.get('BRIANOS_ORIGINAL_LD_LIBRARY_PATH',os.environ.get('LD_LIBRARY_PATH',''))
+    # GUI wrappers add their own Qt paths. Never mix Arch Qt plug-ins with Nix Qt.
+    for key in ['QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH','QT_QPA_PLATFORMTHEME']:
+        env.pop(key,None)
+    env['XDG_DATA_DIRS']=str(bundle/'runtime/share')+':'+env.get('XDG_DATA_DIRS','/usr/local/share:/usr/share')
+    env['XDG_CURRENT_DESKTOP']='BrianOS:Hyprland'
+    env['XDG_SESSION_DESKTOP']='brianos'
+    env['XDG_SESSION_TYPE']='wayland'
+    env['QT_QPA_PLATFORM']='wayland'
+    env['QT_QPA_PLATFORMTHEME']='xdgdesktopportal'
+    env['NIXOS_OZONE_WL']='1'
+    env['MOZ_ENABLE_WAYLAND']='1'
+    env['XCURSOR_THEME']='MacTahoe-cursors'
+    env['XCURSOR_SIZE']='31'
+    env['HYPRCURSOR_THEME']='MacTahoe-cursors'
+    env['HYPRCURSOR_SIZE']='31'
+    env['XCURSOR_PATH']=str(bundle/'runtime/share/icons')+':'+str(HOME/'.icons')+':/usr/share/icons'
+    return env
+
+def graphics_command(command, data):
+    if not data.get('graphics'):return command
+    directory=Path(data['graphics'])/'bin'
+    choices=[directory/name for name in ['nixGL','nixGLIntel','nixGLNvidia'] if (directory/name).is_file()]
+    if not choices:choices=list(directory.glob('nixGLNvidia-*'))
+    if not choices:raise RuntimeError('GPU wrapper missing; run the installer again')
+    return [str(choices[0]),*command]
+
+def ensure_user_bus(host, env):
+    # A failed compositor launch can leave both the address and a dead socket.
+    # A private dbus-run-session would strand PipeWire and systemd activation.
+    ctl = host+'systemctl'
+    env['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path='+env['XDG_RUNTIME_DIR']+'/bus'
+    probe = [host+'busctl','--user','--timeout=3s','call','org.freedesktop.DBus',
+             '/org/freedesktop/DBus','org.freedesktop.DBus','GetId']
+    def ready():
+        try:
+            return subprocess.run(probe,env=env,stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL,timeout=5).returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+    if ready():
+        return
+    unit = 'user@'+str(os.getuid())+'.service'
+    if subprocess.run([ctl,'is-active','--quiet',unit],env=env).returncode:
+        print('BrianOS: restoring the systemd user manager for this login.',file=sys.stderr)
+        if subprocess.run([ctl,'start',unit],env=env).returncode:
+            raise RuntimeError('Unable to start '+unit+'. Check your systemd login session.')
+    if not ready():
+        raise RuntimeError('The login D-Bus is unavailable. Check '+unit+' and dbus.socket.')
+
+
+def restore_displays(bundle,env):
+    # Hyprland's preferred mode may be 60 Hz even on a 240 Hz panel. Use the
+    # same confirmed transaction as Settings and respect any pending preview.
+    config=Path(env.get('XDG_CONFIG_HOME',str(HOME/'.config')))
+    if not (config/'brianos/displays/saved.json').is_file():
+        return
+    try:
+        result=subprocess.run([sys.executable,'-I','-B',bundle/'shell/tools/display-manager.py'],
+                              input='{"action":"restore"}\n',env=env,text=True,
+                              capture_output=True,timeout=20,check=True)
+        reply=json.loads(result.stdout.strip().splitlines()[-1])
+        if not reply.get('ok'):
+            print('BrianOS: display restore:',reply.get('error','failed'),file=sys.stderr)
+    except (OSError,ValueError,IndexError,subprocess.SubprocessError) as error:
+        print('BrianOS: display restore:',error,file=sys.stderr)
+
+
+def keep_wallpapers(bundle,env):
+    # Before the shell reads its settings, and never able to stop a login.
+    script=bundle/'arch/wallpapers.py'
+    if not script.is_file():
+        return
+    try:
+        subprocess.run([str(bundle/'runtime/bin/python3'),'-I','-B',str(script),str(bundle/'shell/assets')],
+                       env=env,timeout=20,check=False)
+    except (OSError,subprocess.SubprocessError) as error:
+        print('BrianOS: wallpapers:',error,file=sys.stderr)
+
+
+def session_running():
+    # Hyprland can overwrite the desktop names in the D-Bus activation environment.
+    # Only the session supervisor holds this lock, and the file survives logout.
+    runtime=os.environ.get('XDG_RUNTIME_DIR')
+    if not runtime or not os.environ.get('WAYLAND_DISPLAY'):
+        return False
+    try:
+        with (Path(runtime)/'brianos-session.lock').open('r') as lock:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+    except OSError:
+        pass
+    return False
+
+def main(argv):
+    if not argv:raise RuntimeError('Command required')
+    data=json.loads((STATE/'installation.json').read_text())
+    bundle=Path(data['bundle']).resolve(strict=True)
+    env=environment(bundle)
+    if data.get('platform'):
+        env['BRIANOS_ISOLATED']='1'
+        env['BRIANOS_FONT_DIR']=str(bundle/'runtime/share/fonts')
+        env['KITTY_CONFIG_DIRECTORY']=str(HOME/'.config/brianos/kitty')
+    if data.get('ardia'):
+        env['BRIANOS_ARDIA_CLI']=data['ardia']+'/bin/ardia'
+        env['PATH']=data['ardia']+'/bin:'+env['PATH']
+        env['XDG_DATA_DIRS']=data['ardia']+'/share:'+env['XDG_DATA_DIRS']
+    if data.get('discord'):
+        env['PATH']+=':'+data['discord']+'/bin'
+        env['XDG_DATA_DIRS']+=':'+data['discord']+'/share'
+    if data.get('platform')=='nixos':
+        env['BRIANOS_PLATFORM']='nixos'
+    host='/run/current-system/sw/bin/' if data.get('platform')=='nixos' else '/usr/bin/'
+
+    name,*args=argv
+    aliases={'brianos':'brianos','brianos-finder':'brianos-finder','brianos-quicklook':'brianos-quicklook'}
+    name=aliases.get(name,name)
+    own_session=os.environ.get('BRIANOS_SESSION')=='1'
+    if name=='brianos-finder' and args==['--gapplication-service']:
+        own_session=own_session or os.environ.get('XDG_SESSION_DESKTOP')=='brianos' or session_running()
+    gui={'brianos','brianos-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
+    inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore','update'])
+    lifecycle=name=='rice-shell' and (not args or args[0] not in ['status','list','capabilities'])
+    if not own_session and data.get('platform') and name=='brianos' and args[:2]==['spotify-queue','--launch']:
+        os.execvp('flatpak',['flatpak','run','com.spotify.Client',*args[2:]])
+    if not own_session and ((name in gui and not inspect_only) or lifecycle or name=='brianos-session-ready'):
+        raise RuntimeError('Enter the isolated BrianOS session first; refusing to start/control a desktop inside another session')
+    if name=='brianos' and args[:1]==['update']:
+        updater=ROOT/'update.py'
+        if not updater.is_file():
+            updater=bundle/'arch/update.py'
+        os.execvpe(sys.executable,[sys.executable,'-I',str(updater),*args[1:]],env)
+    if name=='brianos-doctor':
+        if data.get('platform')=='nixos':
+            pam_status={'ready':Path('/etc/pam.d/brianos-lock').is_file()}
+        else:
+            pam=subprocess.run(['/usr/bin/python3',str(bundle/'arch/pam_setup.py'),'--doctor'],text=True,stdout=subprocess.PIPE,check=False)
+            try:pam_status=json.loads(pam.stdout)
+            except ValueError:pam_status={'ready':False,'error':'Host PAM diagnosis failed'}
+        checks={k:shutil.which(k,path=env['PATH']) for k in ['Hyprland','hyprctl','brianos','rice-shell','playerctl','matugen','grim','wl-copy']}
+        if data.get('platform'):
+            for command in ['kdeconnect-cli','kdeconnect-app','flatpak']:
+                checks[command]=shutil.which(command,path=host)
+        checks['hyprland_lua']=Path(data['config']).is_file()
+        checks['special_workspace_helpers']=all((ROOT/'scripts'/name).is_file() for name in ['special-toggle.sh','toggle-special-left.sh','toggle-special-right.sh','toggle-special-public.sh','toggle-special-scratchpad.sh'])
+        status={'commands':checks,'bundle':str(bundle),'graphics':data.get('graphics'),
+                'pam_lock':Path('/etc/pam.d/brianos-lock').is_file(),'host_pam':pam_status,'session':os.environ.get('XDG_CURRENT_DESKTOP','')}
+        print(json.dumps(status,indent=2));return 0 if all(checks.values()) and pam_status.get('ready') else 1
+    if name=='brianos-auth-check':
+        if data.get('platform')=='nixos':
+            raise RuntimeError('This credential check is available on Arch only')
+        script=bundle/'arch/auth-check.py'
+        clean=dict(os.environ)
+        for key in ('LD_LIBRARY_PATH','LD_PRELOAD','PYTHONPATH','PYTHONHOME'):clean.pop(key,None)
+        os.execve('/usr/bin/python3',['python3','-I',str(script)],clean)
+    if name=='brianos-session':
+        if args:raise RuntimeError('Session accepts no arguments')
+        if os.environ.get('WAYLAND_DISPLAY') or os.environ.get('DISPLAY'):
+            raise RuntimeError('Start from a TTY/display manager after leaving the current graphical session; it will not be replaced automatically')
+        if not os.environ.get('XDG_RUNTIME_DIR'):
+            raise RuntimeError('A systemd login session is required')
+        runtime=Path(os.environ['XDG_RUNTIME_DIR'])
+        lock=(runtime/'brianos-session.lock').open('a')
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise RuntimeError('BrianOS is already running')
+        # Apply prepared packages before opening Hyprland. The inherited lock
+        # prevents another login or installer from observing partial activation.
+        updater=ROOT/'update.py'
+        if not updater.is_file():
+            updater=bundle/'arch/update.py'
+        if updater.is_file():
+            login_env=dict(env,BRIANOS_LOGIN_LOCK_FD=str(lock.fileno()))
+            subprocess.run([str(bundle/'runtime/bin/python3'),'-I',str(updater),'login'],
+                           env=login_env,pass_fds=(lock.fileno(),),check=False)
+            data=json.loads((STATE/'installation.json').read_text())
+            bundle=Path(data['bundle']).resolve(strict=True)
+            env=environment(bundle)
+            if data.get('platform'):
+                env['BRIANOS_ISOLATED']='1'
+                env['BRIANOS_PLATFORM']=data['platform']
+                env['BRIANOS_FONT_DIR']=str(bundle/'runtime/share/fonts')
+                env['KITTY_CONFIG_DIRECTORY']=str(HOME/'.config/brianos/kitty')
+            for key in ('ardia','discord'):
+                if data.get(key):
+                    env['PATH']=data[key]+'/bin:'+env['PATH']
+                    env['XDG_DATA_DIRS']=data[key]+'/share:'+env['XDG_DATA_DIRS']
+                    if key=='ardia':env['BRIANOS_ARDIA_CLI']=data[key]+'/bin/ardia'
+        keep_wallpapers(bundle,env)
+        ensure_user_bus(host,env)
+        # Only Hyprland and its children know the new instance. A TTY can
+        # inherit a stale signature from the previous login.
+        env.pop('HYPRLAND_INSTANCE_SIGNATURE', None)
+        env['BRIANOS_SESSION']='1'
+        if data.get('platform') and not (HOME/'.config/user-dirs.dirs').exists():
+            subprocess.run([bundle/'runtime/bin/xdg-user-dirs-update'],env=env,check=False)
+        # The wrapper adds the host's NVIDIA driver at launch. Keep the watchdog and the
+        # compositor on the same graphics stack and the same pinned version.
+        command=graphics_command([str(bundle/'runtime/bin/start-hyprland'),'--path',
+                                  str(bundle/'runtime/bin/Hyprland'),'--no-nixgl','--',
+                                  '--config',data['config']],data)
+        try:
+            result=subprocess.call(command,env=env)
+            if result:
+                print(f'BrianOS: start-hyprland exited with status {result} '
+                      f'(launcher: {Path(command[0]).name}). Check the compositor output above '
+                      'and ~/.cache/hyprland/ for crash reports.',file=sys.stderr)
+        finally:
+            subprocess.run([str(ROOT/'bin/rice-shell'),'stop'],env=env,check=False)
+            if data.get('platform'):
+                # Logout can destroy the Wayland socket before the router stops.
+                profile=subprocess.run([str(bundle/'runtime/bin/brianos-desktop-profile'),'leave'],env=env,check=False)
+                if profile.returncode:
+                    print(f'BrianOS: desktop profile cleanup failed ({profile.returncode}).',file=sys.stderr)
+            subprocess.run([host+'systemctl','--user','stop','brianos-portal-hyprland.service',
+                            'brianos-graphical-session.target'],env=env,check=False)
+        return result or (profile.returncode if data.get('platform') else 0)
+    if name=='brianos-session-ready':
+        ensure_user_bus(host,env)
+        ensure_session_target()
+        subprocess.run([host+'systemctl','--user','daemon-reload'],env=env,check=True)
+        subprocess.run([host+'dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_DESKTOP','XDG_SESSION_TYPE','HYPRLAND_INSTANCE_SIGNATURE','PATH','XDG_DATA_DIRS'],env=env,check=False)
+        # graphical-session.target refuses a direct start. Bring it up via our
+        # own target before any portal with Requisite=graphical-session.target.
+        subprocess.run([host+'systemctl','--user','start','brianos-graphical-session.target'],
+                       env=env,check=True)
+        restore_displays(bundle,env)
+        if not data.get('platform') and (HOME/'.config/systemd/user/brianos-discord-watch.service').is_file():
+            subprocess.run([host+'systemctl','--user','start','--no-block','brianos-discord-watch.service'],env=env,check=False)
+        if data.get('platform') and Path(host+'kdeconnect-cli').is_file():
+            # D-Bus activates the daemon. Never pair devices automatically.
+            subprocess.Popen([host+'kdeconnect-cli','--list-devices'],env=env,stdout=subprocess.DEVNULL)
+        if data.get('platform') and (STATE/'spotify-pending').is_file():
+            subprocess.Popen([sys.executable,'-I','-B',str(bundle/'arch/spotify_setup.py')],env=env)
+        agent=bundle/'runtime/libexec/polkit-gnome-authentication-agent-1'
+        if agent.is_file():subprocess.Popen([str(agent)],env=env,start_new_session=True)
+        subprocess.run([host+'systemctl','--user','stop','xdg-desktop-portal-hyprland.service'],env=env,check=False)
+        subprocess.run([host+'systemctl','--user','start','brianos-portal-hyprland.service'],env=env,check=False)
+        subprocess.run([host+'systemctl','--user','restart','xdg-desktop-portal.service'],env=env,check=False)
+        return 0
+    if name=='brianos-finder' and '--gapplication-service' not in args and '--new-window' not in args:
+        args=['--new-window',*args]
+    target=bundle/'runtime/bin'/name
+    if name=='xdg-desktop-portal-hyprland':
+        target=bundle/'runtime/libexec'/name
+        if not target.exists():target=bundle/'runtime/lib'/name
+    if not target.is_file():raise RuntimeError('Command not included in this bundle: '+name)
+    command=[str(target),*args]
+    graphical=name in ['brianos','brianos-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh']
+    graphical=graphical or name=='xdg-desktop-portal-hyprland'
+    if graphical and not (args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore']):
+        command=graphics_command(command,data)
+    os.execvpe(command[0],command,env)
+if __name__=='__main__':
+    try:sys.exit(main(sys.argv[1:]))
+    except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as error:print('BrianOS: '+str(error),file=sys.stderr);sys.exit(1)

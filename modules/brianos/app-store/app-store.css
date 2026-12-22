@@ -1,0 +1,308 @@
+/* MacTahoe's user stylesheet outranks the store's own rules. Restore the shapes
+ * it flattens, scoped to this window. Colors come from the active theme. */
+window.brianos-app-store,
+window.brianos-app-store:backdrop {
+  background-color: @view_bg_color;
+}
+window.brianos-app-store .card.app-tile,
+window.brianos-app-store .card.category-tile {
+  border-radius: 18px;
+  border: none;
+  background-color: alpha(currentColor, 0.06);
+  box-shadow: none;
+}
+window.brianos-app-store .card.app-tile:hover {
+  background-color: alpha(currentColor, 0.10);
+}
+window.brianos-app-store .card.app-tile:active {
+  background-color: alpha(currentColor, 0.14);
+}
+window.brianos-app-store .featured-carousel {
+  border-radius: 22px;
+}
+
+/* Navigation floats on an inset material. Content stays opaque so previews
+ * and type retain their contrast regardless of the wallpaper. */
+window.brianos-app-store,
+window.brianos-app-store.background,
+window.brianos-app-store.background:backdrop,
+window.brianos-app-store > contents,
+window.brianos-app-store overlay-split-view,
+window.brianos-app-store overlay-split-view > sidebar,
+window.brianos-app-store overlay-split-view > content {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+window.brianos-app-store .qi-content {
+  background: @view_bg_color;
+}
+window.brianos-app-store .qi-sidebar {
+  margin: 8px 0 8px 8px;
+  padding: 0 10px 9px;
+  background: alpha(@window_bg_color, .82);
+  border-radius: 19px;
+  border: none;
+  /* The reveal and the content must use the same theme color, even in backdrop. */
+  box-shadow:
+              -200px -26px 0 200px @view_bg_color, -200px 0 0 200px @view_bg_color,
+              -200px 26px 0 200px @view_bg_color;
+}
+window.brianos-app-store .qi-sidebar windowhandle {
+  min-height: 41px;
+}
+window.brianos-app-store .qi-sidebar windowcontrols {
+  padding: 0 2px;
+}
+window.brianos-app-store .qi-header,
+window.brianos-app-store .qi-header:backdrop {
+  min-height: 48px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 15px;
+}
+window.brianos-app-store .qi-search {
+  min-height: 30px;
+  margin: 10px 0 17px;
+  padding: 0 9px;
+  background: alpha(currentColor,.095);
+  border: 0;
+  border-radius: 17px;
+  box-shadow: none;
+}
+window.brianos-app-store .qi-search:focus-within {
+  box-shadow: 0 0 0 2px alpha(var(--accent-color, @accent_color),.58);
+}
+window.brianos-app-store button.qi-link,
+window.brianos-app-store button.qi-category {
+  min-height: 36px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  padding: 1px 10px;
+  color: @window_fg_color;
+  font-size: 14px;
+  font-weight: 450;
+  box-shadow: none;
+  transition: background-color 140ms ease-out;
+}
+/* Keep the 38px row pitch while separating adjacent painted surfaces. */
+window.brianos-app-store .qi-sidebar button.qi-link {
+  min-height: 32px;
+  margin: 2px 0;
+}
+/* GTK can report :focus-visible on the restored focus after a desktop
+ * switch. The sidebar ring additionally requires explicit navigation. */
+window.brianos-app-store .qi-sidebar button.qi-link:focus,
+window.brianos-app-store .qi-sidebar button.qi-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+window.brianos-app-store.qi-nav-focus:focus-within .qi-sidebar button.qi-link:focus {
+  outline: 2px solid alpha(var(--accent-color, @accent_color),.85);
+  outline-offset: -2px;
+}
+window.brianos-app-store button.qi-link:hover,
+window.brianos-app-store button.qi-category:hover {
+  background-color: alpha(currentColor,.055);
+}
+window.brianos-app-store button.qi-link.qi-chosen {
+  background-color: alpha(@window_fg_color,.08);
+  color: var(--accent-color, @accent_color);
+  font-weight: 600;
+}
+window.brianos-app-store button.qi-category {
+  min-height: 49px;
+  padding: 0;
+  font-size: 15px;
+  border-radius: 0;
+  border-bottom: 1px solid alpha(currentColor,.1);
+}
+window.brianos-app-store .qi-catalog {
+  margin: 0 38px 36px;
+}
+/* Match the native AdwCarouselIndicatorDots pitch and row height. */
+window.brianos-app-store button.qi-page-dot {
+  min-width: 15px;
+  min-height: 20px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+window.brianos-app-store button.qi-page-dot:focus-visible {
+  outline: 2px solid var(--accent-color, @accent_color);
+  outline-offset: -2px;
+}
+window.brianos-app-store .qi-feature {
+  min-height: 212px;
+  border-radius: 18px;
+  background: linear-gradient(132deg,alpha(#6384b5,.28),alpha(#91b5db,.12));
+}
+window.brianos-app-store .qi-feature:nth-child(even) {
+  background: linear-gradient(135deg,alpha(#b68d63,.26),alpha(#cc847a,.11));
+}
+window.brianos-app-store .qi-feature > button {
+  padding: 20px 22px;
+  border-radius: 18px;
+}
+window.brianos-app-store .qi-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: .7;
+  text-transform: uppercase;
+}
+window.brianos-app-store .qi-big {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -.5px;
+}
+window.brianos-app-store .qi-desc {
+  opacity: .68;
+  font-size: 13px;
+  font-weight: 400;
+}
+window.brianos-app-store .qi-section {
+  margin: 23px 0 5px;
+  padding-top: 12px;
+  border-top: 1px solid alpha(currentColor,.115);
+}
+window.brianos-app-store .qi-heading {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -.4px;
+}
+window.brianos-app-store .qi-row {
+  min-height: 87px;
+  border-bottom: 1px solid alpha(currentColor,.09);
+}
+window.brianos-app-store .qi-row > button.flat {
+  padding: 4px 3px;
+  margin: 6px 0;
+  border-radius: 10px;
+}
+window.brianos-app-store .qi-row .heading {
+  font-size: 15px;
+  font-weight: 550;
+}
+window.brianos-app-store button.qi-get,
+window.brianos-app-store button.qi-see {
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0 10px;
+  color: var(--accent-color, @accent_color);
+  font-weight: 650;
+  font-size: 14px;
+  background: alpha(@window_fg_color,.08);
+  border: none;
+  border-radius: 16px;
+  box-shadow: none;
+}
+window.brianos-app-store button.qi-see {
+  background: none;
+  font-weight: 460;
+  padding-right: 0;
+}
+window.brianos-app-store button.qi-get:hover,
+window.brianos-app-store button.qi-get:active,
+window.brianos-app-store button.suggested-action:not(.destructive-action) {
+  background: var(--accent-bg-color, @accent_bg_color);
+  color: var(--accent-fg-color, @accent_fg_color);
+}
+window.brianos-app-store button.qi-get:active {
+  transform: scale(.94);
+}
+window.brianos-app-store .app-title {
+  font-size: 26px;
+  font-weight: 650;
+}
+window.brianos-app-store label.app-developer link {
+  text-decoration: none;
+}
+/* MacTahoe paints both GTK text nodes. Let the release card show through. */
+window.brianos-app-store .qi-release-notes textview,
+window.brianos-app-store .qi-release-notes textview > text {
+  background: transparent;
+}
+/* Cover the details page, including its own Back and Share controls. */
+window.brianos-app-store .qi-preview {
+  background: @view_bg_color;
+  color: @view_fg_color;
+}
+window.brianos-app-store .qi-preview .header-osd box.horizontal:not(.end) {
+  background: none;
+}
+window.brianos-app-store .qi-preview .header-osd button {
+  border-radius: 50%;
+}
+window.brianos-app-store.qi-pointer-focus .qi-preview button:focus {
+  outline: none;
+  box-shadow: none;
+}
+window.brianos-app-store .qi-sidebar headerbar.qi-lights {
+  background: none;
+  border: none;
+  box-shadow: none;
+  min-height: 38px;
+  padding: 0;
+}
+window.brianos-app-store .app-context-bar {
+  margin: 8px 0;
+  padding: 10px 0;
+  border-top: 1px solid alpha(currentColor,.1);
+  border-bottom: 1px solid alpha(currentColor,.1);
+}
+window.brianos-app-store .app-context-bar .context-tile,
+window.brianos-app-store .app-context-bar .lozenge,
+window.brianos-app-store .app-context-bar .lozenge-ring-button {
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: @view_fg_color;
+}
+window.brianos-app-store .qi-preferences .boxed-list {
+  border-radius: 14px;
+  box-shadow: none;
+}
+window.brianos-app-store .qi-preferences row {
+  padding: 2px 12px;
+}
+window.brianos-app-store .qi-feature label,
+window.brianos-app-store .qi-row button.flat label {
+  color: @view_fg_color;
+}
+window.brianos-app-store .qi-row .qi-desc,
+window.brianos-app-store .qi-feature .qi-desc {
+  opacity: .74;
+}
+window.brianos-app-store .qi-controls button {
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  border: none;
+  background: transparent center / 16px 16px no-repeat;
+}
+window.brianos-app-store .qi-controls button:active {
+  opacity: .72;
+}
+
+/* The theme draws an inset ring even for GTK's implicit first menu item.
+ * Keep the actual focus and native hover, including on nested popovers. */
+window.brianos-app-store.qi-pointer-focus popover.menu modelbutton:focus,
+window.brianos-app-store.qi-pointer-focus popover.menu button:focus,
+window.brianos-app-store.qi-pointer-focus button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+window.brianos-app-store:not(.qi-pointer-focus) popover.menu modelbutton:focus,
+window.brianos-app-store:not(.qi-pointer-focus) popover.menu button:focus {
+  outline: 2px solid alpha(var(--accent-color, @accent_color),.8);
+  outline-offset: -2px;
+}
+window.brianos-app-store .qi-catalog button.qi-more {
+  margin-top: 18px;
+}

@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# BrianOS installer for Arch Linux and Arch-based distributions.
+# Usage: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+# Options: --uninstall, --yes, --graphics mesa|nvidia|none, --help
+set -euo pipefail
+
+REPO_URL=${BRIANOS_REPO_URL:-https://github.com/jaysanthosh/BrianOS.git}
+BRANCH=${BRIANOS_BRANCH:-main}
+SOURCE=${BRIANOS_SOURCE:-$HOME/.local/share/brianos/source}
+GRAPHICS=mesa
+MODE=install
+ASSUME_YES=0
+
+accent='' bold='' green='' red='' reset=''
+if [[ -t 2 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
+    accent=$'\e[1;36m' bold=$'\e[1m' green=$'\e[1;32m' red=$'\e[1;31m' reset=$'\e[0m'
+fi
+
+say()  { printf '  %s\n' "$1" >&2; }
+note() { printf '       %s\n' "$1" >&2; }
+fail() { printf '\n  %s!%s  %s\n' "$red" "$reset" "$1" >&2; exit 1; }
+cancel() { note 'Installation cancelled.'; exit 0; }
+
+usage() {
+    cat >&2 <<EOF
+BrianOS installer for Arch Linux and Arch-based systems
+
+  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --yes
+
+Options:
+  --yes                  Skip the confirmation question
+  --graphics MODE        mesa (default), nvidia or none
+  --uninstall            Remove the installed BrianOS generation
+  --help                 Show this help
+
+Environment:
+  BRIANOS_SOURCE         Clone folder (default: ~/.local/share/brianos/source)
+  BRIANOS_REPO_URL       Git repository (default: https://github.com/jaysanthosh/BrianOS.git)
+  BRIANOS_BRANCH         Git branch (default: main)
+EOF
+}
+
+while (( $# )); do
+    case $1 in
+        --uninstall) MODE=uninstall ;;
+        --yes|-y) ASSUME_YES=1 ;;
+        --graphics) GRAPHICS=${2:?Missing graphics mode}; shift ;;
+        --help|-h) usage; exit 0 ;;
+        *) fail "Unknown option $1. Run with --help." ;;
+    esac
+    shift
+done
+
+case $GRAPHICS in
+    mesa|nvidia|none) ;;
+    *) fail 'Use --graphics mesa, nvidia or none.' ;;
+esac
+
+if [[ $EUID == 0 ]]; then
+    fail 'Run this installer as your normal user without sudo.'
+fi
+
+# Verify the host is an Arch-based x86_64 system with systemd.
+if [[ -r /etc/os-release ]]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    if [[ " ${ID:-} ${ID_LIKE:-} " != *' arch '* ]]; then
+        fail 'BrianOS requires Arch Linux or an Arch-based distribution.'
+    fi
+fi
+[[ $(uname -sm) == 'Linux x86_64' ]] || fail 'BrianOS requires x86_64 Linux.'
+[[ -d /run/systemd/system ]] || fail 'BrianOS requires systemd.'
+[[ -e /run/ostree-booted ]] && fail 'Immutable systems are not supported.'
+
+command -v sudo >/dev/null || fail 'Install sudo first: sudo pacman -S sudo'
+command -v flock >/dev/null || fail 'Install util-linux first: sudo pacman -S util-linux'
+
+printf '\n  %s◆%s  %sBrianOS%s  ·  installer for Arch Linux\n\n' "$accent" "$reset" "$bold" "$reset" >&2
+
+if [[ $MODE == uninstall ]]; then
+    [[ -f $SOURCE/arch/install.sh ]] || fail "No BrianOS checkout at $SOURCE. Run the installer again or keep the clone you installed from."
+    note 'This removes the BrianOS session and restores the files the installer backed up.'
+    note 'Leave the BrianOS desktop session first. Personal settings and backups are kept.'
+    if (( ! ASSUME_YES )); then
+        printf '  %s1%s    %s\n  %s0%s    %s\n\n' "$accent" "$reset" 'Uninstall BrianOS' "$accent" "$reset" 'Cancel' >&2
+        printf '  %s›%s  Choose an option [0] ' "$accent" "$reset" >&2
+        read -r choice </dev/tty || choice=0
+        [[ $choice == 1 ]] || cancel
+    fi
+    bash "$SOURCE/arch/install.sh" uninstall
+    session_entry="/usr/share/wayland-sessions/brianos-$(id -u).desktop"
+    if [[ -f $session_entry ]]; then
+        sudo rm -f "$session_entry" || note "Remove the login entry manually: sudo rm -f $session_entry"
+    fi
+    printf '\n  %s✓%s  %sBrianOS removed%s\n\n' "$green" "$reset" "$bold" "$reset" >&2
+    exit 0
+fi
+
+say 'BrianOS installs a separate desktop session. Your current desktop and Hyprland files are kept.'
+note 'Requirements: Arch x86_64, systemd, sudo, internet and free space in the Nix store.'
+note 'The first build compiles the desktop locally and can take a long time.'
+
+if (( ! ASSUME_YES )); then
+    printf '\n  %s1%s    %s\n  %s0%s    %s\n\n' "$accent" "$reset" 'Install BrianOS' "$accent" "$reset" 'Cancel' >&2
+    printf '  %s›%s  Choose an option [0] ' "$accent" "$reset" >&2
+    read -r choice </dev/tty || choice=0
+    [[ $choice == 1 ]] || cancel
+fi
+
+command -v git >/dev/null || fail 'Install git first: sudo pacman -S git'
+
+if [[ -d $SOURCE/.git ]]; then
+    say 'Updating the BrianOS source'
+    git -C "$SOURCE" fetch --depth=1 origin "$BRANCH"
+    git -C "$SOURCE" checkout "$BRANCH"
+    git -C "$SOURCE" reset --hard "origin/$BRANCH"
+elif [[ -e $SOURCE ]]; then
+    fail "$SOURCE exists and is not a Git checkout. Move it or set BRIANOS_SOURCE."
+else
+    say 'Downloading BrianOS'
+    mkdir -p "$(dirname "$SOURCE")"
+    git clone --depth=1 --branch "$BRANCH" "$REPO_URL" "$SOURCE"
+fi
+
+[[ -f $SOURCE/arch/system-setup.sh && -f $SOURCE/arch/install.sh ]] || fail 'The source folder is incomplete.'
+
+say 'Step 1 of 3 · Host packages, Nix and PAM'
+note 'pacman runs a full upgrade with its normal questions. Read the output.'
+note 'Your administrator password is needed for sudo.'
+sudo bash "$SOURCE/arch/system-setup.sh"
+
+say 'Step 2 of 3 · Check and build the desktop'
+note 'The first build can take a long time. Keep the terminal open.'
+bash "$SOURCE/arch/install.sh" doctor
+bash "$SOURCE/arch/install.sh" install --graphics "$GRAPHICS"
+
+say 'Step 3 of 3 · Login entry'
+if (( ASSUME_YES )); then
+    bash "$SOURCE/arch/install.sh" register-session
+else
+    printf '\n  Install the BrianOS entry in the display manager? [Y/n] ' >&2
+    read -r answer </dev/tty || answer=n
+    case ${answer,,} in
+        ''|y|yes) bash "$SOURCE/arch/install.sh" register-session ;;
+        *) note "Skipped. Add it later with: bash $SOURCE/arch/install.sh register-session" ;;
+    esac
+fi
+
+printf '\n  %s✓%s  %sBrianOS installed%s\n' "$green" "$reset" "$bold" "$reset" >&2
+note 'Log out or restart, then choose BrianOS in the session menu.'
+note 'Open Settings → About to see your BrianOS system information.'
+note "Uninstall: bash $SOURCE/arch/install.sh uninstall (leave the BrianOS session first)"
+printf '\n' >&2

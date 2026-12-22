@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22)
+project(BrianOSInteligencePopup LANGUAGES CXX)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui)
+find_package(LayerShellQt REQUIRED)
+add_library(brianos-inteligence-popup SHARED popup.cpp)
+target_compile_features(brianos-inteligence-popup PRIVATE cxx_std_17)
+target_link_libraries(brianos-inteligence-popup PRIVATE Qt6::Core Qt6::Gui LayerShellQt::Interface)
+install(TARGETS brianos-inteligence-popup LIBRARY DESTINATION lib)

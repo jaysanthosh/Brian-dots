@@ -1,0 +1,768 @@
+#!/usr/bin/env bash
+# Published with a full, immutable BrianOS source revision.
+set -euo pipefail
+revision='@REVISION@'
+# CI uploads every revision's bundle to Cachix; these are its store paths.
+bundle_path='@BUNDLE_PATH@'
+mesa_path='@MESA_PATH@'
+# Settings window, engine and the Python that runs it: a small download before anything else changes.
+setup_path='@SETUP_PATH@'
+# The official Nix installer, pinned by checksum. CI keeps this pin current.
+nix_installer_url=https://releases.nixos.org/nix/nix-2.36.1/nix-installer-x86_64-linux
+nix_installer_sha256=99568fe6f04a056b016c8af986cd905a81d5cb1f810bf51908abea511bd7eb81
+steps=4
+cache_url=''
+cache_key=''
+
+# Keep the same layout in narrow terminals and plain-text transcripts.
+accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
+if [[ -t 2 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
+    accent=$'\e[1;36m' bold=$'\e[1m' green=$'\e[1;32m'
+    amber=$'\e[33m' red=$'\e[1;31m' reset=$'\e[0m'
+fi
+case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
+    pt*) lang=pt ;;
+    es*) lang=es ;;
+    *) lang=en ;;
+esac
+msg() {
+    case $lang in pt) printf '%s' "$1" ;; es) printf '%s' "$3" ;; *) printf '%s' "$2" ;; esac
+}
+stage='' stage_name='' stage_start=0 cache_result=disabled
+declare -a timings=()
+duration() {
+    printf '%02d:%02d:%02d' "$(($1/3600))" "$(($1/60%60))" "$(($1%60))"
+}
+complete_step() {
+    local elapsed=$((SECONDS-stage_start))
+    printf '       %s✓%s %s %(%H:%M)T\n' "$green" "$reset" \
+        "$(msg 'Concluído às' 'Completed at' 'Completado a las')" -1 >&2
+    note "$(msg Duração Duration Duración) · $(duration "$elapsed")"
+    timings[stage]=$elapsed
+}
+step() {
+    if [[ -n $stage ]]; then complete_step; fi
+    stage=$1 stage_name=$2 stage_start=$SECONDS
+    printf '\n  %s● %s/%s%s  %s%s%s\n' "$accent" "$1" "$steps" "$reset" "$bold" "$2" "$reset" >&2
+    printf '\n[%s/%s] %s\n' "$1" "$steps" "$2" >>"$log"
+}
+note() { printf '       %s\n' "$1" >&2; }
+fail() {
+    printf '\n  %s!%s  %s\n' "$red" "$reset" "$1" >&2
+    exit 1
+}
+cancel() {
+    note "$(msg 'Instalação cancelada.' 'Installation cancelled.' 'Instalación cancelada.')"
+    exit 20
+}
+stop_timer() {
+    if [[ -n $ticker ]]; then
+        kill "$ticker" 2>/dev/null || :
+        wait "$ticker" 2>/dev/null || :
+        ticker=''
+        printf '\r%*s\r' "$line_width" '' >&2
+    fi
+}
+finish() {
+    local status=$?
+    stop_timer
+    stop_keepalive
+    [[ -n ${early:-} ]] && rm -f "$early"
+    if [[ -n $log && -f $log ]]; then
+        local dir=${log%/*} link record=$HOME/.local/state/brianos-arch/installation.json
+        # A failure after activation must never unpin the committed desktop.
+        local referenced=1
+        if [[ -e $record ]]; then
+            referenced=0
+            grep -Fq -- "$dir/" "$record" || referenced=$?
+        fi
+        if (( status != 0 && referenced == 1 )); then
+            for link in "$dir"/{bundle,graphics,ardia,discord,optimized-bundle}; do
+                if [[ -L $link ]]; then unlink "$link" || :; fi
+            done
+        fi
+        # A clean build can exceed the retained diagnostic tail. Keep its
+        # measurements and cache outcome next to the final result.
+        local index
+        for index in "${!timings[@]}"; do
+            printf 'stage=%s seconds=%s\n' "$index" "${timings[index]}" >>"$log" || :
+        done
+        printf 'cache=%s\n' "$cache_result" >>"$log" || :
+        if (( status != 0 )); then
+            printf 'stage=%s seconds=%s exit=%s\n' "$stage" "$((SECONDS-stage_start))" "$status" >>"$log" || :
+        fi
+        # Only an install generation's log moves up to builds/install.log; others stay where they are.
+        if [[ $dir == "$HOME/.local/share/brianos/builds/"* ]] && (umask 077; tail -c 262144 "$log" >"$dir/log.tail") &&
+            mv -fT "$dir/log.tail" "${dir%/*}/install.log"; then
+            unlink "$log" || :
+            log=${dir%/*}/install.log
+            rmdir "$dir" 2>/dev/null || :
+        fi
+    fi
+    if (( status != 0 && status != 20 )) && [[ -n $log ]]; then
+        printf '  %s/%s  %s (exit %s)\n' "$stage" "$steps" "$stage_name" "$status" >&2
+        printf '  %sLog%s  %s\n' "$amber" "$reset" "$log" >&2
+        if [[ ${target:-} != nixos && -e /var/lib/brianos/receipt.json ]]; then
+            printf '  %s%s%s  curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall\n' "$amber" \
+                "$(msg Desfazer Undo Deshacer)" "$reset" >&2
+        fi
+    fi
+}
+# Leave at least one logical CPU and 2 GiB free on larger machines.
+budget() {
+    local cpu=$1 mib=$2 swap=${3:-0} slots
+    slots=$(( (mib-2048)/2048 ))
+    # A two-thread build fits in the measured midrange VM with swap.
+    # Retain the serial fallback on low-memory desktops and tight cgroups.
+    if (( mib >= 4608 && swap >= 4096 && slots < 2 )); then slots=2; fi
+    (( slots <= cpu-1 )) || slots=$((cpu-1))
+    (( slots >= 1 )) || slots=1
+    jobs=$(( (slots+3)/4 ))
+    (( jobs <= 4 )) || jobs=4
+    cores=$((slots/jobs))
+    downloads=$((slots*2+2))
+    (( downloads <= 16 )) || downloads=16
+}
+resources() {
+    local cpu mib key value rest dir quota period limit used swap=0
+    cpu=$(nproc 2>/dev/null || echo 2)
+    mib=2048
+    while read -r key value rest; do
+        case $key in
+            MemAvailable:) mib=$((value/1024)) ;;
+            SwapFree:) swap=$((value/1024)); break ;;
+        esac
+    done </proc/meminfo
+    while IFS=: read -r key value dir; do
+        [[ $key == 0 && $dir == /* && $dir != *..* ]] || continue
+        dir=/sys/fs/cgroup${dir%/}
+        while [[ $dir == /sys/fs/cgroup* ]]; do
+            if [[ -r $dir/cpu.max ]] && read -r quota period <"$dir/cpu.max" && [[ $quota != max ]]; then
+                (( quota/period >= cpu )) || cpu=$((quota/period))
+            fi
+            if [[ -r $dir/memory.max ]] && read -r limit <"$dir/memory.max" && [[ $limit != max ]] &&
+               read -r used <"$dir/memory.current"; then
+                (( (limit-used)/1048576 >= mib )) || mib=$(((limit-used)/1048576))
+            fi
+            if [[ -r $dir/memory.swap.max ]] && read -r limit <"$dir/memory.swap.max" && [[ $limit != max ]] &&
+               read -r used <"$dir/memory.swap.current"; then
+                (( (limit-used)/1048576 >= swap )) || swap=$(((limit-used)/1048576))
+            fi
+            dir=${dir%/*}
+        done
+    done </proc/self/cgroup
+    budget "$cpu" "$mib" "$swap"
+    printf 'jobs=%d cores=%d cache_downloads=%d\n' "$jobs" "$cores" "$downloads" >>"$log"
+}
+line_width=0
+start_timer() {
+    local label=$1 width rows
+    if [[ ! -t 2 || ${TERM:-dumb} == dumb ]]; then note "$label"; return; fi
+    read -r rows width < <(stty size </dev/tty 2>/dev/null) || width=0
+    (( width > 0 )) || width=40
+    line_width=$((width-1))
+    (( line_width <= 70 )) || line_width=70
+    (( line_width >= 12 )) || return 0
+    (
+        trap - EXIT INT TERM
+        local activity line last package
+        while kill -0 "$$" 2>/dev/null; do
+            last=$(tail -c 1024 "$log" | tail -n 1)
+            case "$last" in
+                "unpacking "*|"Receiving objects:"*) activity=$(msg 'Obtendo fontes' 'Fetching sources' 'Obteniendo fuentes') ;;
+                "copying path "*|"downloading "*) activity=$(msg Baixando Downloading Descargando) ;;
+                "building '"*) activity=$(msg Compilando Building Compilando) ;;
+                *) activity=$label ;;
+            esac
+            # Only print validated package names, never raw terminal controls or URLs.
+            if [[ $last =~ ^(building|copying)[[:space:]].*/nix/store/[a-z0-9]{32}-([a-zA-Z0-9._+-]+) ]]; then
+                package=${BASH_REMATCH[2]%.drv}
+                activity+=" ${package}"
+            fi
+            line="$(duration "$((SECONDS-stage_start))")  ${activity:0:line_width-10}"
+            printf '\r%-*s' "$line_width" "$line" >&2
+            sleep 1
+        done
+    ) &
+    ticker=$!
+}
+repaired=0
+# Returns nonzero instead of exiting, so a download can fall back to a build.
+attempt() {
+    local label=$1
+    shift
+    printf '[%s]\n' "$label" >>"$log"
+    start_timer "$label"
+    if "$@" >>"$log" 2>&1; then
+        stop_timer
+        return 0
+    fi
+    if [[ $target != nixos ]] && (( ! repaired )) && tail -n 80 "$log" | grep -Eqi \
+       'file too short|hash mismatch|corrupt|truncated|unexpected end'; then
+        repaired=1
+        note "$(msg 'Reparando o store do Nix e tentando novamente' 'Repairing the Nix store and retrying' 'Reparando el store de Nix y reintentando')"
+        printf '[store-repair]\n' >>"$log"
+        root "${nix_bin:+${nix_bin%/nix}/}nix-store" --verify --check-contents --repair >>"$log" 2>&1 || :
+        if "$@" >>"$log" 2>&1; then
+            stop_timer
+            return 0
+        fi
+    fi
+    stop_timer
+    return 1
+}
+build() {
+    local label=$1
+    if ! attempt "$@"; then
+        tail -n 1 "$log" | tr -d '[:cntrl:]' | cut -c 1-120 | sed 's/^/       /' >&2
+        fail "$(msg 'Falha ao preparar' 'Could not prepare' 'Error al preparar') $label."
+    fi
+}
+# Download a pinned store path. Nothing is evaluated or compiled.
+fetch() {
+    local label=$1 link=$2 path=$3
+    [[ -n $cache_url ]] || return 1
+    if attempt "$label" "${nix[@]}" build --max-jobs 0 --out-link "$link" "$path"; then return 0; fi
+    printf 'cachix: %s unavailable, building from source\n' "$path" >>"$log"
+    if [[ -L $link ]]; then unlink "$link"; fi
+    note "$(msg 'Cache indisponível · compilando localmente' 'Cache unavailable · building locally' 'Caché no disponible · compilando localmente')"
+    return 1
+}
+platform() {
+    local key value id='' like=''
+    while IFS='=' read -r key value; do
+        value=${value%\"}; value=${value#\"}
+        value=${value%\'}; value=${value#\'}
+        case "$key" in ID) id=$value ;; ID_LIKE) like=$value ;; esac
+    done < "$1"
+    case "$id" in
+        nixos) echo nixos ;;
+        arch|cachyos|endeavouros|omarchy|manjaro) echo arch ;;
+        fedora) echo fedora ;;
+        debian|ubuntu|linuxmint|pop|zorin|elementary) echo debian ;;
+        '') return 1 ;;
+        *)
+            if [[ " $like " == *' arch '* ]]; then echo arch
+            elif [[ " $like " == *' fedora '* ]]; then echo fedora
+            elif [[ " $like " == *' ubuntu '* || " $like " == *' debian '* ]]; then echo debian
+            else return 1
+            fi ;;
+    esac
+}
+# --- Arch, Fedora, Ubuntu and Mint ---------------------------------------------------------------
+# Nothing but Nix and the small setup package is installed before the settings are confirmed. If the
+# person cancels there, that is removed again. Every later change is journaled in
+# /var/lib/brianos/receipt.json, so --uninstall reverts exactly what was done.
+receipt=/var/lib/brianos/receipt.json
+mode=install
+assume_yes=0
+answers=''
+keepalive=''
+nix_bin=''
+installed_nix=0
+nix_dirs=''
+stop_keepalive() {
+    if [[ -n $keepalive ]]; then kill "$keepalive" 2>/dev/null || :; keepalive=''; fi
+}
+# A root command never gets the terminal as input: under sudo-rs (Ubuntu 26.04, Mint 27) it runs on its own
+# pseudo-terminal, and a program there that takes the terminal over (apt does) is stopped and never resumes.
+root() {
+    if [[ -t 0 ]]; then sudo -n -- "$@" </dev/null; else sudo -n -- "$@"; fi
+}
+# One password prompt for the whole run, so nobody has to watch a long download.
+admin() {
+    sudo -n true 2>/dev/null || sudo -v </dev/tty || fail "$(msg 'É preciso a senha de administrador.' 'The administrator password is required.' 'Se necesita la contraseña de administrador.')"
+    ( trap - EXIT INT TERM; while kill -0 "$$" 2>/dev/null; do sudo -n -v 2>/dev/null || exit; sleep 45; done ) &
+    keepalive=$!
+}
+engine() {
+    root env BRIANOS_LOG="$log" BRIANOS_INSTALL_LANG="$lang" "$setup/bin/python3" -I -B "$setup/engine/apply.py" "$@"
+}
+find_nix() {
+    local candidate
+    for candidate in /nix/var/nix/profiles/default/bin/nix "$(type -P nix 2>/dev/null)"; do
+        if [[ -n $candidate && -x $candidate ]]; then nix_bin=$candidate; return 0; fi
+    done
+    return 1
+}
+# Reuse a working Nix daemon. Otherwise install the official Nix, which uninstalls cleanly.
+ensure_nix() {
+    if find_nix && [[ -S /nix/var/nix/daemon-socket/socket ]]; then
+        note "$(msg 'Usando o Nix já instalado.' 'Using the Nix already installed.' 'Usando el Nix ya instalado.')"
+        return 0
+    fi
+    [[ ! -e /nix ]] || fail "$(msg 'Há um /nix incompleto. Remova-o ou repare o Nix antes.' 'Found an incomplete /nix. Remove or repair Nix first.' 'Hay un /nix incompleto. Quítalo o repara Nix antes.')"
+    local tool
+    tool=$(mktemp)
+    curl -q -fsSL --proto '=https' --max-time 300 "$nix_installer_url" -o "$tool" ||
+        { rm -f "$tool"; fail "$(msg 'Não foi possível baixar o Nix.' 'Cannot download Nix.' 'No se pudo descargar Nix.')"; }
+    if [[ $(sha256sum "$tool" | cut -d' ' -f1) != "$nix_installer_sha256" ]]; then
+        rm -f "$tool"
+        fail "$(msg 'O instalador do Nix não confere com a versão esperada.' 'The Nix installer does not match the pinned checksum.' 'El instalador de Nix no coincide con la suma esperada.')"
+    fi
+    chmod 0755 "$tool"
+    # Journal first: an interrupted install is still removed by --uninstall.
+    local dir dirs=''
+    for dir in /etc/tmpfiles.d /etc/profile.d /etc/zsh /etc/fish/conf.d /etc/bash.bashrc.d; do
+        if [[ -d $dir ]]; then dirs+="${dirs:+, }\"$dir\""; fi
+    done
+    local existing=''
+    for dir in /root/.nix-defexpr /root/.nix-channels /root/.nix-profile /root/.cache/nix /root/.local/state/nix \
+               /root/.local/state /root/.local /root/.cache; do
+        if root test -e "$dir"; then existing+="${existing:+, }\"$dir\""; fi
+    done
+    printf '{"schema": 1, "entries": [{"kind": "nix-installer", "time": %s, "dirs": [%s], "root_existing": [%s]}]}\n' \
+        "$(date +%s)" "$dirs" "$existing" |
+        root install -Dm600 /dev/stdin "$receipt"
+    nix_dirs=$dirs
+    installed_nix=1
+    attempt Nix root "$tool" install linux --no-confirm --no-modify-profile ||
+        { rm -f "$tool"; fail "$(msg 'Falha ao instalar o Nix.' 'Could not install Nix.' 'Error al instalar Nix.')"; }
+    rm -f "$tool"
+    find_nix || fail "$(msg 'Não encontrei o Nix.' 'Cannot find Nix.' 'No se encontró Nix.')"
+}
+# Root may always add a substituter, so the setup package comes from the cache even before the
+# engine trusts it for the user. The user then takes a GC root through the daemon.
+fetch_setup() {
+    if ! [[ $setup_path =~ ^/nix/store/[a-z0-9]{32}-brianos-installer-setup$ ]]; then
+        # Development: a prepared setup folder whose store paths are listed in its file "realise".
+        setup=${BRIANOS_SETUP:-}
+        [[ -d $setup ]] || fail 'Unpinned installer: set BRIANOS_SETUP to a setup directory.'
+        if [[ -f $setup/realise ]]; then
+            local path
+            while read -r path; do
+                attempt Setup root "${nix_bin%/nix}/nix-store" --realise "$path" --add-root "/nix/var/nix/gcroots/brianos-dev-${path:11:8}" || fail 'Setup download failed'
+            done <"$setup/realise"
+        fi
+        [[ -x $setup/bin/python3 ]] || fail 'Unpinned installer: setup has no python3.'
+        if [[ -f $setup/realise && $setup != /nix/store/* ]]; then
+            # Same layout as a release: the setup runs from the store.
+            setup=$("${nix_bin%/nix}/nix-store" --add "$setup") || fail 'Setup could not be added to the store'
+            "${nix_bin%/nix}/nix-store" --realise "$setup" --add-root "$generation/setup" --indirect >>"$log" 2>&1 || :
+        fi
+        return 0
+    fi
+    attempt Setup root "${nix_bin%/nix}/nix-store" --realise "$setup_path" --option require-sigs true ||
+        fail "$(msg 'Não foi possível baixar a configuração.' 'Cannot download the setup window.' 'No se pudo descargar la configuración.')"
+    setup=$generation/setup
+    "${nix_bin%/nix}/nix-store" --realise "$setup_path" --add-root "$setup" --indirect >>"$log" 2>&1 ||
+        ln -sfn "$setup_path" "$setup"
+}
+# The window when a display is there, the terminal otherwise (SSH, TTY, or a window that fails).
+settings() {
+    local plan=$1 code=0 host
+    host=$generation/host.json
+    "$setup/bin/python3" -I -B "$setup/engine/apply.py" detect >"$host"
+    if [[ -n $answers ]]; then
+        "$setup/bin/python3" -I -B "$setup/engine/apply.py" answers "$answers" "$plan"
+        return
+    fi
+    if [[ -z ${SSH_CONNECTION:-} && -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} && -x $setup/bin/qs && ${BRIANOS_TERMINAL:-} != 1 ]]; then
+        note "$(msg 'Abrindo a janela de configuração…' 'Opening the setup window…' 'Abriendo la ventana de configuración…')"
+        env BRIANOS_HOST="$host" BRIANOS_PLAN="$plan" BRIANOS_INSTALL_LANG="$lang" BRIANOS_USER="$USER" \
+            QT_QUICK_BACKEND=software QT_QPA_PLATFORM='wayland;xcb' FONTCONFIG_FILE="$setup/fonts.conf" \
+            "$setup/bin/qs" -p "$setup/wizard/shell.qml" >>"$log" 2>&1 </dev/null || code=$?
+        if [[ -s $plan ]]; then
+            if [[ $(plan_value "$plan" cancel) == 1 ]]; then rm -f "$plan"; return 20; fi
+            [[ $(plan_value "$plan" schema) == 1 ]] && return 0
+        fi
+        note "$(msg 'A janela não abriu. Continuando no terminal.' 'The window could not open. Continuing in the terminal.' 'La ventana no se abrió. Continuando en la terminal.')"
+    fi
+    code=0
+    BRIANOS_INSTALL_LANG=$lang "$setup/bin/python3" -I -B "$setup/engine/apply.py" ask "$plan" || code=$?
+    return "$code"
+}
+# The login supervisor holds this lock for the whole BrianOS session.
+session_running() {
+    local lock=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/brianos-session.lock
+    [[ -e $lock ]] || return 1
+    ! flock -n -s "$lock" true
+}
+# Any Discord client the person already uses ("type -P a b" fails when one name is missing).
+has_discord() {
+    local name
+    for name in discord Discord discordcanary discordptb vesktop equibop; do
+        type -P "$name" >/dev/null && return 0
+    done
+    return 1
+}
+plan_value() {
+    "$setup/bin/python3" -I -c 'import json,sys; p=json.load(open(sys.argv[1])); v=p
+for k in sys.argv[2].split("."): v=v.get(k) if isinstance(v,dict) else None
+print(int(v) if isinstance(v,bool) else (v if v is not None else ""))' "$1" "$2"
+}
+# Before the settings are confirmed only Nix and our own folders exist: remove them again, also when
+# Python cannot run (the official Nix installer uninstalls itself).
+undo_start() {
+    stop_timer
+    if (( installed_nix )); then
+        note "$(msg 'Removendo o Nix…' 'Removing Nix…' 'Quitando Nix…')"
+        engine uninstall "$USER" >>"$log" 2>&1 || {
+            root /nix/nix-installer uninstall --no-confirm >>"$log" 2>&1 || :
+            root rm -rf /var/lib/brianos
+            local dir
+            for dir in $(printf '%s' "$nix_dirs" | tr -d '",'); do root mkdir -p "$dir"; done
+        }
+    fi
+    rm -rf "$generation"
+    if (( fresh_data )); then
+        rm -rf "$HOME/.local/share/brianos"
+        rmdir "$HOME/.local/share" "$HOME/.local" 2>/dev/null || :
+    fi
+    log=''
+}
+host_main() {
+    local choice plan code=0 started start_time jobs cores downloads bundle ref fresh_data=0
+    [[ -e $HOME/.local/share/brianos ]] || fresh_data=1
+    steps=5
+    if [[ -n $bundle_path ]]; then
+        note "$(msg 'Binários prontos · sem compilação' 'Prebuilt binaries · no compilation' 'Binarios listos · sin compilación')"
+    else
+        note "$(msg 'A primeira compilação pode levar horas.' 'The first build may take hours.' 'La primera compilación puede tardar horas.')"
+    fi
+    note "$(msg 'Primeiro: o Nix e a janela de configuração (cerca de 300 MB).' 'First: Nix and the setup window (about 300 MB).' 'Primero: Nix y la ventana de configuración (unos 300 MB).')"
+    note "$(msg 'Nada mais muda até você confirmar na janela.' 'Nothing else changes until you confirm in that window.' 'Nada más cambia hasta que confirmes en la ventana.')"
+    note "$(msg 'Se cancelar, o Nix é removido de novo.' 'If you cancel there, Nix is removed again.' 'Si cancelas, Nix se quita de nuevo.')"
+    printf '\n  %s1%s    %s\n' "$accent" "$reset" "$(msg Continuar Continue Continuar)" >&2
+    printf '  %s0%s    %s\n\n' "$accent" "$reset" "$(msg Cancelar Cancel Cancelar)" >&2
+    while (( ! assume_yes )); do
+        printf '  %s›%s  %s [0] ' "$accent" "$reset" "$(msg 'Escolha uma opção' 'Choose an option' 'Elige una opción')" >&2
+        read -r choice </dev/tty || choice=0
+        case $choice in
+            1) break ;;
+            0|'') cancel ;;
+            *) note "$(msg 'Digite 1 ou 0.' 'Enter 1 or 0.' 'Escribe 1 o 0.')" ;;
+        esac
+    done
+    command -v curl >/dev/null || fail "$(msg 'Instale o curl.' 'curl is required.' 'Instala curl.')"
+    # The home folder as it is now, before this script or Nix creates anything (home.py EARLY_SCOPE).
+    early=$(mktemp /tmp/brianos-home.XXXXXX)
+    local folder
+    for folder in '' .local .local/share .local/state .cache .config; do
+        [[ -d $HOME/$folder ]] && find "$HOME/$folder" -mindepth 1 -maxdepth 1 -printf "${folder:+$folder/}%f\n"
+    done >"$early" 2>/dev/null || :
+    builds=$HOME/.local/share/brianos/builds
+    mkdir -p "$builds"
+    exec 9>"$builds/install.lock"
+    flock -n 9 || fail "$(msg 'Já existe uma instalação em andamento.' 'An installation is already running.' 'Ya hay una instalación en curso.')"
+    generation=$(mktemp -d "$builds/brianos.XXXXXXXX")
+    log=$generation/install.log
+    (umask 077; : >"$log")
+    started=$SECONDS
+    printf -v start_time '%(%H:%M:%S)T' -1
+    admin
+    step 1 "$(msg 'Nix e configuração' 'Nix and setup' 'Nix y configuración')"
+    ensure_nix
+    resources
+    local nix=("$nix_bin" --extra-experimental-features 'nix-command flakes' --max-jobs "$jobs" --cores "$cores")
+    fetch_setup
+    stop_timer
+    plan=$generation/plan.json
+    settings "$plan" || code=$?
+    if (( code != 0 )); then
+        undo_start
+        (( code == 20 )) || fail "$(msg 'A configuração falhou. Nada foi alterado.' 'Setup failed. Nothing was changed.' 'La configuración falló. No se cambió nada.')"
+        cancel
+    fi
+    BRIANOS_EARLY=$early "$setup/bin/python3" -I -B "$setup/engine/home.py" before >>"$log" 2>&1
+    rm -f "$early"
+    step 2 "$(msg 'Sistema' 'System' 'Sistema')"
+    note "$(msg 'Pacotes do sistema e serviços' 'System packages and services' 'Paquetes del sistema y servicios')"
+    attempt "$(msg 'Pacotes' 'Packages' 'Paquetes')" engine system "$plan" ||
+        fail "$(msg 'Falha ao instalar os pacotes do sistema.' 'Could not install the system packages.' 'Error al instalar los paquetes del sistema.')"
+    export NIX_REMOTE=daemon
+    bundle=$generation/bundle
+    ref="github:jaysanthosh/BrianOS/$revision"
+    step 3 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
+    cache_result=fallback
+    if [[ $bundle_path =~ ^/nix/store/[a-z0-9]{32}-brianos-arch-bundle$ ]] && fetch BrianOS "$bundle" "$bundle_path"; then
+        cache_result=cachix
+    fi
+    if [[ $cache_result != cachix ]]; then
+        build BrianOS "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
+    fi
+    step 4 "$(msg 'Vídeo e aplicativos' 'Graphics and apps' 'Gráficos y aplicaciones')"
+    local extras=(arch-mesa) names=(graphics) root=$generation farm='' i
+    unset BRIANOS_ARDIA_PACKAGE BRIANOS_DISCORD_PACKAGE
+    if [[ $(plan_value "$plan" apps.ardia) == 1 ]]; then extras+=(ardia); names+=(ardia); fi
+    if [[ $(plan_value "$plan" apps.discord) == 1 ]] && ! has_discord; then
+        extras+=(discord-client); names+=(discord)
+    fi
+    if (( ${#extras[@]} > 1 )); then
+        root=$generation/optimized-bundle
+        for i in "${!extras[@]}"; do farm+=" { name = \"${names[i]}\"; path = p.${extras[i]}; }"; done
+        build "${extras[*]}" "${nix[@]}" build --no-write-lock-file --out-link "$root" --expr \
+            "let f = builtins.getFlake \"$ref\"; p = f.packages.x86_64-linux; in
+             f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm \"brianos-extras\" [ $farm ]"
+    elif ! [[ $mesa_path =~ ^/nix/store/[a-z0-9]{32}-nixGL[A-Za-z]+$ ]] || ! fetch arch-mesa "$root/graphics" "$mesa_path"; then
+        build arch-mesa "${nix[@]}" build --no-write-lock-file --out-link "$root/graphics" "$ref#arch-mesa"
+    fi
+    for i in "${names[@]}"; do
+        case $i in
+            ardia) export BRIANOS_ARDIA_PACKAGE="$root/ardia" ;;
+            discord) export BRIANOS_DISCORD_PACKAGE="$root/discord" ;;
+        esac
+    done
+    step 5 "$(msg 'Sessão e login' 'Session and login' 'Sesión e inicio')"
+    note "$(msg 'Configurando a sessão' 'Configuring the session' 'Configurando la sesión')"
+    export BRIANOS_INSTALL_LANG=$lang BRIANOS_STAGE_SECONDS=$((SECONDS-stage_start)) BRIANOS_REGISTER=external
+    [[ $(plan_value "$plan" apps.spotify) == 1 ]] || export BRIANOS_SKIP_SPOTIFY=1
+    "$setup/bin/python3" -I -B "$setup/arch/standalone.py" arch "$bundle" "$root/graphics" >>"$log"
+    ln -sfn "$(readlink -f "$setup")" "$HOME/.local/share/brianos/setup"
+    attempt "$(msg 'Login' 'Login' 'Inicio')" engine register "$plan" ||
+        fail "$(msg 'Falha ao registrar a sessão.' 'Could not register the session.' 'Error al registrar la sesión.')"
+    if [[ $(plan_value "$plan" desktop) == replace ]]; then
+        note "$(msg 'Removendo os ambientes escolhidos' 'Removing the chosen desktops' 'Quitando los escritorios elegidos')"
+        attempt "$(msg 'Remoção' 'Removal' 'Eliminación')" engine remove-desktops "$plan" ||
+            fail "$(msg 'Falha ao remover um ambiente. O BrianOS já está instalado.' 'Could not remove a desktop. BrianOS is installed.' 'Error al quitar un escritorio. BrianOS ya está instalado.')"
+    fi
+    "$setup/bin/python3" -I -B "$setup/engine/home.py" after >>"$log" 2>&1
+    complete_step
+    stop_keepalive
+    local total=$((SECONDS-started)) end_time
+    printf -v end_time '%(%H:%M:%S)T' -1
+    printf 'total_seconds=%s\n' "$total" >>"$log"
+    printf '\n  %s✓%s  %s%s%s\n' "$green" "$reset" "$bold" "$(msg 'BrianOS instalado com sucesso' 'BrianOS installed successfully' 'BrianOS instalado correctamente')" "$reset" >&2
+    note "$(msg Início Start Inicio)  $start_time"
+    note "$(msg Conclusão Finish Fin)  $end_time"
+    note "$(msg 'Tempo total' 'Total time' 'Tiempo total')  $(duration "$total")"
+    if [[ $(plan_value "$plan" desktop) == add ]]; then
+        note "$(msg 'Escolha BrianOS no próximo login.' 'Select BrianOS at your next login.' 'Elige BrianOS al iniciar sesión.')"
+    else
+        note "$(msg 'Saia da sessão ou reinicie: o BrianOS abre no próximo login.' 'Log out or restart: BrianOS opens at your next login.' 'Cierra sesión o reinicia: BrianOS se abre al iniciar sesión.')"
+    fi
+    note "$(msg 'Desinstalar' 'Uninstall' 'Desinstalar'): curl -fsSL https://raw.githubusercontent.com/jaysanthosh/BrianOS/main/install.sh | bash -s -- --uninstall"
+}
+uninstall_main() {
+    local choice setup_link=$HOME/.local/share/brianos/setup
+    [[ -f $receipt || -f $HOME/.local/state/brianos-arch/installation.json ]] ||
+        fail "$(msg 'O BrianOS não está instalado.' 'BrianOS is not installed.' 'BrianOS no está instalado.')"
+    note "$(msg 'Remove o BrianOS, os pacotes e ajustes que ele adicionou e devolve o login anterior.' 'Removes BrianOS, the packages and settings it added, and restores your previous login.' 'Quita BrianOS, los paquetes y ajustes que añadió y restaura el inicio anterior.')"
+    printf '\n  %s1%s    %s\n  %s0%s    %s\n\n' "$accent" "$reset" "$(msg Desinstalar Uninstall Desinstalar)" "$accent" "$reset" "$(msg Cancelar Cancel Cancelar)" >&2
+    if (( assume_yes )); then
+        choice=1
+    else
+        printf '  %s›%s  %s [0] ' "$accent" "$reset" "$(msg 'Escolha uma opção' 'Choose an option' 'Elige una opción')" >&2
+        read -r choice </dev/tty || choice=0
+    fi
+    [[ $choice == 1 ]] || cancel
+    # Removing Nix pulls the desktop out from under itself: never from inside BrianOS.
+    if session_running && [[ ${BRIANOS_SESSION:-} == 1 || -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]]; then
+        fail "$(msg 'Saia do BrianOS e desinstale por outro ambiente ou pelo console de texto (Ctrl+Alt+F3).' 'Log out of BrianOS, then uninstall from another desktop or the text console (Ctrl+Alt+F3).' 'Sal de BrianOS y desinstala desde otro escritorio o la consola de texto (Ctrl+Alt+F3).')"
+    fi
+    # Outside the home folder: the cleanup below removes BrianOS's files there.
+    # In its own folder: root may not append to a user's file directly in /tmp (protected_regular).
+    log=$(mktemp -d /tmp/brianos-uninstall.XXXXXX)/uninstall.log
+    : >"$log"
+    admin
+    if session_running; then
+        # Elsewhere (another console, SSH): end it the normal way, so it restores the settings it took over.
+        note "$(msg 'Fechando a sessão do BrianOS…' 'Closing the BrianOS session…' 'Cerrando la sesión de BrianOS…')"
+        root install -Dm644 /dev/null /var/lib/brianos/uninstalling
+        pkill -TERM -u "$USER" -f '/runtime/bin/Hyprland' || :
+        local waited=0
+        while session_running && (( waited < 60 )); do sleep 1; waited=$((waited+1)); done
+        session_running && fail "$(msg 'O BrianOS ainda está aberto. Saia dele e tente de novo.' 'BrianOS is still open. Log out of it and try again.' 'BrianOS sigue abierto. Sal de él e inténtalo de nuevo.')"
+    fi
+    if [[ -x $setup_link/bin/python3 ]]; then
+        setup=$(readlink -f "$setup_link")
+    else
+        find_nix || fail "$(msg 'Não encontrei o Nix.' 'Cannot find Nix.' 'No se encontró Nix.')"
+        generation=$(mktemp -d)
+        fetch_setup
+        setup=$(readlink -f "$setup")
+    fi
+    # Copy the engine out of /nix: removing Nix is its last step.
+    local work
+    work=$(mktemp -d)
+    cp -rL --no-preserve=mode "$setup/engine" "$setup/arch" "$work/"  # the store copy is read-only
+    steps=2
+    step 1 "$(msg 'Sua pasta pessoal' 'Your home folder' 'Tu carpeta personal')"
+    "$setup/bin/python3" -I -B "$work/engine/home.py" purge "$setup" >>"$log" 2>&1 ||
+        note "$(msg 'Alguns arquivos foram mantidos. Veja o log.' 'Some files were kept. See the log.' 'Se conservaron algunos archivos. Mira el log.')"
+    step 2 "$(msg 'Sistema' 'System' 'Sistema')"
+    if [[ -f $receipt ]]; then
+        root env BRIANOS_LOG="$log" "$setup/bin/python3" -I -B "$work/engine/apply.py" uninstall "$USER" >>"$log" 2>&1 ||
+            note "$(msg 'Alguns itens precisam de atenção. Veja o log.' 'Some items need attention. See the log.' 'Algunos elementos requieren atención. Mira el log.')"
+    fi
+    complete_step
+    stop_keepalive
+    rm -rf "$work" "$HOME/.local/share/brianos"
+    printf '\n  %s✓%s  %s%s%s\n' "$green" "$reset" "$bold" "$(msg 'BrianOS removido' 'BrianOS removed' 'BrianOS eliminado')" "$reset" >&2
+    note "$(msg 'Reinicie para voltar ao login anterior.' 'Restart to return to your previous login.' 'Reinicia para volver al inicio anterior.')"
+    log=''
+}
+main() {
+    local os=/etc/os-release target builds generation bundle gpu ref distro
+    trap finish EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    [[ -r "$os" ]] || os=/usr/lib/os-release
+    target=$(platform "$os") || fail "$(msg 'Use Arch, Fedora, Ubuntu, Mint, uma derivada deles ou NixOS.' 'Supported systems are Arch, Fedora, Ubuntu, Mint, their derivatives and NixOS.' 'Usa Arch, Fedora, Ubuntu, Mint, una derivada o NixOS.')"
+    [[ ! -e /run/ostree-booted ]] || fail "$(msg 'Sistemas imutáveis (Silverblue, Bazzite) ainda não são suportados.' 'Immutable systems (Silverblue, Bazzite) are not supported yet.' 'Los sistemas inmutables (Silverblue, Bazzite) aún no son compatibles.')"
+    [[ $(uname -sm) == 'Linux x86_64' && -d /run/systemd/system ]] || fail "$(msg 'Requer Linux x86_64 com systemd.' 'Requires x86_64 Linux with systemd.' 'Requiere Linux x86_64 con systemd.')"
+    [[ $EUID != 0 ]] || fail "$(msg 'Execute como usuário comum, sem sudo.' 'Run as your desktop user without sudo.' 'Ejecuta como usuario normal, sin sudo.')"
+    [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail "$(msg 'Versão do instalador inválida.' 'Unpinned installer.' 'Versión del instalador no válida.')"
+    # Existing installations use the same transactional updater as Settings.
+    # This also bootstraps installations older than the updater itself.
+    while (( $# )); do
+        case $1 in
+            --uninstall) mode=uninstall ;;
+            --yes) assume_yes=1 ;;
+            --config) answers=$(realpath -e "${2:?}") || fail 'Missing answers file'; shift ;;
+            *) fail "Unknown option $1" ;;
+        esac
+        shift
+    done
+    if [[ $mode == uninstall ]]; then
+        uninstall_main
+        return
+    fi
+    if [[ -f "$HOME/.local/state/brianos-arch/installation.json" ]]; then
+        local update_tool
+        update_tool=$(mktemp)
+        if ! curl -q -fsSL --proto '=https' --max-time 45 "https://raw.githubusercontent.com/jaysanthosh/BrianOS/$revision/arch/update.py" -o "$update_tool"; then
+            rm -f "$update_tool"
+            fail "$(msg 'Não foi possível obter o atualizador.' 'Cannot download the updater.' 'No se pudo descargar el actualizador.')"
+        fi
+        local update_result=0
+        if [[ -r /dev/tty ]]; then
+            python3 -I "$update_tool" install </dev/tty || update_result=$?
+        else
+            python3 -I "$update_tool" install || update_result=$?
+        fi
+        rm -f "$update_tool"
+        return "$update_result"
+    fi
+    command -v sudo >/dev/null || fail "$(msg 'Instale o sudo para continuar.' 'sudo is required for system integration.' 'Instala sudo para continuar.')"
+    command -v flock >/dev/null || fail "$(msg 'Instale o util-linux para usar flock.' 'flock is required.' 'Instala util-linux para usar flock.')"
+    : </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
+    distro=$(sed -n 's/^NAME=//p' "$os" | head -n1 | tr -d '"[:cntrl:]')
+    printf '\n  %s◆%s  %sBrianOS%s  ·  %s  ·  %.8s\n' "$accent" "$reset" "$bold" "$reset" "${distro:-$target}" "$revision" >&2
+    if [[ $target != nixos ]]; then
+        host_main
+        return
+    fi
+    # NixOS: the system configuration gains the session (arch/register.py); nothing else changes.
+    local choice answer include_ardia=0
+    note "$(msg 'Backup da configuração · sessão no próximo boot' 'Configuration backup · session at next boot' 'Copia de la configuración · sesión en el próximo arranque')"
+    if [[ -n $bundle_path ]]; then
+        note "$(msg 'Binários prontos · sem compilação' 'Prebuilt binaries · no compilation' 'Binarios listos · sin compilación')"
+    else
+        note "$(msg 'A primeira compilação pode levar horas.' 'The first build may take hours.' 'La primera compilación puede tardar horas.')"
+    fi
+    printf '\n  %s1%s    %s BrianOS\n' "$accent" "$reset" "$(msg Instalar Install Instalar)" >&2
+    printf '  %s0%s    %s\n\n' "$accent" "$reset" "$(msg Cancelar Cancel Cancelar)" >&2
+    while true; do
+        printf '  %s›%s  %s [0] ' "$accent" "$reset" "$(msg 'Escolha uma opção' 'Choose an option' 'Elige una opción')" >&2
+        read -r choice </dev/tty || choice=0
+        case $choice in
+            1) break ;;
+            0|'') cancel ;;
+            *) note "$(msg 'Digite 1 ou 0.' 'Enter 1 or 0.' 'Escribe 1 o 0.')" ;;
+        esac
+    done
+    printf '\n  %s●%s●%s●%s  %sArdia Browser%s  ·  0.2.51\n' "$red" "$amber" "$green" "$reset" "$bold" "$reset" >&2
+    note "$(msg 'Botões do macOS · perfil separado' 'macOS window buttons · separate profile' 'Botones de macOS · perfil separado')"
+    note "$(msg 'Inclui o plugin que corrige os cantos da página sem remover a margem.' 'Includes the plugin that fixes page corners while keeping the margin.' 'Incluye el complemento que corrige las esquinas de la página sin quitar el margen.')"
+    while true; do
+        printf '\n  %s›%s  %s ' "$accent" "$reset" "$(msg 'Instalar também o Ardia Browser? [s/N]' 'Also install Ardia Browser? [y/N]' '¿Instalar también Ardia Browser? [s/N]')" >&2
+        read -r answer </dev/tty || cancel
+        case ${answer,,} in
+            s|sim|sí|si|y|yes) include_ardia=1; break ;;
+            n|não|nao|no|'') break ;;
+            *) note "$(msg 'Responda sim ou não.' 'Answer yes or no.' 'Responde sí o no.')" ;;
+        esac
+    done
+    builds=$HOME/.local/share/brianos/builds
+    mkdir -p "$builds"
+    exec 9>"$builds/install.lock"
+    flock -n 9 || fail "$(msg 'Já existe uma instalação em andamento.' 'An installation is already running.' 'Ya hay una instalación en curso.')"
+    # D-Bus terminals can lack BRIANOS_SESSION. Do not block login during a long build.
+    if [[ -n ${XDG_RUNTIME_DIR:-} ]]; then
+        exec 8>>"$XDG_RUNTIME_DIR/brianos-session.lock"
+        flock -n -s 8 || fail "$(msg 'Saia do BrianOS antes de atualizar.' 'Leave BrianOS before changing the installed generation.' 'Sal de BrianOS antes de actualizar.')"
+        exec 8>&-
+    fi
+    generation=$(mktemp -d "$builds/brianos.XXXXXXXX")
+    log=$generation/install.log
+    (umask 077; : >"$log")
+    local started=$SECONDS start_time jobs cores downloads
+    printf -v start_time '%(%H:%M:%S)T' -1
+    step 1 "$(msg 'Sistema' 'System' 'Sistema')"
+    command -v nixos-rebuild >/dev/null || fail "$(msg 'Não encontrei nixos-rebuild.' 'Missing nixos-rebuild.' 'No se encontró nixos-rebuild.')"
+    note "$(msg 'Usando o Nix do sistema.' 'Using the system Nix installation.' 'Usando el Nix del sistema.')"
+    command -v nix >/dev/null || fail "$(msg 'Não encontrei o Nix.' 'Cannot find Nix.' 'No se encontró Nix.')"
+    local executable
+    executable=$(type -P nix)
+    if [[ -x /run/current-system/sw/bin/nix ]]; then
+        executable=/run/current-system/sw/bin/nix
+    fi
+    resources
+    local nix=("$executable" --extra-experimental-features 'nix-command flakes'
+               --max-jobs "$jobs" --cores "$cores")
+    bundle=$generation/bundle
+    ref="github:jaysanthosh/BrianOS/$revision"
+    step 2 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
+    if [[ $bundle_path =~ ^/nix/store/[a-z0-9]{32}-brianos-arch-bundle$ ]]; then
+        cache_result=fallback
+        # The desktop user may not be trusted to add a substituter.
+        printf '[cachix-root]\n' >>"$log"
+        root /run/current-system/sw/bin/nix-store --realise "$bundle_path" \
+            --option require-sigs true --max-jobs 0 >>"$log" 2>&1 </dev/null || :
+        if fetch BrianOS "$bundle" "$bundle_path"; then cache_result=cachix; fi
+    fi
+    if [[ $cache_result != cachix ]]; then
+        build BrianOS "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
+    fi
+    step 3 "$(msg 'Vídeo e aplicativos' 'Graphics and apps' 'Gráficos y aplicaciones')"
+    gpu=()
+    local extras=() names=() farm='' i
+    note "$(msg 'Driver de vídeo do NixOS' 'NixOS graphics driver' 'Controlador gráfico de NixOS')"
+    unset BRIANOS_ARDIA_PACKAGE BRIANOS_DISCORD_PACKAGE
+    if (( include_ardia )); then extras+=(ardia); names+=(ardia); fi
+    if ! type -P discord >/dev/null && ! type -P Discord >/dev/null && ! type -P discordcanary >/dev/null &&
+       ! type -P discordptb >/dev/null && ! type -P vesktop >/dev/null && ! type -P equibop >/dev/null; then
+        extras+=(discord-client)
+        names+=(discord)
+    fi
+    # One GC root for the group, including every selected dependency.
+    local root=$generation
+    if (( ${#extras[@]} > 1 )); then
+        root=$generation/optimized-bundle
+        for i in "${!extras[@]}"; do
+            farm+=" { name = \"${names[i]}\"; path = p.${extras[i]}; }"
+        done
+        build "${extras[*]}" "${nix[@]}" build --no-write-lock-file --out-link "$root" --expr \
+            "let f = builtins.getFlake \"$ref\"; p = f.packages.x86_64-linux; in
+             f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm \"brianos-extras\" [ $farm ]"
+    elif (( ${#extras[@]} )); then
+        build "${extras[0]}" "${nix[@]}" build --no-write-lock-file --out-link "$root/${names[0]}" "$ref#${extras[0]}"
+    fi
+    for i in "${names[@]}"; do
+        case $i in
+            graphics) gpu=("$root/graphics") ;;
+            ardia) export BRIANOS_ARDIA_PACKAGE="$root/ardia" ;;
+            discord) export BRIANOS_DISCORD_PACKAGE="$root/discord" ;;
+        esac
+    done
+    step 4 "$(msg 'Sessão e integrações' 'Session and integrations' 'Sesión e integraciones')"
+    note "$(msg 'Configurando serviços' 'Configuring services' 'Configurando servicios')"
+    export BRIANOS_INSTALL_LANG=$lang BRIANOS_STAGE_SECONDS=$((SECONDS-stage_start))
+    "$bundle/runtime/bin/python3" -I -B "$bundle/arch/standalone.py" "$target" "$bundle" "${gpu[@]}" >>"$log"
+    complete_step
+    local total=$((SECONDS-started)) end_time
+    printf -v end_time '%(%H:%M:%S)T' -1
+    printf 'total_seconds=%s\n' "$total" >>"$log"
+    printf '\n  %s✓%s  %s%s%s\n' "$green" "$reset" "$bold" "$(msg 'BrianOS instalado com sucesso' 'BrianOS installed successfully' 'BrianOS instalado correctamente')" "$reset" >&2
+    note "$(msg Início Start Inicio)  $start_time"
+    note "$(msg Conclusão Finish Fin)  $end_time"
+    note "$(msg 'Tempo total' 'Total time' 'Tiempo total')  $(duration "$total")"
+    note "$(msg 'Escolha BrianOS no login. Reinicie se a sessão foi adicionada ao boot.' 'Select BrianOS at login. Restart if the session was added to the next boot.' 'Elige BrianOS al iniciar sesión. Reinicia si se añadió al próximo arranque.')"
+    if (( include_ardia )); then
+        note 'Ardia (BrianOS) · 0.2.51'
+        note "$(msg 'Plugin de cantos incluído' 'Page corner plugin included' 'Complemento de esquinas incluido')"
+    fi
+    printf '       TTY  %sstart-brianos%s\n\n' "$accent" "$reset" >&2
+}
+main "$@"

@@ -1,0 +1,1182 @@
+{
+  caelestia-shell,
+  config,
+  lib,
+  noctalia-legacy-src,
+  brianos-src,
+  rosa-src,
+  eqsh-src,
+  storePkgs,
+  enginePkgs,
+  pkgs,
+  ...
+}:
+let
+  supportsWineAudio = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
+  wineAudio = import ./brianos/sound-polish/windows { inherit pkgs; };
+  # Keep notices with the assembled shell, including those for nested artwork.
+  shellNotices = lib.fileset.toSource {
+    root = ./brianos;
+    fileset = lib.fileset.fileFilter (file:
+      builtins.match ".*(LICENSE|NOTICE|COPYING|OFL[.]txt).*" file.name != null
+      || builtins.elem file.name [ "Rickky-MIT.txt" "SOURCES.json" "SOURCES.md" ]
+    ) ./brianos;
+  };
+  workspaceCapture = pkgs.runCommand "brianos-workspace-capture" {
+    nativeBuildInputs = [ pkgs.stdenv.cc pkgs.pkg-config pkgs.wayland-scanner ];
+    buildInputs = [ pkgs.wayland pkgs.glib pkgs.cairo ];
+  } ''
+    cp ${./brianos/workspace-overview}/{scene.c,workspace.xml,build.sh} .
+    protocols=${pkgs.wayland-protocols}/share/wayland-protocols bash build.sh
+    install -Dm755 capture $out/bin/capture
+  '';
+  gamingPython = pkgs.python3.withPackages (p: [ p.pyyaml p.jeepney p.pillow p.pygobject3 p.mutagen p.qrcode ]);
+  gamingTV = pkgs.sunshine.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [ ./brianos/gaming/sunshine-idle.patch ];
+  });
+  gamingStream = import ./brianos/gaming/cloud { inherit pkgs; };
+  controllerPhotos = pkgs.writeShellApplication {
+    name = "brianos-controller-photos";
+    runtimeInputs = [ pkgs.imagemagick ];
+    text = ''
+      exec ${iconMaterialPython}/bin/python3 ${./brianos/controllers/photos}/prepare.py "$@"
+    '';
+  };
+  controllerManager = import ./brianos/controllers/native { inherit pkgs; };
+  finderNautilus = pkgs.nautilus.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./brianos/finder/local-drag-move.patch ./brianos/finder/recent-trash.patch ./brianos/finder/locale-native.patch ./brianos/finder/favorites.patch ];
+    postPatch = (old.postPatch or "") + ''
+      cp ${./brianos/finder/locale-native.c} src/locale-native.c
+      cp ${./brianos/finder/locale-native.h} src/locale-native.h
+      cp ${./brianos/finder/locale-window.inc} src/locale-window.inc
+      cp ${./brianos/finder/locale-slot.inc} src/locale-slot.inc
+      cp ${./brianos/finder/locale-view.inc} src/locale-view.inc
+      cp ${./brianos/finder/locale-query.inc} src/locale-query.inc
+      ${pkgs.python3}/bin/python3 ${./brianos/file-menu}/finder.py
+    '';
+  });
+  spotifyQueueCli = import ./brianos/island-shelf/spicetify.nix { inherit pkgs; };
+  riceUser = config.brianos.user;
+  riceHome = config.users.users.${riceUser}.home;
+  system = pkgs.stdenv.hostPlatform.system;
+  caelestiaPackage = caelestia-shell.packages.${system}.with-cli.override {
+    hyprland = pkgs.hyprland;
+  };
+  caelestiaCli = caelestia-shell.inputs.caelestia-cli.packages.${system}.default;
+  noctaliaLegacyRevision = builtins.substring 0 8 (noctalia-legacy-src.rev or "a08ff361");
+  noctaliaLegacyVersion = "4.7.7+legacy.${noctaliaLegacyRevision}";
+  noctaliaLegacyBase = noctalia-legacy-src.packages.${system}.default;
+  noctaliaLegacyPackage =
+    (pkgs.writeShellApplication {
+      name = "noctalia-legacy";
+      runtimeInputs = [ noctaliaLegacyBase ];
+      text = ''
+        export NOCTALIA_CONFIG_DIR="''${NOCTALIA_CONFIG_DIR:-${riceHome}/.config/noctalia-legacy}"
+        export NOCTALIA_CACHE_DIR="''${NOCTALIA_CACHE_DIR:-${riceHome}/.cache/noctalia-legacy}"
+        exec ${noctaliaLegacyBase}/bin/noctalia-shell "$@"
+      '';
+    }).overrideAttrs
+      {
+        pname = "noctalia-legacy";
+        version = noctaliaLegacyVersion;
+        meta = {
+          description = "Noctalia v4 legacy desktop shell built with Quickshell";
+          license = lib.licenses.mit;
+          mainProgram = "noctalia-legacy";
+          platforms = lib.platforms.linux;
+        };
+      };
+  brianosQs = (caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
+  appleEmojiFont = import ./brianos/emoji/font.nix { inherit pkgs; };
+  capturePython = pkgs.python3.withPackages (p: [ p.pillow ]);
+  shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.holidays p.icalendar p.pymupdf p.rembg p.onnxruntime ]);
+  quickLookPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 ]);
+  voicePython = pkgs.python3.withPackages (p: [ p.websockets ]);
+  rosaIslandd = pkgs.rustPlatform.buildRustPackage {
+    pname = "rosa-islandd";
+    version = "0.1.0-${builtins.substring 0 8 rosa-src.rev}";
+    src = rosa-src + "/src/islandd";
+    cargoLock.lockFile = rosa-src + "/src/islandd/Cargo.lock";
+    patches = [ ./brianos/islandd-downloads.patch ./brianos/islandd-nvidia.patch ];
+    nativeBuildInputs = [ pkgs.pkg-config ];
+    buildInputs = [ pkgs.dbus pkgs.libpulseaudio ];
+  };
+  rosaTools = pkgs.runCommand "rosa-island-tools" { } ''
+    mkdir -p $out/bin
+    cp ${rosa-src}/bin/hyprdo $out/bin/hyprdo
+    chmod +x $out/bin/hyprdo
+    patchShebangs $out/bin
+  '';
+  tahoeGtk = import ./brianos/tahoe-theme.nix { inherit pkgs; };
+  iconMaterialPython = pkgs.python3.withPackages (p: [ p.pillow p.numpy ]);
+  tahoeDesignIcons = pkgs.fetchzip {
+    extension = "tar.gz";
+    url = "https://codeload.github.com/MiaowCham/macOS_Tahoe_Themes_for_MDF/tar.gz/48c6a0aaaca1c6023790815842f1c0e3ddb779dc";
+    sha256 = "1a8qnvcad35jn1y04p6c8cmwb7ma1gwrhx3kgyzcvm15c6yd2wkb";
+  };
+  tahoeLinuxIcons = pkgs.fetchzip {
+    extension = "tar.gz";
+    url = "https://codeload.github.com/Scrimas/MacOS-Like/tar.gz/838dfd392b24d2e5886b6618bee63f84328baa52";
+    sha256 = "1k78lciq9p6zf5ybf308cjxm71vvwirysqac8wdz92ms76kb20h8";
+  };
+  tahoeIconBank = pkgs.runCommand "brianos-native-icon-bank" {} ''
+    mkdir -p $out/layered-icons
+    ${pkgs.python3}/bin/python3 ${./brianos/layered-icons/bank.py} $out ${tahoeDesignIcons} ${tahoeLinuxIcons} ${pkgs.librsvg}/bin/rsvg-convert ${./brianos/layered-icons/artwork/discord-canary.png}
+  '';
+  tahoeIcons = pkgs.runCommand "brianos-tahoe-icons" {} ''
+    mkdir -p $out/share/icons
+    for theme in ${brianos-src}/assets/icons_desktop/MacTahoe*; do
+      ln -s "$theme" "$out/share/icons/$(basename "$theme")"
+    done
+  '';
+  desktopProfileSource = pkgs.runCommand "brianos-desktop-profile-source" {} ''
+    mkdir -p $out/quicklook
+    cp ${./brianos/desktop-profile.py} $out/desktop-profile.py
+    cp ${./brianos/wallpaper_theme.py} $out/wallpaper_theme.py
+    cp ${./brianos/font_preferences.py} $out/font_preferences.py
+    cp ${./brianos/finder-glass.css} $out/finder-glass.css
+    cp ${./brianos/app-store/app-store.css} $out/app-store.css
+    cp ${./brianos/quicklook/mime_types.py} $out/quicklook/mime_types.py
+  '';
+  desktopProfile = pkgs.writeShellApplication {
+    name = "brianos-desktop-profile";
+    runtimeInputs = [ quickLookPython pkgs.glib pkgs.gsettings-desktop-schemas ];
+    text = ''
+      export GIO_EXTRA_MODULES="${pkgs.dconf.lib}/lib/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
+      export XDG_DATA_DIRS="${finderNautilus}/share/gsettings-schemas/${finderNautilus.name}:${pkgs.nemo}/share/gsettings-schemas/${pkgs.nemo.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
+      action="''${1:-enter}"
+      shift || true
+      export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
+      exec python3 ${desktopProfileSource}/desktop-profile.py "$action" ${tahoeGtk} ${tahoeIcons} "$@"
+    '';
+  };
+  quickLookOpener = pkgs.writeShellApplication {
+    name = "brianos-quicklook";
+    runtimeInputs = [ quickLookPython pkgs.libnotify ];
+    text = ''
+      export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
+      export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
+      export BRIANOS_CLI="''${BRIANOS_CLI:-brianos}"
+      exec python3 ${./brianos/quicklook}/open.py "$@"
+    '';
+  };
+  quickLookDesktop = pkgs.makeDesktopItem {
+    name = "brianos-quicklook";
+    desktopName = "Quick Look";
+    genericName = "BrianOS File Preview";
+    exec = "${quickLookOpener}/bin/brianos-quicklook %U";
+    icon = "document-preview";
+    categories = [ "Utility" "Viewer" ];
+    # Associations are installed/restored by the rice profile, never globally.
+    extraConfig.NoDisplay = "true";
+  };
+  finderUi = pkgs.runCommand "brianos-finder-ui" { nativeBuildInputs = [ pkgs.glib.dev pkgs.python3 ]; } ''
+    mkdir -p $out
+    gresource extract ${finderNautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-window.ui > window-original.ui
+    gresource extract ${finderNautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-history-controls.ui > history-original.ui
+    gresource extract ${finderNautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-toolbar.ui > toolbar-original.ui
+    python3 ${./brianos/finder/overlay.py} window-original.ui $out/nautilus-window.ui history-original.ui $out/nautilus-history-controls.ui toolbar-original.ui $out/nautilus-toolbar.ui
+  '';
+  finderThemeLive = pkgs.stdenv.mkDerivation {
+    pname = "brianos-finder-theme-live"; version = "1";
+    src = ./brianos/finder;
+    nativeBuildInputs = [ pkgs.pkg-config ]; buildInputs = [ pkgs.gtk4 ];
+    buildPhase = ''$CC -shared -fPIC -O2 -Wall -Wextra theme-live.c focus-input.c -o theme-live.so $(pkg-config --cflags --libs gtk4) -ldl'';
+    installPhase = ''install -Dm755 theme-live.so $out/lib/theme-live.so'';
+  };
+  fileActions = pkgs.writeShellScript "brianos-file-actions" ''
+    export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
+    exec ${quickLookPython}/bin/python3 ${./brianos/file-menu/actions.py} "$@"
+  '';
+  finderWindowControl = pkgs.writeShellScriptBin "brianos-finder-control" ''
+    export BRIANOS_HYPRCTL="${pkgs.hyprland}/bin/hyprctl"
+    export BRIANOS_CLI="''${BRIANOS_CLI:-brianos}"
+    exec ${pkgs.python3}/bin/python3 ${./brianos/finder/window_control.py} "$@"
+  '';
+  finder = pkgs.writeShellApplication {
+    name = "brianos-finder";
+    runtimeInputs = [ finderNautilus pkgs.gsettings-desktop-schemas pkgs.glib ];
+    text = ''
+      if [[ $# == 0 || ( $# == 1 && "$1" == --new-window ) ]]; then
+        if ${pkgs.glib}/bin/gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner org.gnome.Nautilus | grep -q true; then
+          if ${pkgs.glib}/bin/gdbus call --session --dest org.gnome.Nautilus --object-path /org/gnome/Nautilus --method org.gtk.Actions.Activate new-window '[]' '{}' >/dev/null; then
+            exit 0
+          fi
+        fi
+      fi
+      ${shelfPython}/bin/python3 ${./brianos/island-shelf/install_finder_services.py} ${shelfPython}/bin/python3 ${./brianos/island-shelf/finder_service.py}
+      export XDG_DATA_DIRS="${tahoeGtk}/share:${tahoeIcons}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
+      export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
+      export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
+      export LD_PRELOAD="${finderThemeLive}/lib/theme-live.so''${LD_PRELOAD:+:$LD_PRELOAD}"
+      export BRIANOS_FILE_ACTIONS="${fileActions}"
+      export BRIANOS_FINDER_CONTROL="${finderWindowControl}/bin/brianos-finder-control"
+      export BRIANOS_FINDER_PYTHON="${pkgs.python3}/bin/python3"
+      export BRIANOS_FINDER_LOCALE_HELPER="${./brianos/finder/locale.py}"
+      export BRIANOS_FINDER_RESTART_COMMAND="$0"
+      export BRIANOS_FINDER_LOCALE_ARCHIVE="${pkgs.glibcLocales}/lib/locale/locale-archive"
+      # GTK 4.22 partial surface damage can briefly retain path-bar glyphs
+      # after navigation under the compositor's glass renderer. Repaint the
+      # scheduled frame in full; this does not schedule additional frames.
+      # theme-live restores the inherited environment after renderer creation,
+      # so documents/applications opened from Finder do not inherit this flag.
+      export BRIANOS_FINDER_PARENT_GSK_DEBUG="''${GSK_DEBUG-}"
+      export GSK_DEBUG="''${GSK_DEBUG:+$GSK_DEBUG,}full-redraw"
+      export G_RESOURCE_OVERLAYS="/org/gnome/nautilus/ui=${finderUi}''${G_RESOURCE_OVERLAYS:+:$G_RESOURCE_OVERLAYS}"
+      if [[ "''${1:-}" == --gapplication-service ]]; then
+        export BRIANOS_FINDER_WARM=1
+        if [[ -z "''${GSK_RENDERER:-}" ]]; then
+          export BRIANOS_FINDER_TEMP_RENDERER=1 GSK_RENDERER=cairo
+        fi
+        exec ${pkgs.python3}/bin/python3 ${./brianos/finder/locale.py} -- nautilus "$@"
+      fi
+      exec ${pkgs.python3}/bin/python3 ${./brianos/finder/locale.py} -- nautilus --new-window "$@"
+    '';
+  };
+  finderDesktop = pkgs.makeDesktopItem {
+    name = "brianos-finder";
+    desktopName = "Finder";
+    genericName = "BrianOS File Manager";
+    exec = "${finder}/bin/brianos-finder %U";
+    icon = "system-file-manager";
+    mimeTypes = [ "inode/directory" ];
+    categories = [ "System" "FileManager" ];
+    extraConfig.NoDisplay = "true";
+  };
+  riceFileManager = pkgs.writeShellApplication {
+    name = "rice-file-manager";
+    text = ''
+      state_dir="''${RICE_SHELL_STATE_DIR:-$HOME/.local/state/nixos-rice}"
+      if [[ "$(cat "$state_dir/active-shell" 2>/dev/null || true)" == brianos ]]; then
+        exec ${finder}/bin/brianos-finder "$@"
+      fi
+      exec ${pkgs.kdePackages.dolphin}/bin/dolphin "$@"
+    '';
+  };
+  brianosWindowGlass = pkgs.callPackage ./brianos/compositor/hyprglass.nix {};
+  supportsHyprimate = lib.versions.majorMinor pkgs.hyprland.version == "0.57";
+  brianosHyprimate = pkgs.callPackage ./brianos/compositor/hyprimate.nix {};
+
+  brianosWindowFrames = pkgs.callPackage ./brianos/window-manager/frame.nix { inherit tahoeGtk; };
+  brianosGeometry = pkgs.callPackage ./brianos/rendering/geometry {};
+  wallpaperEngine = import ../packages/wallpaper-engine/engine.nix { pkgs = enginePkgs; };
+  brianosRendering = pkgs.callPackage ./brianos/rendering/native {};
+  brianosAnima = pkgs.callPackage ./brianos/live-backdrop/anima {};
+  brianosQuery = pkgs.runCommand "brianos-query" {
+    nativeBuildInputs = [ pkgs.stdenv.cc ];
+  } ''
+    mkdir -p "$out/bin"
+    $CC -O2 -Wall -Wextra -Werror ${./brianos/runtime-efficiency/query.c} -o "$out/bin/brianos-query"
+  '';
+  brianosRoot = pkgs.stdenvNoCC.mkDerivation {
+    pname = "brianos-source";
+    version = "unstable-${builtins.substring 0 8 (brianos-src.rev or "6e8f51b8")}";
+    src = brianos-src;
+    patches = [ ./brianos/desktop-delete.patch ./brianos/notch-labels.patch ./brianos/special-workspace-glass.patch ./brianos/wallpaper-directory.patch ./brianos/dock-visibility.patch ];
+    nativeBuildInputs = [ pkgs.qt6.qtshadertools ];
+    dontWrapQtApps = true;
+    # Keep immutable icon trees shared even during unpacking; copying these
+    # tens of thousands of files twice can exhaust inodes on updates.
+    unpackPhase = ''
+      runHook preUnpack
+      mkdir source
+      for entry in ${brianos-src}/*; do
+        if [ "$(basename "$entry")" = assets ]; then
+          mkdir source/assets
+          for asset in "$entry"/*; do
+            if [ "$(basename "$asset")" = icons_desktop ]; then
+              ln -s "$asset" source/assets/icons_desktop
+            else
+              cp -r "$asset" source/assets/
+            fi
+          done
+        else
+          cp -r "$entry" source/
+        fi
+      done
+      chmod -R u+w source
+      sourceRoot=source
+      runHook postUnpack
+    '';
+    dontBuild = true;
+    dontFixup = true; # QML/assets only; helper shebangs are patched explicitly.
+    installPhase = ''
+      mkdir -p $out
+      cp -r shell.qml settings.qml installer.qml services components core ui tools LICENSE $out/
+      mkdir -p $out/THIRD_PARTY_LICENSES
+      # history/ documents retired components in older source revisions.
+      for notice in THIRD_PARTY_LICENSES/*; do
+        if [ "$(basename "$notice")" != history ]; then cp -r "$notice" $out/THIRD_PARTY_LICENSES/; fi
+      done
+      cp ${../THIRD_PARTY.md} $out/THIRD_PARTY.md
+      cp ${../upstream/SOURCES.json} $out/SOURCES.json
+      cp ${../THIRD_PARTY_LICENSES}/* $out/THIRD_PARTY_LICENSES/
+      cp -r ${shellNotices} $out/THIRD_PARTY_LICENSES/brianos
+      mkdir -p $out/assets
+      for asset in assets/*; do
+        if [ "$(basename "$asset")" = icons_desktop ]; then
+          ln -s ${brianos-src}/assets/icons_desktop $out/assets/icons_desktop
+        else
+          cp -r "$asset" $out/assets/
+        fi
+      done
+      chmod -R u+w $out
+      cp ${./brianos/wallpapers}/* $out/assets/wallpapers/
+      # Use Qt's standard vertex stage and compile both fragment variants
+      # from the same material source for the pinned Qt runtime.
+      prism=${./brianos/rendering/glass}
+      cp "$prism/PrismSurface.qml" $out/components/glass/
+      mkdir -p $out/assets/shaders/prism
+      cp "$prism/Prism.frag" "$prism/build.sh" $out/assets/shaders/prism/
+      bash $out/assets/shaders/prism/build.sh
+      cp ${pkgs.writeText "brianos-shell.qml" (builtins.replaceStrings
+        [ "    id: appRoot" "model: appRoot.interfaceShown ? Quickshell.screens : []" "active: appRoot.interfaceShown; Dock {}" ]
+        [ ("    id: appRoot\n" + builtins.readFile ./brianos/ipc.qml)
+          "model: appRoot.interfaceShown && appRoot.riceBarVisible ? Quickshell.screens : []"
+          "active: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {}" ]
+        (builtins.readFile (brianos-src + "/shell.qml")))} $out/shell.qml
+      substituteInPlace $out/ui/lockscreen/LockContext.qml \
+        --replace-fail 'configDirectory: Quickshell.shellDir + "/ui/lockscreen/pam.d"' 'configDirectory: "/etc/pam.d"'
+      substituteInPlace $out/ui/topbar/statusarea/spotlight/SpotlightWindow.qml \
+        --replace-fail 'function clickAction(action) {' 'function clickAction(action) { if (action === "spotlight" || action === "applications") { searchField.text = ""; if (action === "spotlight") action = "" } if (action === "emoji") { searchField.text = ">emoji "; action = "actions" } else if (action === "command") { searchField.text = ">sh "; action = "actions" }'
+      substituteInPlace $out/services/ShellConfig.qml \
+        --replace-fail 'root.seedWallpaper()' 'root.ready = true'
+      dockActive='["sh", "-c", "hyprctl activewindow -j 2>/dev/null"]'
+      substituteInPlace $out/ui/dock/Dock.qml \
+        --replace-fail 'Quickshell.env("HOME") + "/.icons/"' 'Quickshell.shellDir + "/assets/icons_desktop/"'
+      substituteInPlace $out/services/ShellConfig.qml $out/ui/dock/Dock.qml \
+        --replace '"dolphin"' '"brianos-finder"' --replace '"trash:/"' '"trash:///"'
+      # The desktop configuration owns opacity, blur and window rules.
+      substituteInPlace $out/services/Theme.qml \
+        --replace-fail 'property bool applyToCompositor: true' 'property bool applyToCompositor: false'
+      mkdir -p $out/share/icons
+      for theme in $out/assets/icons_desktop/*; do
+        ln -s "../../assets/icons_desktop/$(basename "$theme")" "$out/share/icons/$(basename "$theme")"
+      done
+      ${pkgs.python3}/bin/python3 ${./brianos/optimize.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/fluid-glass.py} $out
+      cp -r ${rosa-src}/config/quickshell/f $out/rosa
+      chmod -R u+w $out/rosa
+      cp ${rosa-src}/LICENSE $out/rosa/LICENSE
+      cp ${rosa-src}/config/cava/config-bar $out/rosa/cava.conf
+      cp -r ${rosa-src}/config/hypr/scripts $out/rosa/helpers
+      chmod -R u+w $out/rosa
+      ${pkgs.python3}/bin/python3 ${./brianos/rosa-integrate.py} $out ${rosaIslandd}/bin/islandd ${./brianos/RosaIntegration.qml} ${./brianos/RosaPage.qml}
+      ${pkgs.python3}/bin/python3 ${./brianos/island-options.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/voice}/integrate.py $out ${voicePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/interface}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/interface}/glass.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/capture}/integrate.py $out ${capturePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/interface/responsive-panels.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/theming}/integrate.py $out ${capturePython}/bin/python3 ${noctaliaLegacyBase}/share/noctalia-shell
+      ${pkgs.python3}/bin/python3 ${./brianos/interface/transient-notifications.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/dock}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert ${./brianos/finder/window_control.py}
+      ${pkgs.python3}/bin/python3 ${./brianos/quicklook}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/experience}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/settings}/integrate.py $out ${quickLookPython}/bin/python3 ${../arch/update.py}
+      ${pkgs.python3}/bin/python3 ${./brianos/island-idle-hide}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-cleanup.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/appearance-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/profile-sync}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/corners}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/corners}/menus-glass.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/statusbar-fix}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/visual-consistency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/tahoe-unification}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/tahoe-unification}/runtime.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/spotlight-search}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/widgets/system}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/widgets/image}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/widgets/motion}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/privacy-controls}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/icon-styles}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/layered-icons}/integrate.py $out ${iconMaterialPython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
+      ln -s ${tahoeIconBank}/layered-icons/native $out/layered-icons/native
+      ln -s ${tahoeIconBank}/layered-icons/bank.json $out/layered-icons/bank.json
+      ${pkgs.python3}/bin/python3 ${./brianos/performance}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/tahoe-feedback}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/voice}/incoming-ui.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/notification-sounds}/integrate.py $out
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/icon-style.frag.qsb $out/components/icon-style.frag
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/bar-tint.frag.qsb $out/components/bar-tint.frag
+
+      ${pkgs.python3}/bin/python3 ${./brianos/desktop-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/finder-menus}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/widgets/layout}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/widgets/stability}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/island-media}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/tray-colors}/integrate.py $out
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/tray-tint.frag.qsb $out/components/tray-tint.frag
+      ${pkgs.python3}/bin/python3 ${./brianos/widgets/media}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
+      ${pkgs.python3}/bin/python3 ${./brianos/editor-layout}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo
+      ${pkgs.python3}/bin/python3 ${./brianos/notification-polish}/integrate.py $out ${./infinite-desktop/special-toggle.sh} ${pkgs.python3}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/native-app-menu}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/display-wallpaper}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/dock}/identity-integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/runtime-efficiency}/integrate.py $out ${pkgs.util-linux}/bin/setpriv
+      ${pkgs.python3}/bin/python3 ${./brianos/rendering}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/personalization}/integrate.py $out
+      mkdir -p $out/assets/weather-backgrounds
+      cp ${./brianos/island-dashboard/assets/rain.webp} $out/assets/weather-backgrounds/rain.webp
+      ${pkgs.python3}/bin/python3 ${./brianos/compositor}/integrate.py $out
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/ClockColors.frag.qsb $out/assets/shaders/liquidglass/ClockColors.frag
+      for weather in cloud rain snow stars sun; do
+        qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/weather/weather_$weather.frag.qsb $out/assets/shaders/weather/weather_$weather.frag
+      done
+      ${pkgs.python3}/bin/python3 ${./brianos/scale-geometry.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/icon-raster-quality.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/portrait-quality}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/lock-clock-material.py} $out
+      # Rebuild the edited sources: shipped upstream QSB blobs are otherwise stale.
+      for material in GlyphGlass LiquidGlass; do
+        qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/$material.frag.qsb $out/assets/shaders/liquidglass/$material.frag
+      done
+      # Upstream's blobs are desktop GLSL only, so nothing inside CFClippingRect
+      # was drawn when the driver (NVIDIA) gives Qt an OpenGL ES context.
+      for shader in cliprect.frag grxframe.vert settings-glass.frag settings-frame.frag; do
+        qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/$shader.qsb ${./brianos/rendering/shaders}/$shader
+      done
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/liquidglass.frag.qsb $out/ui/lockscreen/mac/liquidglass.frag
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/contourglow.frag.qsb $out/ui/lockscreen/mac/contourglow.frag
+      ${pkgs.python3}/bin/python3 ${./brianos/lock-state-sync.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/lock-network}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/locale-auth-integrate.py} $out ${./brianos/arch-pam.py}
+      ${pkgs.python3}/bin/python3 ${./brianos/lock-password.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/process-icons.py} $out ${./brianos/island-shelf/icons/review/applications-a.png}
+      ${pkgs.python3}/bin/python3 ${./brianos/localize-ui.py} $out ${./brianos/english-ui.json}
+      cp -r ${../defaults} $out/brianos-defaults
+      chmod u+w $out/brianos-defaults
+      cp ${../profiles/current-desktop/profile.json} $out/brianos-defaults/appearance.json
+      ${pkgs.python3}/bin/python3 ${./brianos/branding.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/i18n}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/island-dashboard/integrate.py} $out ${./brianos/island-dashboard} ${./brianos/focus}
+      ${pkgs.python3}/bin/python3 ${./brianos/island-shelf}/integrate.py $out ${shelfPython}/bin/python3 ${./brianos/island-shelf} ${spotifyQueueCli}/bin/spicetify
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/smooth-surface.frag.qsb $out/island-shelf/shaders/smooth-surface.frag
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/scroll-edge.frag.qsb $out/island-shelf/shaders/scroll-edge.frag
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-tahoe}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/emoji}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/calculator}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/ardia-menus}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/interface/menu-motion.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-organization}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-review}/review.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/cursor}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/dock/glass}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/live-backdrop}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/desktop-files}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/wallpaper-theme}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-consistency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/memory-efficiency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/desktop-polish}/free-placement.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/switcher-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/brianos-menu-review}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/notification-polish}/activity_fix.py $out ${./brianos/island-shelf}
+      ${pkgs.python3}/bin/python3 ${./brianos/branding}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-icons}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-refinement}/integrate.py $out ${./brianos/i18n/pt-BR.txt}
+      ${pkgs.python3}/bin/python3 ${./brianos/island-reveal}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/widget-review/presentation.py} $out ${./brianos/widget-review}
+      ${pkgs.python3}/bin/python3 ${./brianos/desktop-files/presentation.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/compositor/special-workspace-ui.py} $out
+      ${pkgs.python3}/bin/python3 ${./brianos/compositor/status-menus.py} $out ${./brianos/compositor/StatusMenuState.qml}
+      ${pkgs.python3}/bin/python3 ${./brianos/lock-video}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/activity}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-interaction}/integrate.py $out ${pkgs.xkeyboard_config}/share/X11/xkb/rules/evdev.xml
+      ${pkgs.python3}/bin/python3 ${./brianos/cloud-drives}/integrate.py $out ${pkgs.rclone}/bin/rclone ${pkgs.fuse3}/bin/fusermount3 ${brianosCloud}/bin/brianos-cloud
+      ${pkgs.python3}/bin/python3 ${./brianos/file-drag}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/app-registry}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/intelligence}/integrate.py $out ${activityMonitorPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/menu-bar/layout}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/menu-actions}/integrate.py $out ${activityMonitorPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/workspace-indicators}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/sound-polish}/integrate.py $out
+      ${lib.optionalString supportsWineAudio ''
+        chmod u+w "$out/settingsapp/windows"
+        ln -s ${wineAudio}/bin/worker{32,64}.exe $out/settingsapp/windows/
+        ln -s ${wineAudio}/lib/ladspa $out/settingsapp/windows/ladspa
+        ln -s ${pkgs.wineWow64Packages.stable}/bin/wine $out/settingsapp/windows/wine
+      ''}
+      ${pkgs.python3}/bin/python3 ${./brianos/control-gallery}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/appearance-panel}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./brianos/apps-icon}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/spotlight-search/clipboard}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/localization}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/control-gallery}/menus.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/file-menu}/integrate.py $out ${fileActions}
+      chmod u+w $out/intelligence
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
+      test -s $out/intelligence/edge-glow.frag.qsb
+      ${pkgs.python3}/bin/python3 ${./brianos/icon-raster-quality.py} $out --late
+      ${quickLookPython}/bin/python3 ${./brianos/engine}/integrate.py $out ${../packages/wallpaper-engine.nix} ${../packages/wallpaper-engine} ${builtins.unsafeDiscardStringContext wallpaperEngine.outPath}
+      ${pkgs.python3}/bin/python3 ${./brianos/wifi}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/wifi}/menus.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/ethernet}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/control-center/navigation}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/menu-bar/symbols}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/logo}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
+      ${pkgs.python3}/bin/python3 ${./brianos/workspace-overview}/integrate.py $out
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceGlass.frag.qsb ${./brianos/workspace-overview}/WorkspaceGlass.frag
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceBand.frag.qsb ${./brianos/workspace-overview}/WorkspaceBand.frag
+      ln -s ${workspaceCapture}/bin/capture $out/workspaceoverview/capture
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-consistency}/index_controls.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/macos-shortcuts}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-windows}/integrate.py $out
+      cp ${./hyprland-lua/macos-windows.lua} $out/minimize.lua
+      ${pkgs.python3}/bin/python3 ${./brianos/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
+      ${pkgs.python3}/bin/python3 ${./brianos/tahoe-ui}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/hotspot}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/settings-flow}/integrate.py $out ${quickLookPython}/bin/python3
+      # Install after the tray, Settings and menus have their final structure.
+      # The gaming integrator supplies its own offline en, pt_BR and es catalogs.
+      ${pkgs.python3}/bin/python3 ${./brianos/controllers}/integrate.py $out ${controllerManager}/bin/brianos-controllers ${gamingPython}/bin/python3 ${../tools/controller_report.py} ${../tools/controller_profiles.py} ${controllerPhotos}/bin/brianos-controller-photos
+      ${pkgs.python3}/bin/python3 ${./brianos/gaming}/integrate.py $out ${gamingPython}/bin/python3 ${pkgs.glib.bin}/bin/gio ${pkgs.libtoxcore}/lib/libtoxcore.so
+      ${pkgs.python3}/bin/python3 ${./brianos/spotlight-search/browser}/integrate.py $out ${quickLookPython}/bin/python3
+      patchShebangs $out/tools $out/rosa/helpers
+      ${pkgs.python3}/bin/python3 ${./brianos/boot-ready.py} $out ${./brianos/BootScreen.qml}
+      # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
+      query='(Quickshell.env("BRIANOS_ISOLATED")==="1" ? "${brianosQuery}/bin/brianos-query" : "hyprctl")'
+      dockInventory='["${capturePython}/bin/python3",Quickshell.shellDir+"/tahoedock/window_state.py","clients"]'
+      dockProbe='(Quickshell.env("BRIANOS_ISOLATED")==="1" ? ["${brianosQuery}/bin/brianos-query","--dock"] : [])'
+      dockActive='["sh", "-c", "hyprctl activewindow -j 2>/dev/null"]'
+      substituteInPlace $out/ui/dock/Dock.qml \
+        --replace-fail "command: $dockInventory" "command: $dockProbe.concat($dockInventory)" \
+        --replace-fail "$dockActive" '(Quickshell.env("BRIANOS_ISOLATED")==="1" ? ["${brianosQuery}/bin/brianos-query","activewindow","-j"] : '"$dockActive"')'
+      substituteInPlace $out/components/glass/GlassTracker.qml \
+        --replace-fail '"hyprctl","clients","-j"' "$query"',"clients","-j"' \
+        --replace-fail '"hyprctl", "monitors", "-j"' "$query"', "monitors", "-j"'
+      substituteInPlace $out/ui/topbar/menubar/globalmenu/GlobalMenuService.qml \
+        --replace-fail '"hyprctl","activewindow","-j"' "$query"',"activewindow","-j"'
+      substituteInPlace $out/services/PrivacyPresentation.qml \
+        --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
+      # The commands above stay as the fallback of reads over the socket.
+      ${pkgs.python3}/bin/python3 ${./brianos/runtime-efficiency}/compositor_query.py $out
+      ${pkgs.python3}/bin/python3 ${./brianos/rendering/shaders}/check_variants.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
+    '';
+  };
+  settingsNetworkApplet = pkgs.networkmanagerapplet.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      sed '/initialize_treeview (list);/r ${./brianos/settings-windows/header.c}' -i src/connection-editor/nm-connection-list.c
+      substituteInPlace src/connection-editor/nm-connection-list.c --replace-fail '@CLOSE_PNG@' '${./brianos/settings-windows/close.png}'
+    '';
+  });
+  brianosShellPackage = (pkgs.writeShellApplication {
+    name = "brianos";
+    runtimeInputs = [ gamingTV pkgs.systemd gamingStream pkgs.mpv pkgs.yt-dlp pkgs.aria2 pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire brianosQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+      desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup settingsNetworkApplet pkgs.simple-scan pkgs.sane-backends
+      pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
+      pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
+      pkgs.pipewire pkgs.wireplumber pkgs.networkmanager pkgs.bluez pkgs.upower
+      pkgs.power-profiles-daemon pkgs.hyprsunset pkgs.procps pkgs.coreutils
+      pkgs.util-linux pkgs.findutils pkgs.gnugrep pkgs.gawk pkgs.gnused ];
+    text = ''
+      export BRIANOS_CLI="''${BRIANOS_CLI:-brianos}"
+      export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
+      export BRIANOS_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
+      export BRIANOS_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
+      export BRIANOS_TUNNEL_CLIENT=${intelligenceTunnelRuntime}/bin/tunnel-client
+      export BRIANOS_WEB_TUNNEL=${intelligenceWebRuntime}/bin/brianos-web-tunnel
+      export BRIANOS_WEB_CATALOG=${intelligenceWebRuntime}/bin/brianos-web-catalog
+      export BRIANOS_WEB_RUNTIME=${intelligenceWebRuntime}/bin/brianos-web-runtime
+      export BRIANOS_AGENT_CHROMIUM=${intelligenceAgentBrowser}
+      export BRIANOS_PRIVATE_COMPOSITOR=${pkgs.sway-unwrapped}/bin/sway
+      export BRIANOS_DOTOOL=${pkgs.dotool}/bin/dotool
+      export BRIANOS_CODEX=${pkgs.codex}/bin/codex
+      export BRIANOS_INTELIGENCE_POPUP=${intelligencePopup}/lib/libbrianos-inteligence-popup.so
+      export BRIANOS_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
+      export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
+      export BRIANOS_BOOT_QS=${brianosQs}/bin/qs
+      if [ "''${1:-}" = boot-screen ]; then
+        # Only the first splash owns the overlay layer. Claim it atomically.
+        session="''${HYPRLAND_INSTANCE_SIGNATURE:-}"
+        [[ -n "''${XDG_RUNTIME_DIR:-}" && "$session" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 0
+        mode=restart
+        if ${pkgs.coreutils}/bin/mkdir -m 700 "$XDG_RUNTIME_DIR/brianos-boot-$session" 2>/dev/null; then
+          mode=login
+        fi
+        export BRIANOS_SPLASH_MODE="$mode"
+        splash=(${brianosQs}/bin/qs -p ${brianosRoot}/BootScreen.qml --no-duplicate)
+        if [[ "''${2:-}" == --spawn ]]; then
+          "''${splash[@]}" </dev/null >/dev/null 2>&1 &
+          echo "$mode"
+          exit 0
+        fi
+        exec "''${splash[@]}"
+      fi
+      # IPC and registry inspection do not instantiate QML. Do not rerun config
+      # migrations and font/plugin setup for every volume key or panel shortcut.
+      case "''${1:-}" in
+        update)
+          shift
+          exec ${pkgs.python3}/bin/python3 -I ${../arch/update.py} "$@"
+          ;;
+        brightness)
+          shift
+          exec ${pkgs.python3}/bin/python3 ${brianosRoot}/tools/brightness.py "$@"
+          ;;
+        settings-restore)
+          exec ${quickLookPython}/bin/python3 ${brianosRoot}/settingsapp/backend.py --restore
+          ;;
+        spotify-queue)
+          shift
+          exec ${pkgs.python3}/bin/python3 ${brianosRoot}/island-shelf/spotify_flatpak.py "$@"
+          ;;
+        ipc|kill)
+          active_config="$(${pkgs.python3}/bin/python3 ${./brianos/icon-styles/ipc-path.py} ${brianosRoot})"
+          # The IPC client reserves "show" for introspection. Existing sessions
+          # can still have the old, unescaped Action Ring shortcut loaded.
+          if [[ "$*" == "ipc call actionRing show" ]]; then
+            set -- ipc call -- actionRing show
+          fi
+          exec ${brianosQs}/bin/qs -p "$active_config" "$@"
+          ;;
+        list|log|--help|--version)
+          if [ "''${BRIANOS_ISOLATED:-}" != 1 ]; then
+            ${pkgs.python3}/bin/python3 ${brianosRoot}/island-shelf/ensure_ring_shortcut.py
+          fi
+          exec ${brianosQs}/bin/qs -p ${brianosRoot} "$@"
+          ;;
+      esac
+      case "''${1:-}" in
+        ""|--no-duplicate)
+          mode="''${BRIANOS_BOOT_STARTED:-}"
+          unset BRIANOS_BOOT_STARTED
+          # Delay the service until the desktop has had time to map.
+          (sleep 5; exec ${finder}/bin/brianos-finder --gapplication-service) </dev/null >/dev/null 2>&1 &
+          if [[ -z "$mode" ]]; then
+            mode="$("$0" boot-screen --spawn)"
+          fi
+          # Detached apps inherit the environment but have a different PID.
+          if [[ "$mode" == restart || "$mode" == 1 ]]; then
+            export BRIANOS_RESTART_PID=$$
+          fi
+          ;;
+      esac
+      # Direct systemd startup also repairs a legacy host binding after reboot.
+      if [ "''${BRIANOS_ISOLATED:-}" != 1 ]; then
+        ${pkgs.python3}/bin/python3 ${./rice/legacy_glass.py}
+        ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
+      fi
+      # An isolated session moves wallpapers at login, outside live updates.
+      keep_wallpapers=
+      if [ "''${BRIANOS_ISOLATED:-}" != 1 ] || [ ! -e "$HOME/.config/brianos/shell-config.json" ]; then
+        keep_wallpapers=1
+      fi
+      ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${brianosRoot}/brianos-defaults ${brianosRoot}/assets/wallpapers/1760340810.jpg ${brianosRoot}/assets/wallpapers/1760340810.mp4
+      mkdir -p "$HOME/.config/brianos/core" "$HOME/.config/brianos/rosa" "$HOME/.local/state/brianos/emoji"
+      # Prepare the official Flatpak companion without blocking QML startup or
+      # restarting music. The desktop launcher also repairs it after updates.
+      ${pkgs.python3}/bin/python3 ${brianosRoot}/island-shelf/spotify_flatpak.py --auto --register "$0" >> "$HOME/.local/state/brianos/spotify-queue-setup.log" 2>&1 &
+      ${pkgs.python3}/bin/python3 ${./brianos/bootstrap.py} ${brianosRoot}/assets/wallpapers/1760340810.jpg
+      if [ -n "$keep_wallpapers" ]; then
+        ${pkgs.python3}/bin/python3 ${../arch/wallpapers.py} ${brianosRoot}/assets || true
+      fi
+      export BRIANOS_WHISPER_MODEL="${whisperModel}"
+      export QML_IMPORT_PATH="${brianosRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
+      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (brianos-src + "/assets/fonts") ./brianos/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
+      export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
+      export XDG_DATA_DIRS="${brianosRoot}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
+      ${pkgs.python3}/bin/python3 ${./brianos/rendering/ensure-geometry.py} ${brianosGeometry}/lib/brianos-geometry.so
+      ${lib.optionalString supportsHyprimate ''
+        ${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} brianos-capture-guard ${brianosGeometry}/lib/brianos-capture-guard.so
+        ${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} brianos-maximize-contour ${brianosGeometry}/lib/brianos-maximize-contour.so
+      ''}
+      ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} brianos-window-frames ${brianosWindowFrames}/lib/brianos-window-frames.so"}
+      ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} brianos-minimize ${brianosWindowFrames}/lib/brianos-minimize.so"}
+      ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} brianos-terminal ${brianosWindowFrames}/lib/brianos-terminal.so"}
+      ${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} hyprglass ${brianosWindowGlass}/lib/hyprglass.so ${./brianos/compositor/native_glass.py}
+      ${lib.optionalString supportsHyprimate ''
+        ${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} hyprimate ${brianosHyprimate}/lib/hyprimate.so
+        ${pkgs.python3}/bin/python3 ${./brianos/compositor/load-plugin.py} brianos-quicklook-order ${brianosGeometry}/lib/brianos-quicklook-order.so
+      ''}
+
+      # Electron loads this optional menu exporter with dlopen. Keep this
+      # directory restricted to libdbusmenu; never inject a full runtime here.
+      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ pkgs.libdbusmenu ]}:''${LD_LIBRARY_PATH:-}"
+      export XDG_SESSION_TYPE=wayland
+      export XDG_CURRENT_DESKTOP=Hyprland
+      export XDG_SESSION_DESKTOP=Hyprland
+      BRIANOS_RENDERER="$(${pkgs.python3}/bin/python3 ${./brianos/rendering/launcher-env.py})"
+      export BRIANOS_RENDERER
+      case "$BRIANOS_RENDERER" in threaded|basic) export QSG_RENDER_LOOP="$BRIANOS_RENDERER" ;; esac
+      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./brianos/interface-scale.py})"
+      export QT_SCALE_FACTOR
+      exec ${brianosQs}/bin/qs -p ${brianosRoot} "$@"
+    '';
+  }).overrideAttrs { version = brianosRoot.version; };
+  whisperModel = pkgs.fetchurl {
+    url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
+    sha256 = "1zifp9gk9220vysx8a00mzf2sy05ni4l6crx95baivhlvp1mpvb0";
+  };
+  shelfJobRunner = pkgs.writeShellApplication {
+    name = "brianos-run";
+    runtimeInputs = [ pkgs.python3 pkgs.libnotify ];
+    text = ''exec ${pkgs.python3}/bin/python3 ${brianosRoot}/island-shelf/activity_runner.py "$@"'';
+  };
+  shelfMcp = pkgs.writeShellApplication {
+    name = "brianos-mcp";
+    runtimeInputs = [ pkgs.python3 ];
+    text = ''exec ${pkgs.python3}/bin/python3 ${brianosRoot}/island-shelf/mcp_server.py "$@"'';
+  };
+  calculatorLauncher = pkgs.writeShellApplication {
+    name = "brianos-calculator";
+    runtimeInputs = [ brianosQs pkgs.wl-clipboard pkgs.hyprland ];
+    text = ''
+      export BRIANOS_CLI="''${BRIANOS_CLI:-brianos}"
+      if [ "$#" -eq 0 ]; then
+        if qs -p ${brianosRoot}/calculator.qml ipc call calculator open 2>/dev/null; then exit 0; fi
+      else
+        if qs -p ${brianosRoot}/calculator.qml ipc call calculator command "$1" 2>/dev/null; then exit 0; fi
+      fi
+      export QML_IMPORT_PATH="${brianosRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
+      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (brianos-src + "/assets/fonts") ./brianos/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./brianos/interface-scale.py})"
+      export QT_SCALE_FACTOR
+      # Electron loads this optional menu exporter with dlopen. Keep this
+      # directory restricted to libdbusmenu; never inject a full runtime here.
+      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ pkgs.libdbusmenu ]}:''${LD_LIBRARY_PATH:-}"
+      export XDG_SESSION_TYPE=wayland
+      export XDG_CURRENT_DESKTOP=Hyprland
+      export XDG_SESSION_DESKTOP=Hyprland
+      BRIANOS_RENDERER="$(${pkgs.python3}/bin/python3 ${./brianos/rendering/launcher-env.py})"
+      case "$BRIANOS_RENDERER" in threaded|basic) export QSG_RENDER_LOOP="$BRIANOS_RENDERER" ;; esac
+      export BRIANOS_CALCULATOR_ACTION="''${1:-}"
+      exec qs -p ${brianosRoot}/calculator.qml --no-duplicate
+    '';
+  };
+  wallpaperBenchmark = pkgs.writeShellApplication {
+    name = "brianos-wallpaper-benchmark";
+    runtimeInputs = [ brianosQs pkgs.ffmpeg pkgs.hyprland ];
+    text = ''
+      export QML_IMPORT_PATH="${brianosRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtmultimedia qt5compat ])}:''${QML_IMPORT_PATH:-}"
+      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia ])}:''${QT_PLUGIN_PATH:-}"
+      exec ${pkgs.python3}/bin/python3 ${./brianos/live-backdrop/benchmark.py} --qs ${brianosQs}/bin/qs --qt-root ${brianosRoot} --daemon ${brianosAnima}/bin/brianos-animad --cli ${brianosAnima}/bin/brianos-anima "$@"
+    '';
+  };
+  quickGamingDesktop = pkgs.runCommand "org.brianos.QuickGaming.desktop" {
+    nativeBuildInputs = [ pkgs.imagemagick pkgs.desktop-file-utils ];
+  } ''
+    mkdir -p "$out/share/applications" "$out/share/pixmaps"
+    leaf="$out/share/pixmaps/org.brianos.QuickGaming.png"
+    # Keep the menu leaf legible at launcher sizes on light and dark wallpaper.
+    magick ${./brianos/logo/artwork/brianos.png} -trim +repage \
+      -gravity center -background none -extent 368x368 \
+      \( +clone -channel A -morphology Dilate Disk:6 +channel -fill '#24262a' -colorize 100 \) \
+      +swap -compose over -composite "$leaf"
+    entry="$out/share/applications/org.brianos.QuickGaming.desktop"
+    substitute ${./brianos/gaming/org.brianos.QuickGaming.desktop.in} "$entry" \
+      --replace-fail '@brianos@' '${brianosShellPackage}/bin/brianos' \
+      --replace-fail '@leaf@' "$leaf"
+    desktop-file-validate "$entry"
+  '';
+  calculatorDesktop = pkgs.makeDesktopItem {
+    name = "org.brianos.Calculator";
+    desktopName = "Calculator";
+    genericName = "Calculator";
+    comment = "BrianOS scientific calculator, conversions and math notes";
+    exec = "${calculatorLauncher}/bin/brianos-calculator";
+    icon = "accessories-calculator";
+    categories = [ "Utility" "Calculator" ];
+    keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
+    startupWMClass = "org.brianos.Calculator";
+  };
+  appStore = import ./brianos/app-store { inherit pkgs storePkgs; };
+  intelligenceTunnelRuntime = import ./brianos/intelligence/tunnel-runtime.nix { inherit pkgs; };
+  intelligenceAgentBrowser = pkgs.writeShellScript "brianos-agent-browser" ''
+    exec ${pkgs.chromium}/bin/chromium --ozone-platform=wayland "$@"
+  '';
+  intelligenceWebRuntime = import ./brianos/intelligence/upstream-runtime.nix { inherit pkgs; };
+  intelligencePopup = import ./brianos/intelligence/popup.nix { inherit pkgs; };
+  activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
+  intelligence = pkgs.writeShellApplication {
+    name = "brianos-intelligence";
+    runtimeInputs = [ pkgs.nodejs_24 pkgs.codex pkgs.xdg-utils pkgs.pulseaudio pkgs.pipewire ];
+    text = ''
+      export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
+      export BRIANOS_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
+      export BRIANOS_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
+      export BRIANOS_TUNNEL_CLIENT=${intelligenceTunnelRuntime}/bin/tunnel-client
+      export BRIANOS_WEB_TUNNEL=${intelligenceWebRuntime}/bin/brianos-web-tunnel
+      export BRIANOS_WEB_CATALOG=${intelligenceWebRuntime}/bin/brianos-web-catalog
+      export BRIANOS_WEB_RUNTIME=${intelligenceWebRuntime}/bin/brianos-web-runtime
+      export BRIANOS_AGENT_CHROMIUM=${intelligenceAgentBrowser}
+      export BRIANOS_PRIVATE_COMPOSITOR=${pkgs.sway-unwrapped}/bin/sway
+      export BRIANOS_DOTOOL=${pkgs.dotool}/bin/dotool
+      export BRIANOS_CODEX=${pkgs.codex}/bin/codex
+      export BRIANOS_INTELIGENCE_POPUP=${intelligencePopup}/lib/libbrianos-inteligence-popup.so
+      export BRIANOS_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
+      export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
+      exec ${activityMonitorPython}/bin/python3 -S ${brianosRoot}/intelligence/control.py "$@"
+    '';
+  };
+  musicRecognitionPython = import ./brianos/intelligence/shazamio.nix { inherit pkgs; };
+  musicRecognition = pkgs.writeShellApplication {
+    name = "brianos-recognize-music";
+    runtimeInputs = [ intelligence pkgs.pulseaudio pkgs.libnotify pkgs.xdg-utils ];
+    text = ''
+      exec ${musicRecognitionPython}/bin/python3 ${brianosRoot}/intelligence/recognize_music.py "$@"
+    '';
+  };
+  activityMonitor = pkgs.writeShellScriptBin "brianos-activity-monitor" ''
+    export BRIANOS_CLI="''${BRIANOS_CLI:-brianos}"
+    export BRIANOS_TRAFFIC_ASSETS=${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets
+    export BRIANOS_WINDOW_STATE=${brianosRoot}/window-controls/window_state.py
+    exec ${activityMonitorPython}/bin/python3 ${./brianos/activity-monitor}/app.py "$@"
+  '';
+  activityMonitorDesktop = pkgs.makeDesktopItem {
+    name = "org.brianos.ActivityMonitor";
+    desktopName = "Activity Monitor";
+    genericName = "System Monitor";
+    exec = "${activityMonitor}/bin/brianos-activity-monitor";
+    icon = "utilities-system-monitor";
+    categories = [ "System" "Monitor" ];
+    keywords = [ "process" "CPU" "memory" "task manager" "monitor" ];
+    startupWMClass = "org.brianos.ActivityMonitor";
+  };
+  brianosCloud = pkgs.writeShellApplication {
+    name = "brianos-cloud";
+    runtimeInputs = [ pkgs.rclone pkgs.fuse3 pkgs.coreutils pkgs.xdg-utils ];
+    text = ''
+      export BRIANOS_CLOUD_COMMAND="$0"
+      export BRIANOS_RCLONE=${pkgs.rclone}/bin/rclone
+      export BRIANOS_FUSERMOUNT=${pkgs.fuse3}/bin/fusermount3
+      exec ${pkgs.python3}/bin/python3 ${./brianos/cloud-drives}/cloud.py "$@"
+    '';
+  };
+  brianosPackage = pkgs.runCommand "brianos" {} ''
+    mkdir -p $out/bin $out/share/applications
+    ln -s ${pkgs.asar}/bin/asar $out/bin/asar
+    ln -s ${brianosCloud}/bin/brianos-cloud $out/bin/brianos-cloud
+    ln -s ${activityMonitor}/bin/brianos-activity-monitor $out/bin/brianos-activity-monitor
+    ln -s ${activityMonitorDesktop}/share/applications/* $out/share/applications/
+    ln -s ${brianosShellPackage}/bin/brianos $out/bin/brianos
+    ln -s ${finder}/bin/brianos-finder $out/bin/brianos-finder
+    ln -s ${quickLookOpener}/bin/brianos-quicklook $out/bin/brianos-quicklook
+    ln -s ${appStore}/bin/brianos-app-store $out/bin/brianos-app-store
+    # Keep the standalone Nix package as complete as the NixOS session.
+    for package in ${musicRecognition} ${intelligence} ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${brianosAnima} ${wallpaperBenchmark}; do
+      for command in "$package"/bin/*; do
+        ln -s "$command" "$out/bin/$(basename "$command")"
+      done
+    done
+    for desktop in ${finderDesktop} ${quickLookDesktop} ${calculatorDesktop} ${quickGamingDesktop} ${appStore}; do
+      ln -s "$desktop"/share/applications/* $out/share/applications/
+    done
+  '';
+  eqshRoot = pkgs.stdenvNoCC.mkDerivation {
+    pname = "eqsh-source";
+    version = "26.1.1-${builtins.substring 0 8 eqsh-src.rev}";
+    src = eqsh-src;
+    dontBuild = true;
+    dontFixup = true;
+    installPhase = ''
+      cp -r eqsh $out
+      chmod -R u+w $out
+      ${pkgs.python3}/bin/python3 ${./eqsh/patch-source.py} $out ${./eqsh/ipc.qml}
+    '';
+  };
+  eqshPackage = (pkgs.writeShellApplication {
+    name = "eqsh";
+    runtimeInputs = [ brianosQs pkgs.python3 pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gawk pkgs.gnused pkgs.util-linux
+      pkgs.pipewire pkgs.wireplumber pkgs.networkmanager pkgs.bluez pkgs.upower pkgs.playerctl
+      pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp pkgs.satty pkgs.brightnessctl pkgs.ddcutil
+      pkgs.hyprland pkgs.curl pkgs.jq pkgs.glib pkgs.xdg-utils pkgs.which pkgs.procps ];
+    text = ''
+      python3 ${./eqsh/bootstrap.py}
+      export QML_IMPORT_PATH="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
+      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (eqsh-src + "/eqsh/media/fonts") ]; }}
+      exec ${brianosQs}/bin/qs -p ${eqshRoot} "$@"
+    '';
+  }).overrideAttrs { version = eqshRoot.version; };
+  shells = {
+    default = "noctalia";
+    shells = {
+      noctalia = {
+        label = "Noctalia C++";
+        version = pkgs.noctalia-shell.version;
+      };
+      noctalia-legacy = {
+        label = "Noctalia Stable (Legacy/Quickshell)";
+        version = noctaliaLegacyVersion;
+      };
+      eqsh = { label = "eqSh"; version = eqshRoot.version; };
+      brianos = {
+        label = "BrianOS";
+        version = brianosRoot.version;
+      };
+      caelestia = {
+        label = "Caelestia Shell";
+        version = caelestiaPackage.version;
+      };
+    };
+  };
+  shellManifest = pkgs.writeText "nixos-rice-shells.json" (builtins.toJSON shells);
+  riceShell = pkgs.stdenvNoCC.mkDerivation {
+    pname = "rice-shell-manager";
+    version = "1.0.0";
+    src = ./rice;
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    dontBuild = true;
+    installPhase = ''
+      install -Dm755 rice-shell.py $out/libexec/rice-shell/rice-shell.py
+      install -Dm644 browser_bind.py $out/libexec/rice-shell/browser_bind.py
+      install -Dm644 legacy_glass.py $out/libexec/rice-shell/legacy_glass.py
+      install -Dm644 ${./brianos/appearance-polish/brightness.py} $out/libexec/rice-shell/brightness.py
+      makeWrapper ${pkgs.python3}/bin/python3 $out/bin/rice-shell \
+        --add-flags "$out/libexec/rice-shell/rice-shell.py" \
+        --set-default RICE_SHELL_MANIFEST /etc/nixos-rice/shells.json \
+        --prefix PATH : ${
+          lib.makeBinPath [
+            desktopProfile
+            caelestiaPackage
+            caelestiaCli
+            pkgs.coreutils
+            pkgs.brightnessctl
+            pkgs.ddcutil
+            pkgs.fuzzel
+            pkgs.grim
+            pkgs.hyprland
+            pkgs.hyprsunset
+            pkgs.noctalia-shell
+            noctaliaLegacyPackage
+            brianosShellPackage
+            eqshPackage
+            pkgs.procps
+            pkgs.slurp
+            pkgs.wf-recorder
+            pkgs.wireplumber
+            pkgs.wl-clipboard
+          ]
+        }
+    '';
+    meta = {
+      description = "Runtime desktop-shell selector for Noctalia C++, Noctalia legacy and Caelestia";
+      license = lib.licenses.mit;
+      mainProgram = "rice-shell";
+      platforms = lib.platforms.linux;
+    };
+  };
+  riceManager = pkgs.stdenvNoCC.mkDerivation {
+    pname = "nixos-rice-manager";
+    version = "1.0.0";
+    src = ./rice;
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    dontBuild = true;
+    installPhase = ''
+      install -Dm755 rice-manager.py $out/libexec/nixos-rice/rice-manager.py
+      install -Dm644 catalog.json $out/share/nixos-rice/catalog.json
+      makeWrapper ${pkgs.python3}/bin/python3 $out/bin/rice-manager \
+        --add-flags "$out/libexec/nixos-rice/rice-manager.py" \
+        --set-default RICE_CATALOG /etc/nixos-rice/rices.json \
+        --set-default RICE_SHELL_BIN ${riceShell}/bin/rice-shell \
+        --prefix PATH : ${
+          lib.makeBinPath [
+            caelestiaPackage
+            caelestiaCli
+            pkgs.coreutils
+            pkgs.kitty
+            pkgs.noctalia-shell
+            noctaliaLegacyPackage
+            riceShell
+          ]
+        }
+    '';
+    meta = {
+      description = "Transactional rice profiles for Noctalia and Caelestia";
+      license = lib.licenses.mit;
+      mainProgram = "rice-manager";
+      platforms = lib.platforms.linux;
+    };
+  };
+  shellDefaults = pkgs.writeText "caelestia-shell-defaults.json" (
+    builtins.toJSON {
+      general = {
+        showOverFullscreen = true;
+        apps = {
+          terminal = [ "kitty" ];
+          audio = [ "pavucontrol" ];
+          playback = [ "mpv" ];
+          explorer = [ "dolphin" ];
+        };
+        idle.timeouts = [
+          {
+            timeout = 600;
+            idleAction = "dpms off";
+            returnAction = "dpms on";
+          }
+          {
+            timeout = 660;
+            idleAction = "lock";
+          }
+          {
+            enabled = false;
+            timeout = 1800;
+            idleAction = [ "suspendThenHibernate" ];
+          }
+        ];
+      };
+      paths.wallpaperDir = "${riceHome}/Pictures/Wallpapers";
+    }
+  );
+  cliDefaults = pkgs.writeText "caelestia-cli-defaults.json" (
+    builtins.toJSON {
+      theme = {
+        enableTerm = false;
+        enableHypr = false;
+        enableDiscord = false;
+        enableSpicetify = false;
+        enablePandora = false;
+        enableFuzzel = true;
+        enableBtop = false;
+        enableNvtop = false;
+        enableHtop = false;
+        enableGtk = false;
+        enableQt = false;
+        enableWarp = false;
+        enableChromium = false;
+        enableZed = false;
+        enableCava = false;
+      };
+    }
+  );
+in
+{
+  # Expose the exact installed wrapper as a cheap, explicit source-update
+  # target without searching through environment.systemPackages.
+  system.build.noctaliaLegacy = noctaliaLegacyPackage;
+  system.build.brianos = brianosPackage;
+  system.build.brianosClose = pkgs.writeShellApplication {
+    name = "brianos-close";
+    runtimeInputs = [ brianosQs pkgs.util-linux pkgs.jq pkgs.coreutils pkgs.procps ];
+    text = builtins.readFile ./rice/close-active.sh;
+  };
+  system.build.brianosActivityMonitor = activityMonitor;
+  system.build.brianosControllerPhotos = controllerPhotos;
+  system.build.brianosControllers = controllerManager;
+  system.build.brianosGamingPython = gamingPython;
+  # Moonlight discovery and streaming on private IPv4 networks only.
+  # Never expose Sunshine's administrative port (47990).
+  services.avahi.enable = lib.mkDefault true;
+  services.avahi.publish = {
+    enable = lib.mkDefault true;
+    userServices = lib.mkDefault true;
+    addresses = lib.mkDefault true;
+  };
+  networking.firewall = let
+    networks = [ "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" ];
+    ports = { tcp = "47984,47989,48010"; udp = "47998,47999,48000,48002,48010"; };
+  in {
+    extraInputRules = lib.mkIf config.networking.nftables.enable
+      (lib.concatStringsSep "\n" (lib.mapAttrsToList (proto: values:
+        "ip saddr { ${lib.concatStringsSep ", " networks} } ${proto} dport { ${values} } accept"
+      ) ports));
+    extraCommands = lib.mkIf (!config.networking.nftables.enable)
+      (lib.concatMapStringsSep "\n" (network: lib.concatStringsSep "\n"
+        (lib.mapAttrsToList (proto: values:
+          "iptables -A nixos-fw -s ${network} -p ${proto} -m multiport --dports ${values} -j nixos-fw-accept"
+        ) ports)) networks);
+  };
+  boot.kernelModules = [ "uinput" ];
+  environment.etc."udev/rules.d/70-quickgaming-input.rules".text = ''
+    KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"
+  '';
+  system.build.brianosGamingStream = gamingStream;
+  system.build.brianosSource = brianosRoot;
+  system.build.brianosWindowFrames = brianosWindowFrames;
+  system.build.brianosGlass = brianosWindowGlass;
+  system.build.brianosGeometry = brianosGeometry;
+  system.build.brianosFinderTheme = finderThemeLive;
+  system.build.appleEmoji = appleEmojiFont;
+  system.build.brianosGtk = tahoeGtk;
+  system.build.brianosIcons = tahoeIcons;
+  fonts.packages = [ appleEmojiFont (pkgs.runCommand "brianos-sf-fonts" {} ''
+    mkdir -p $out/share/fonts/opentype
+    for family in SFM SFPD SFPT SFPR; do
+      ln -s ${brianos-src}/assets/fonts/$family $out/share/fonts/opentype/$family
+    done
+  '') ];
+  fonts.fontconfig.defaultFonts.emoji = lib.mkBefore [ "Apple Color Emoji" ];
+  fonts.fontconfig.localConf = ''
+    <match target="pattern"><test name="family" compare="eq"><string>Noto Color Emoji</string></test><edit name="family" mode="prepend" binding="strong"><string>Apple Color Emoji</string></edit></match>
+  '';
+  system.build.rosa-islandd = rosaIslandd;
+  system.build.eqsh = eqshPackage;
+  security.pam.services.eqsh-lock = { };
+  system.build.riceShell = riceShell;
+  security.pam.services.brianos-lock = { };
+  security.pam.services.brianos-lock-fprint = { };
+
+  # D-Bus activation is needed by the file manager's trash, metadata and removable-device backends.
+  # These are filesystem capabilities; rice selection still owns all appearance/defaults.
+  programs.fuse.enable = lib.mkDefault true;
+  services.dbus.packages = [ pkgs.gvfs ];
+  systemd.packages = [ pkgs.gvfs ];
+  environment.sessionVariables.LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.libdbusmenu ];
+  systemd.user.services.pipewire.environment.LADSPA_PATH =
+    lib.mkIf (supportsWineAudio && config.services.pipewire.enable)
+      (lib.mkDefault "${wineAudio}/lib/ladspa:/run/current-system/sw/lib/ladspa:%h/.nix-profile/lib/ladspa:%h/.ladspa:/usr/local/lib/ladspa:/usr/lib64/ladspa:/usr/lib/ladspa");
+  systemd.user.services.brianos-startup-router = {
+    description = "Keep legacy BrianOS startup on the selected user router";
+    wantedBy = [ "default.target" ];
+    before = [ "graphical-session-pre.target" ];
+    unitConfig.ConditionUser = riceUser;
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.python3}/bin/python3 ${../tools/repair-startup-router.py}";
+      RemainAfterExit = true;
+    };
+  };
+  services.udisks2.enable = true;
+  environment.systemPackages = [ controllerPhotos activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickGamingDesktop appStore brianosAnima wallpaperBenchmark
+    pkgs.noctalia-shell
+    noctaliaLegacyPackage
+    brianosShellPackage
+    brianosPackage
+    eqshPackage
+    caelestiaPackage
+    caelestiaCli
+    riceShell
+    riceManager
+  ];
+
+  environment.etc."nixos-rice/shells.json".source = shellManifest;
+  environment.etc."nixos-rice/rices.json".source = ./rice/catalog.json;
+
+  # Merge safe defaults into an existing hand-edited Caelestia setup. User
+  # values win, so Nexus remains the source of truth after the first rebuild.
+  system.activationScripts.caelestia-config = {
+    deps = [ "users" ];
+    text = ''
+      config_dir=${riceHome}/.config/caelestia
+      mkdir -p "$config_dir"
+      chown ${riceUser}:users "$config_dir"
+
+      merge_config() {
+        defaults="$1"
+        destination="$2"
+        temporary="$destination.tmp"
+        if [ -f "$destination" ]; then
+          ${pkgs.jq}/bin/jq -S -s '.[0] * .[1]' "$defaults" "$destination" > "$temporary"
+        else
+          ${pkgs.jq}/bin/jq -S . "$defaults" > "$temporary"
+        fi
+        if ! ${pkgs.diffutils}/bin/cmp -s "$temporary" "$destination"; then
+          ${pkgs.coreutils}/bin/mv "$temporary" "$destination"
+        else
+          ${pkgs.coreutils}/bin/rm -f "$temporary"
+        fi
+        chown ${riceUser}:users "$destination"
+        chmod 600 "$destination"
+      }
+
+      merge_config ${shellDefaults} "$config_dir/shell.json"
+      merge_config ${cliDefaults} "$config_dir/cli.json"
+    '';
+  };
+}

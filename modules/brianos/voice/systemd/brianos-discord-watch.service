@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch Discord updates for BrianOS call integration
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/brianos-discord-watch
+Restart=on-failure
+RestartSec=10
+Nice=15
+
+[Install]
+WantedBy=default.target graphical-session.target
