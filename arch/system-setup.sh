@@ -17,7 +17,20 @@ else
   echo 'QuickGaming TV requires kernel uinput support for controllers.' >&2
 fi
 systemctl enable --now nix-daemon.socket avahi-daemon.socket
-# BrianOS builds its own generation locally; no external binary cache is required.
+# Prebuilt BrianOS bundles: the daemon only substitutes from caches root trusts.
+cache_content='extra-substituters = https://brianos.cachix.org
+extra-trusted-public-keys = brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
+cache_changed=0
+if [[ ! -f /etc/nix/brianos.conf || $(</etc/nix/brianos.conf) != "$cache_content" ]]; then
+  printf '%s\n' "$cache_content" | install -Dm644 /dev/stdin /etc/nix/brianos.conf
+  cache_changed=1
+fi
+if ! grep -qxF '!include brianos.conf' /etc/nix/nix.conf 2>/dev/null; then
+  if [[ -s /etc/nix/nix.conf && -n $(tail -c 1 /etc/nix/nix.conf) ]]; then echo >>/etc/nix/nix.conf; fi
+  printf '%s\n' '!include brianos.conf' >>/etc/nix/nix.conf
+  cache_changed=1
+fi
+if (( cache_changed )); then systemctl try-restart nix-daemon.service; fi
 python3 "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/pam_setup.py"
 printf '%s\n' 'Host prerequisites installed. Run arch/install.sh doctor and install as your regular user.' \
   'Existing display manager, network configuration and GPU driver were not replaced.' \

@@ -11,8 +11,8 @@ setup_path='@SETUP_PATH@'
 nix_installer_url=https://releases.nixos.org/nix/nix-2.36.1/nix-installer-x86_64-linux
 nix_installer_sha256=99568fe6f04a056b016c8af986cd905a81d5cb1f810bf51908abea511bd7eb81
 steps=4
-cache_url=''
-cache_key=''
+cache_url='https://brianos.cachix.org'
+cache_key='brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''

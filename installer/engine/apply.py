@@ -18,8 +18,8 @@ sys.path.insert(0, str(HERE))
 import detect  # noqa: E402
 import i18n  # noqa: E402
 
-CACHE_URL = ''
-CACHE_KEY = ''
+CACHE_URL = 'https://brianos.cachix.org'
+CACHE_KEY = 'brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
 
 
 def load(path):

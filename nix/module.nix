@@ -34,6 +34,8 @@ let cfg = config.brianos; in {
   ];
   config = lib.mkIf cfg.enable {
     assertions = [{ assertion = builtins.hasAttr cfg.user config.users.users; message = "Create brianos.user in users.users before enabling BrianOS."; }];
+    nix.settings.extra-substituters = [ "https://brianos.cachix.org" ];
+    nix.settings.extra-trusted-public-keys = [ "brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=" ];
     services.dbus.enable = true;
     services.gvfs.enable = true;
     services.flatpak.enable = true;

@@ -1,0 +1,243 @@
+name: Binary cache
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'website/**'
+      - 'site/**'
+      - '**.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: binary-cache-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  credential:
+    if: github.repository == 'jaysanthosh/Brian-dots' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: arch-release
+    outputs:
+      upload: ${{ steps.check.outputs.upload }}
+    steps:
+      - id: check
+        name: Check the Cachix credential
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [[ -n $CACHIX_AUTH_TOKEN ]]; then
+            echo upload=true >> "$GITHUB_OUTPUT"
+          else
+            echo upload=false >> "$GITHUB_OUTPUT"
+            echo "::warning::CACHIX_AUTH_TOKEN is not set; builds run without uploading and no release is created."
+          fi
+  build:
+    needs: credential
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment: arch-release
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [compositor, shell, noctalia, apps, wallpaper]
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      # Without a token the action only reads from the cache.
+      - uses: cachix/cachix-action@v15
+        with:
+          name: brianos
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          # Discord is proprietary: never redistribute it.
+          pushFilter: '-discord(-ptb|-canary|-development)?-[0-9]'
+      - name: Build ${{ matrix.group }}
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          case $GROUP in
+            compositor) targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*') ;;
+            shell) targets=(.#arch-qs-legacy .#arch-qs) ;;
+            noctalia) targets=(.#arch-noctalia) ;;
+            apps) targets=(.#arch-finder .#anima) ;;
+            wallpaper) targets=(.#wallpaper-engine-core) ;;
+            *) echo "Unknown group $GROUP" >&2; exit 1 ;;
+          esac
+          nix build --no-write-lock-file --no-link -L "${targets[@]}"
+          df -h /
+  bundle:
+    needs: [credential, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment: arch-release
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - uses: cachix/cachix-action@v15
+        with:
+          name: brianos
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          pushFilter: '-discord(-ptb|-canary|-development)?-[0-9]'
+      - name: Test
+        run: |
+          python3 tests/test_installer_terminal.py
+          python3 tests/test_installer_engine.py
+          python3 tests/test_binary_cache.py
+          python3 tests/test_gpu_wrapper.py
+      - name: Build the complete bundle
+        run: |
+          nix build --no-write-lock-file --no-link -L .#arch .#arch-mesa .#installer-setup
+          df -h /
+      - name: Render the pinned installer
+        run: |
+          mkdir release
+          CACHE_OUTPUTS=1 installer/render.sh > release/install.sh
+          bash -n release/install.sh
+          nix eval --json --no-write-lock-file .#archOutputs > release/outputs.json
+          cat release/outputs.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-installer
+          path: release/
+          if-no-files-found: error
+          retention-days: 1
+  release:
+    needs: [credential, bundle]
+    if: needs.credential.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-installer
+          path: release/
+      - name: Publish the revision installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "arch-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release arch-$GITHUB_SHA already exists"
+            exit 0
+          fi
+          # A pre-release until the VM test below passes; the site always runs the latest release.
+          gh release create "arch-$GITHUB_SHA" release/install.sh release/outputs.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Arch installer · $GITHUB_SHA" \
+            --notes "Linux x86_64 installer pinned to this revision. Binaries come from https://brianos.cachix.org, signed by brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=. Sources and build definitions are pinned by flake.lock. Discord is never uploaded. outputs.json lists the pinned store paths."
+  verify:
+    # The published installer, as a user runs it, in fresh VMs: install, restart into the desktop, uninstall,
+    # and compare the machine with how it was.
+    needs: [credential, release]
+    if: needs.credential.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        # One job per entry (no axes, so no entry merges into another).
+        include:
+          - {distro: arch}
+          - {distro: fedora-45}
+          - {distro: ubuntu-24.04}
+          - {distro: ubuntu-26.04}  # sudo-rs, as on Mint 27
+          # Replace: the desktop and its login screen first; gone after the install, back exactly after the
+          # uninstall. The window runs inside that desktop's session and walks its pages.
+          - {distro: arch, desktop: kde, wizard: true}
+          - {distro: fedora-45, desktop: gnome}
+          - {distro: fedora-45, desktop: kde, wizard: true}
+          - {distro: ubuntu-24.04, desktop: gnome, wizard: true}
+          - {distro: ubuntu-24.04, desktop: kde}
+          # Mint's own Cinnamon and LightDM (its disk is built from the live ISO), which BrianOS keeps.
+          - {distro: mint-27, desktop: cinnamon}
+          # Omarchy's login: greetd signing the person in at boot.
+          - {distro: arch, login: greetd}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-installer
+          path: release/
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf xorriso >/dev/null
+          sudo mkdir -p /mnt/vmtest && sudo chown "$USER" /mnt/vmtest
+      - name: Install and uninstall in ${{ matrix.distro }} ${{ matrix.desktop }}
+        env:
+          DISTRO: ${{ matrix.distro }}
+          DESKTOP: ${{ matrix.desktop }}
+          WIZARD: ${{ matrix.wizard }}
+          LOGIN: ${{ matrix.login }}
+        run: |
+          python3 tests/vm/vmtest.py "$DISTRO" release/install.sh ${DESKTOP:+--desktop "$DESKTOP"} ${WIZARD:+--wizard} \
+            ${LOGIN:+--login "$LOGIN"} \
+            --work /mnt/vmtest/work --cache /mnt/vmtest/cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vmtest-${{ matrix.distro }}${{ matrix.desktop && '-' || '' }}${{ matrix.desktop }}${{ matrix.login && '-' || '' }}${{ matrix.login }}
+          path: |
+            /mnt/vmtest/work/*.png
+            /mnt/vmtest/work/*.log
+            /mnt/vmtest/work/wizard-pages.tar
+            /mnt/vmtest/work/result.json
+          retention-days: 14
+  promote:
+    needs: [credential, verify]
+    if: needs.credential.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: arch-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-installer
+          path: release/
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v15
+        with:
+          name: brianos
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          skipPush: true
+      - name: Keep the verified binaries in the cache
+        run: |
+          # Pinned paths and their closures are never garbage collected; the newest three releases stay.
+          # cachix pin accepts only paths valid in the local store: fetch each from the cache first.
+          for key in bundle arch-mesa installer-setup; do
+            path=$(python3 -c 'import json,sys; print(json.load(open("release/outputs.json"))[sys.argv[1]])' "$key")
+            nix-store --realise "$path" >/dev/null
+            cachix pin brianos "arch-$key" "$path" --keep-revisions 3
+          done
+      - name: Make it the installer everyone gets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "arch-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

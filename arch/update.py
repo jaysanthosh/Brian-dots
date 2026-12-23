@@ -25,8 +25,8 @@ RECORD = STATE / 'installation.json'
 REPOSITORY = 'https://github.com/jaysanthosh/Brian-dots.git'
 NIX = ['nix', '--extra-experimental-features', 'nix-command flakes']
 BUSY = ('checking', 'downloading', 'validating', 'applying')
-CACHE_URL = ''
-CACHE_KEY = ''
+CACHE_URL = 'https://brianos.cachix.org'
+CACHE_KEY = 'brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
 RELEASES = 'https://github.com/jaysanthosh/Brian-dots/releases/download/arch-'
 STORE = Path('/nix/store')
 NIX_CONF_DIR = Path('/etc/nix')
