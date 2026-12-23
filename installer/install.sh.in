@@ -28,7 +28,7 @@ esac
 msg() {
     case $lang in pt) printf '%s' "$1" ;; es) printf '%s' "$3" ;; *) printf '%s' "$2" ;; esac
 }
-stage='' stage_name='' stage_start=0 cache_result=disabled
+stage='' stage_name='' stage_start=0 stage_micro='' cache_result=disabled
 declare -a timings=()
 duration() {
     printf '%02d:%02d:%02d' "$(($1/3600))" "$(($1/60%60))" "$(($1%60))"
@@ -42,7 +42,8 @@ complete_step() {
 }
 step() {
     if [[ -n $stage ]]; then complete_step; fi
-    stage=$1 stage_name=$2 stage_start=$SECONDS
+    local now=${EPOCHREALTIME:-}
+    stage=$1 stage_name=$2 stage_start=$SECONDS stage_micro=${now//[.,]/}
     printf '\n  %s● %s/%s%s  %s%s%s\n' "$accent" "$1" "$steps" "$reset" "$bold" "$2" "$reset" >&2
     printf '\n[%s/%s] %s\n' "$1" "$steps" "$2" >>"$log"
 }
@@ -179,7 +180,13 @@ start_timer() {
                 package=${BASH_REMATCH[2]%.drv}
                 activity+=" ${package}"
             fi
-            line="$(duration "$((SECONDS-stage_start))")  ${activity:0:line_width-10}"
+            local elapsed
+            if [[ -n $stage_micro && -n ${EPOCHREALTIME:-} ]]; then
+                elapsed=$(( (${EPOCHREALTIME//[.,]/} - stage_micro) / 1000000 ))
+            else
+                elapsed=$((SECONDS-stage_start))
+            fi
+            line="$(duration "$elapsed")  ${activity:0:line_width-10}"
             printf '\r%-*s' "$line_width" "$line" >&2
             sleep 1
         done
