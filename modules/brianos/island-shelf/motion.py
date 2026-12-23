@@ -33,12 +33,12 @@ def integrate(root):
     }
     NumberAnimation {
         id:pageOut;target:pageContent;property:"opacity";to:0
-        duration:SettingsPreferences.accessibility.reduceMotion ? 0:65;easing.type:Easing.OutCubic
+        duration:SettingsPreferences.accessibility.reduceMotion ? 0:65;easing.type:Easing.OutQuint
         onFinished:{panel.page=panel.pendingPage;pageIn.start()}
     }
     NumberAnimation {
         id:pageIn;target:pageContent;property:"opacity";to:1
-        duration:SettingsPreferences.accessibility.reduceMotion ? 0:130;easing.type:Easing.OutCubic
+        duration:SettingsPreferences.accessibility.reduceMotion ? 0:130;easing.type:Easing.OutQuint
     }
 '''+s[b:]
     s=s.replace('width: panel.expandedBody ? parent.width : Math.min(parent.width, panel.capsuleWidth)','width: panel.geometryExpanded ? panel.targetWidth : Math.min(parent.width, panel.capsuleWidth)')

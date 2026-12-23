@@ -16,6 +16,8 @@ BEFORE = '''<div align="center">
 [![Hyprland and Quickshell](https://img.shields.io/badge/session-Hyprland%20%2B%20Quickshell-2b2b2b?style=flat-square)](#features)
 [![Nix](https://img.shields.io/badge/build-Nix%20flake-5277c3?style=flat-square&logo=nixos&logoColor=white)](#quick-install)
 [![One command](https://img.shields.io/badge/install-one%20command-0ea5e9?style=flat-square)](#quick-install)
+[![Tests](https://github.com/jaysanthosh/Brian-dots/actions/workflows/tests.yml/badge.svg)](https://github.com/jaysanthosh/Brian-dots/actions/workflows/tests.yml)
+[![Binary cache](https://github.com/jaysanthosh/Brian-dots/actions/workflows/arch-cache.yml/badge.svg)](https://github.com/jaysanthosh/Brian-dots/actions/workflows/arch-cache.yml)
 
 [Install](#quick-install) · [Screenshots](#screenshots) · [Features](#features) · [Apps](#apps-included) · [Docs](#documentation) · [Contribute](#contributing-and-credits)
 

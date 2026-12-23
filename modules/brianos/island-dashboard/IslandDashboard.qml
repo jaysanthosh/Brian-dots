@@ -190,15 +190,15 @@ PanelWindow {
         color: "#ff000000"
         border.width: 1
         border.color: "#32ffffff"
-        Behavior on width { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.OutQuint } }
+        Behavior on height { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.OutQuint } }
         HoverHandler { id: dashboardHover; onHoveredChanged: panel.pointerChanged(hovered) }
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 18
             opacity: panel.expandedBody && body.height > 160 ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: ShellMotion.fade() } }
+            Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.OutCubic } }
             spacing: 12
 
             Flickable {
