@@ -1,6 +1,12 @@
+<div align="center">
+
 # Contributing to BrianOS
 
-A reproducible bug report, a clearer installation step or a translated menu can be a good first contribution.
+**A reproducible bug report, a clearer installation step or a translated menu can be a good first contribution.**
+
+[Report a bug](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20) · [Suggest a feature](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20) · [Docs index](docs/README.md) · [README](README.md)
+
+</div>
 
 ## Report a bug or suggest a feature
 

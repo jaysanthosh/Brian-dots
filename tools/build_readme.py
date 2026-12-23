@@ -11,6 +11,12 @@ BEFORE = '''<div align="center">
 
 **A calm, glassy Linux desktop built for Arch.**
 
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-8b5cf6?style=flat-square)](LICENSE)
+[![Arch Linux](https://img.shields.io/badge/platform-Arch%20Linux-1793d1?style=flat-square&logo=archlinux&logoColor=white)](#requirements)
+[![Hyprland and Quickshell](https://img.shields.io/badge/session-Hyprland%20%2B%20Quickshell-2b2b2b?style=flat-square)](#features)
+[![Nix](https://img.shields.io/badge/build-Nix%20flake-5277c3?style=flat-square&logo=nixos&logoColor=white)](#quick-install)
+[![One command](https://img.shields.io/badge/install-one%20command-0ea5e9?style=flat-square)](#quick-install)
+
 [Install](#quick-install) · [Screenshots](#screenshots) · [Features](#features) · [Apps](#apps-included) · [Docs](#documentation) · [Contribute](#contributing-and-credits)
 
 </div>
@@ -21,12 +27,12 @@ BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. 
 
 | | |
 | --- | --- |
-| **Base** | Arch Linux, CachyOS, EndeavourOS, Manjaro and other Arch-based systems |
-| **Session** | Hyprland compositor with a Quickshell desktop shell |
-| **Look** | Liquid Glass windows, panels, menus, Dock and widgets |
-| **Install** | One command. Host setup, Nix build or download, and the login session in one run |
-| **Updates** | Transactional updater with rollback, or Settings → System Updates |
-| **License** | GPL-3.0 |
+| 🧱 **Base** | Arch Linux, CachyOS, EndeavourOS, Manjaro and other Arch-based systems |
+| 🖥️ **Session** | Hyprland compositor with a Quickshell desktop shell |
+| 🧊 **Look** | Liquid Glass windows, panels, menus, Dock and widgets |
+| ⚡ **Install** | One command. Host setup, Nix build or download, and the login session in one run |
+| 🔄 **Updates** | Transactional updater with rollback, or Settings → System Updates |
+| 📜 **License** | GPL-3.0 |
 
 ## Quick install
 
@@ -45,6 +51,7 @@ Type **1** to install. The installer:
 
 Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. Open **Settings → About** to see the BrianOS system card.
 
+> [!NOTE]
 > The first build can take a long time. Keep the terminal open. If a pacman prompt asks about a package conflict, read it, solve it, then run the installer again.
 
 ### Installer options
@@ -120,15 +127,15 @@ The uninstaller removes BrianOS, the packages and settings it added, and restore
 
 ## Features
 
-### Liquid Glass
+### 🧊 Liquid Glass
 
 Every panel, menu, the Dock, Control Center, Spotlight and the Dynamic Island use the Prism glass material. It refracts the wallpaper through rounded edges, adds a thin light bevel, subtle color dispersion, automatic darkening over bright areas and readable text on any wallpaper. Glass is adjustable per element in Settings.
 
-### Dynamic Island
+### 🏝️ Dynamic Island
 
 Music, calendar, weather, timers, alarms and live activities share one pill at the top of the screen. It supports media controls, artwork, an expandable music player, a widget shelf, Discord call controls and a Spotify queue view.
 
-### Control Center
+### 🎛️ Control Center
 
 A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, brightness, volume, dark mode, Night Shift, keep awake, screen share, screen mirroring, timer, alarm, stopwatch, game mode and more. Tiles can be dragged, resized, added or removed from the gallery.
 
@@ -137,7 +144,7 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 - Wi-Fi and media checks run only while Control Center is open.
 - Workspace changes close the panel and reset every open subpanel.
 
-### Menu bar, Dock and desktop
+### 🖥️ Menu bar, Dock and desktop
 
 - Top menu bar with app menus, tray icons, clock and status area.
 - Dock with magnification, hover previews, running indicators and auto-hide.
@@ -255,6 +262,16 @@ Apple’s macOS Tahoe inspired the layout of BrianOS, from the translucent menu 
 BrianOS is an independent Linux project. Apple Inc. does not develop, sponsor or endorse it. Apple and macOS are [trademarks of Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html). The [BrianOS license](LICENSE) does not grant rights to Apple’s fonts, icons or other artwork.
 
 [Third-party licenses](THIRD_PARTY.md)
+
+---
+
+<div align="center">
+
+**BrianOS** · GPL-3.0 · Built for Arch Linux
+
+[Report a bug](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20) · [Suggest a feature](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20) · [Contributing](CONTRIBUTING.md)
+
+</div>
 '''
 
 

@@ -1,4 +1,12 @@
+<div align="center">
+
 # BrianOS documentation
+
+**Guides, design notes and validation reports for the BrianOS desktop.**
+
+[Main README](../README.md) · [Install](ONE-COMMAND.md) · [Arch guide](ARCH.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Contributing](../CONTRIBUTING.md)
+
+</div>
 
 This folder holds the guides, design notes, audits and validation reports for BrianOS. Start with the guide that matches what you want to do.
 
