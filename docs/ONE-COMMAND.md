@@ -16,7 +16,7 @@ Run the command in a terminal as your normal user. Type **1** to install or **0*
 
 Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. You can also start `start-brianos` from a TTY.
 
-##Arch, CachyOS and EndeavourOS
+## Arch, CachyOS and EndeavourOS
 
 `arch/system-setup.sh` keeps your existing GPU driver, display manager and network configuration. Resolve any pacman package conflict before you run the installer again. NVIDIA works through a wrapper around the host driver. Hybrid graphics are experimental.
 

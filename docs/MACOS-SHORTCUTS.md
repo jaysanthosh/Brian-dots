@@ -1,166 +1,166 @@
-# Relatório de atalhos macOS no BrianOS
+# macOS shortcuts report for BrianOS
 
-Implementação de 15 de dezembro de 2026. A referência é a [lista oficial de atalhos da Apple](https://support.apple.com/en-us/102650), complementada pelos guias de [Spaces](https://support.apple.com/guide/mac-help/work-in-multiple-spaces-mh14112/mac) e [Mission Control](https://support.apple.com/en-ie/guide/mac-help/mh35798/mac). A documentação consultada distingue os atalhos gerais dos que dependem do aplicativo e do teclado. A tabela abaixo descreve o comportamento implementado no BrianOS.
+Implemented on 2026-12-15. The reference is Apple's [official shortcut list](https://support.apple.com/en-us/102650), with the [Spaces](https://support.apple.com/guide/mac-help/work-in-multiple-spaces-mh14112/mac) and [Mission Control](https://support.apple.com/en-ie/guide/mac-help/mh35798/mac) guides. The sources separate general shortcuts from those that depend on the app and keyboard. The table below describes the behavior implemented in BrianOS.
 
-## Guia rápido
+## Quick guide
 
-Use **Ctrl+Super+/** para abrir a busca de atalhos em Ajustes. Pesquise pelo nome da ação ou pelas teclas. A lista mostra as combinações ativas, inclusive as personalizadas.
+Use **Ctrl+Super+/** to open shortcut search in Settings. Search by action name or keys. The list shows active combinations, including custom ones.
 
-[Auditoria das 198 entradas](SHORTCUT-AUDIT.md)
+[Audit of the 198 entries](SHORTCUT-AUDIT.md)
 
-Super+1–9 troca de workspace. Acrescente Shift para enviar a janela ou Ctrl para selecionar uma aba. Use Ctrl+Super+W/A/S/D para alternar os espaços superior, esquerdo, inferior e direito. Alt+Super com essas letras envia a janela ao espaço correspondente.
+Super+1–9 switches workspaces. Add Shift to send the window, or Ctrl to pick a tab. Use Ctrl+Super+W/A/S/D to toggle the top, left, bottom and right special workspaces. Alt+Super with those letters sends the window to that workspace.
 
-Para salvar, use Super+S. O espaço inferior fica em Ctrl+Super+S. Os atalhos nativos Ctrl+A e Ctrl+W continuam disponíveis nos aplicativos que os aceitam. Em terminais reconhecidos, Super+W envia Ctrl+Shift+W e o perfil evita enviar Ctrl+D, que poderia encerrar a sessão.
+To save, use Super+S. The bottom scratchpad is on Ctrl+Super+S. Native Ctrl+A and Ctrl+W stay available in apps that accept them. In known terminals, Super+W sends Ctrl+Shift+W, and the profile avoids sending Ctrl+D, which could end the session.
 
-| Fluxo | Atalhos mais úteis |
+| Flow | Most useful shortcuts |
+| --- | --- |
+| Text and code | Super+N for a new document or window, Super+S to save, Ctrl+Shift+S for Save As and Super+Shift+P for the command palette in supported editors |
+| Browser | Super+L for the address, Super+T for a new tab, Super+Shift+T to reopen, and Ctrl+Super+1–9 to pick tabs |
+| Files | Super+E opens Finder, Super+Shift+N creates a folder and Super+D duplicates the selection in a writable folder |
+| Multitasking | Super+Tab switches apps, Super+M minimizes, and Ctrl+←/→ switches normal workspaces, as in Apple's [Spaces guide](https://support.apple.com/guide/mac-help/mh14112/mac) |
+| Capture and alerts | Ctrl+Super+Shift+3/4/5 for screenshots, Super+Shift+S for selection and Ctrl+Super+N for notifications |
+
+## Profile and keys
+
+The default profile is **macOS**. In **Settings → Keyboard → Keyboard shortcuts → Shortcut profile**, you can choose **BrianOS classic**. The shortcut profile is independent of macOS window management mode. Changing profile reinstalls only the bindings owned by BrianOS. It does not reload the compositor, monitors, plugins or layout, and it does not close apps. If the reload fails, the earlier choice is restored.
+
+| Symbol | Key on BrianOS |
 |---|---|
-| Texto e código | Super+N para novo documento ou janela, Super+S para salvar, Ctrl+Shift+S para Salvar como e Super+Shift+P para a paleta de comandos em editores compatíveis |
-| Navegador | Super+L para o endereço, Super+T para nova aba, Super+Shift+T para reabrir e Ctrl+Super+1–9 para selecionar abas |
-| Arquivos | Super+E abre o Finder, Super+Shift+N cria pasta e Super+D duplica a seleção em uma pasta gravável |
-| Multitarefa | Super+Tab alterna apps, Super+M minimiza e Ctrl+←/→ troca de espaço regular, como no [guia de Spaces da Apple](https://support.apple.com/pt-br/guide/mac-help/mh14112/mac) |
-| Captura e avisos | Ctrl+Super+Shift+3/4/5 para capturas, Super+Shift+S para seleção e Ctrl+Super+N para notificações |
-
-## Perfil e teclas
-
-O perfil padrão é **macOS**. Em **Ajustes → Teclado → Atalhos de teclado → Perfil de atalhos**, é possível selecionar **BrianOS clássico**. O perfil de atalhos é independente do modo macOS de gerenciamento de janelas. Trocar de perfil reinstala somente os bindings pertencentes ao BrianOS, sem recarregar o compositor, monitores, plugins ou layout e sem encerrar os aplicativos. Se a recarga falhar, a escolha anterior é restaurada.
-
-| Símbolo | Tecla no BrianOS |
-|---|---|
-| ⌘ Command | Super, normalmente Command no teclado Apple e Windows no teclado PC |
+| ⌘ Command | Super. Usually Command on an Apple keyboard and Windows on a PC keyboard |
 | ⌥ Option | Alt |
 | ⌃ Control | Ctrl |
 | ⇧ Shift | Shift |
-| ⌫ Delete do teclado Apple | Backspace |
+| ⌫ Delete on an Apple keyboard | Backspace |
 
-O perfil mantém os atalhos Ctrl dos aplicativos Linux. As personalizações individuais têm prioridade. Se um atalho personalizado ocupar uma combinação do perfil macOS, a combinação personalizada permanece e o equivalente novo pode ficar indisponível. Isso é especialmente relevante para quem personalizou ⌘C, ⌘V ou ⌘Espaço anteriormente. Os valores de fábrica mostrados nos Ajustes acompanham o perfil escolhido.
+The profile keeps the Ctrl shortcuts of Linux apps. Individual customizations have priority. If a custom shortcut uses a combination from the macOS profile, the custom combination stays and the new equivalent can become unavailable. This matters most for anyone who customized ⌘C, ⌘V or ⌘Space earlier. Factory values shown in Settings follow the chosen profile.
 
-O perfil se aplica ao BrianOS. As outras shells mantêm seus bindings. As teclas físicas não são trocadas por XKB, o layout de digitação é preservado e o usuário pode revisar suas próprias trocas de modificadores nos Ajustes.
+The profile applies to BrianOS. Other shells keep their bindings. Physical keys are not changed by XKB. The typing layout stays, and you can review your own modifier changes in Settings.
 
-## Aplicativos e texto
+## Apps and text
 
-Os atalhos são encaminhados pelo dispatcher nativo do Hyprland à superfície que já tem foco. Essa ponte não inicia um programa por tecla, não lê o clipboard e não precisa mudar o foco. Aplicativos Wayland e XWayland continuam recebendo suas combinações Linux.
+Shortcuts are sent by the native Hyprland dispatcher to the surface that already has focus. This bridge does not start a program per key, read the clipboard or change focus. Wayland and XWayland apps keep receiving their Linux combinations.
 
-| Atalho | Comportamento implementado |
+| Shortcut | Implemented behavior |
 |---|---|
-| ⌘C / ⌘V / ⌘X | Copiar, colar e recortar, encaminhando Ctrl+C/V/X |
-| ⌘A | Selecionar tudo |
-| ⌘Z / ⇧⌘Z | Desfazer / refazer com Ctrl+Z / Ctrl+Shift+Z |
-| ⌘F / ⌘G / ⇧⌘G | Buscar, próxima ocorrência e anterior, conforme o aplicativo |
-| ⌘S / ⇧⌘S | Salvar / salvar como, conforme o aplicativo |
-| ⌘O / ⌘N / ⇧⌘N | Abrir, nova janela/documento e nova pasta/janela privada, conforme o aplicativo |
-| ⌘T / ⇧⌘T | Nova aba / reabrir aba, conforme o aplicativo |
-| ⌘P | Imprimir |
-| ⌘L / ⌘R | Barra de endereço / recarregar, onde o aplicativo oferece essas ações |
-| ⌘B / ⌘I / ⌘U | Ctrl+B/I/U, por exemplo negrito, itálico e sublinhado em editores que usam essas combinações |
-| ⌘+ / ⌘− / ⌘0 | Zoom do aplicativo, por Ctrl+igual / Ctrl+menos / Ctrl+0 |
-| ⌘, | Preferências em aplicativos que reconhecem Ctrl+vírgula |
-| ⌘← / ⌘→ | Home / End, geralmente início/fim da linha |
-| ⌘↑ / ⌘↓ | Ctrl+Home / Ctrl+End, geralmente início/fim do documento, com exceções do Finder abaixo |
-| ⇧⌘setas | Os mesmos deslocamentos com seleção de texto |
-| ⌘[ / ⌘] | Voltar / avançar por Alt+seta, quando suportado |
+| ⌘C / ⌘V / ⌘X | Copy, paste and cut by sending Ctrl+C/V/X |
+| ⌘A | Select all |
+| ⌘Z / ⇧⌘Z | Undo / redo with Ctrl+Z / Ctrl+Shift+Z |
+| ⌘F / ⌘G / ⇧⌘G | Find, next match and previous match, as the app supports |
+| ⌘S / ⇧⌘S | Save / Save As, as the app supports |
+| ⌘O / ⌘N / ⇧⌘N | Open, new window or document, and new folder or private window, as the app supports |
+| ⌘T / ⇧⌘T | New tab / reopen tab, as the app supports |
+| ⌘P | Print |
+| ⌘L / ⌘R | Address bar / reload, where the app offers these actions |
+| ⌘B / ⌘I / ⌘U | Ctrl+B/I/U, for example bold, italic and underline in editors that use them |
+| ⌘+ / ⌘− / ⌘0 | App zoom, by Ctrl+equal / Ctrl+minus / Ctrl+0 |
+| ⌘, | Preferences in apps that use Ctrl+comma |
+| ⌘← / ⌘→ | Home / End, usually start or end of line |
+| ⌘↑ / ⌘↓ | Ctrl+Home / Ctrl+End, usually start or end of document, with Finder exceptions below |
+| ⇧⌘arrows | The same movement with text selection |
+| ⌘[ / ⌘] | Back / forward by Alt+arrow, when supported |
 
-No terminal, ⌘C/V usam Ctrl+Shift+C/V. ⌘F/N/T e zoom têm encaminhamentos próprios para terminais reconhecidos, incluindo Kitty, Alacritty, WezTerm, Foot, GNOME Terminal e Konsole. As ações disponíveis ainda dependem do terminal. Atalhos como ⌘Z e ⌘S são bloqueados nesse contexto para não enviar acidentalmente os controles de suspensão e de fluxo da sessão de terminal. Ctrl+C e os demais controles do shell de comandos continuam normais.
+In a terminal, ⌘C/V use Ctrl+Shift+C/V. ⌘F/N/T and zoom have their own forwarding for known terminals, including Kitty, Alacritty, WezTerm, Foot, GNOME Terminal and Konsole. Available actions still depend on the terminal. Shortcuts such as ⌘Z and ⌘S are blocked in this context so they do not send suspend and flow-control keys to the terminal by accident. Ctrl+C and other shell controls still work as usual.
 
-## Janelas, desktop e sessão
+## Windows, desktop and session
 
-| Atalho | Comportamento |
+| Shortcut | Behavior |
 |---|---|
-| ⌘W | Fechar a aba em navegadores, editores reconhecidos e no Finder, ou a janela nos demais aplicativos. Terminais reconhecidos recebem Ctrl+Shift+W |
-| ⌘Q | Solicitar fechamento de todas as janelas do aplicativo ativo, agrupadas pela classe do aplicativo |
-| ⌃⇧⌘W | Fechar as janelas do aplicativo ativo |
-| ⌘H / ⌥⌘H | Ocultar o aplicativo ativo / os outros aplicativos |
-| ⌘M / ⌥⌘M | Minimizar a janela ativa / as janelas do aplicativo |
-| ⌘Tab / ⇧⌘Tab | Alternar janelas pelo seletor, uma entrada por janela. Alt+Tab continua disponível |
-| ⌘` / ⇧⌘` | Circular pelas janelas do mesmo aplicativo, por ordem estável de endereço. Usa a tecla física acima de Tab para funcionar também com acento morto em US internacional |
-| ⌃⌘F | Alternar fullscreen |
-| ⌃← / ⌃→ | Workspace anterior / seguinte |
-| F11 / ⌘F3 | Mostrar a mesa, ocultando as janelas do workspace atual. Repetir restaura as janelas |
-| F3 / ⌃↑ | Abrir o seletor de aplicativos como aproximação da visão geral |
-| ⌃↓ | Circular pelas janelas do aplicativo atual como aproximação do App Exposé |
-| ⌘Espaço | Spotlight |
-| ⌃⌘Espaço | Seletor de emoji |
-| ⌃⇧⌘D | Alternar a ocultação automática da Dock, mantendo a Dock habilitada |
-| ⌃⌘Q | Bloquear a tela |
-| ⇧⌘Q | Abrir as opções de sessão com confirmação |
-| ⌥⌘Esc | Abrir o Monitor de Atividade para revisar e encerrar aplicativos |
-| ⌥Volume | Abrir Ajustes de Som |
-| ⌥Brilho | Abrir Ajustes de Telas |
+| ⌘W | Close the tab in browsers, known editors and Finder, or the window in other apps. Known terminals get Ctrl+Shift+W |
+| ⌘Q | Ask all windows of the active app to close, grouped by app class |
+| ⌃⇧⌘W | Close the windows of the active app |
+| ⌘H / ⌥⌘H | Hide the active app / the other apps |
+| ⌘M / ⌥⌘M | Minimize the active window / the app's windows |
+| ⌘Tab / ⇧⌘Tab | Switch windows with the selector, one entry per window. Alt+Tab stays available |
+| ⌘` / ⇧⌘` | Cycle windows of the same app in stable address order. Uses the physical key above Tab so it also works with dead keys on US International |
+| ⌃⌘F | Toggle fullscreen |
+| ⌃← / ⌃→ | Previous / next workspace |
+| F11 / ⌘F3 | Show the desktop by hiding windows of the current workspace. Repeat to restore |
+| F3 / ⌃↑ | Open the application picker as an overview approximation |
+| ⌃↓ | Cycle windows of the current app as an App Exposé approximation |
+| ⌘Space | Spotlight |
+| ⌃⌘Space | Emoji picker |
+| ⌃⇧⌘D | Toggle Dock auto-hide, keeping the Dock enabled |
+| ⌃⌘Q | Lock the screen |
+| ⇧⌘Q | Open session options with confirmation |
+| ⌥⌘Esc | Open Activity Monitor to review and end apps |
+| ⌥Volume | Open Sound settings |
+| ⌥Brightness | Open Display settings |
 
-Ocultar e minimizar usam os workspaces especiais que a Dock já reconhece. A origem é guardada no compositor. O seletor restaura janelas ocultas ao selecioná-las. Mostrar a mesa considera o workspace atual e não fecha processos. As solicitações de fechamento usam o protocolo normal de fechar janela, permitindo que o aplicativo apresente confirmação de documentos não salvos.
+Hide and minimize use the special workspaces that the Dock already knows. The origin is kept in the compositor. The selector restores hidden windows when you pick them. Show desktop looks at the current workspace and does not close processes. Close requests use the normal window close protocol, so apps can show an unsaved-document prompt.
 
-## Captura e Finder
+## Capture and Finder
 
-| Atalho | Comportamento |
+| Shortcut | Behavior |
 |---|---|
-| ⌃⇧⌘3 | Capturar a tela sob o ponteiro com o mecanismo existente |
-| ⌃⇧⌘4 / ⌃⇧⌘5 | Abrir a seleção de captura e seus controles existentes |
-| ⌘↑ no Finder | Pasta superior, por Alt+↑ |
-| ⌘↓ no Finder | Abrir o item selecionado, por Return |
-| ⌘I no Finder | Informações/propriedades, por Alt+Return |
-| ⇧⌘N | Nova pasta por Ctrl+Shift+N |
-| ⇧⌘G no Finder | Campo de localização, por Ctrl+L |
-| ⇧⌘. no Finder | Mostrar/ocultar arquivos ocultos, por Ctrl+H |
-| ⌃⌘1 / ⌃⌘2 | Ícones/lista no Finder. Em navegadores, ⌃⌘1–9 encaminha Ctrl+1–9 |
-| ⌘[ / ⌘] | Pasta anterior/seguinte |
-| ⌘⌫ no Finder | Enviar seleção à lixeira, sem exclusão permanente |
-| Espaço / ⌘Y no Finder | Quick Look. Na mesa, ⌘Y também usa a seleção existente |
-| Return no Finder/mesa | Renomear, conforme a implementação já existente |
-| ⌥⌘Espaço | Abrir janela do Finder |
-| ⇧⌘H / ⇧⌘D / ⇧⌘O / ⌥⌘L | Abrir pasta pessoal, mesa, documentos e downloads |
-| ⇧⌘C / ⇧⌘K | Abrir Computador / Rede |
-| ⌘K no Finder | Abrir localização para digitar um endereço de servidor |
+| ⌃⇧⌘3 | Capture the screen under the pointer with the existing tool |
+| ⌃⇧⌘4 / ⌃⇧⌘5 | Open the capture selection and its existing controls |
+| ⌘↑ in Finder | Parent folder, by Alt+↑ |
+| ⌘↓ in Finder | Open the selected item, by Return |
+| ⌘I in Finder | Info or properties, by Alt+Return |
+| ⇧⌘N | New folder by Ctrl+Shift+N |
+| ⇧⌘G in Finder | Location field, by Ctrl+L |
+| ⇧⌘. in Finder | Show or hide hidden files, by Ctrl+H |
+| ⌃⌘1 / ⌃⌘2 | Icon or list view in Finder. In browsers, ⌃⌘1–9 sends Ctrl+1–9 |
+| ⌘[ / ⌘] | Previous / next folder |
+| ⌘⌫ in Finder | Move the selection to trash, with no permanent delete |
+| Space / ⌘Y in Finder | Quick Look. On the desktop, ⌘Y also uses the existing selection |
+| Return in Finder or desktop | Rename, as already implemented |
+| ⌥⌘Space | Open a Finder window |
+| ⇧⌘H / ⇧⌘D / ⇧⌘O / ⌥⌘L | Open Home, Desktop, Documents and Downloads |
+| ⇧⌘C / ⇧⌘K | Open Computer / Network |
+| ⌘K in Finder | Open the location field to type a server address |
 
-As pastas pessoais usam as definições XDG. Esses atalhos de pasta abrem o Finder mesmo quando outro aplicativo tem foco. As combinações de Captura mantêm o fluxo de seleção, editor, OCR e gravação já existente no BrianOS, com ações e interface próprias.
+Home folders use XDG definitions. These folder shortcuts open Finder even when another app has focus. Capture combinations keep the existing BrianOS flow for selection, editor, OCR and recording, with their own actions and interface.
 
-## Ações antigas realocadas
+## Relocated older actions
 
-| Ação BrianOS | Perfil macOS |
+| BrianOS action | macOS profile |
 |---|---|
-| Abrir configurações da shell | ⌃⌘, |
-| Navegador padrão | ⌥⌘B |
-| Histórico de clipboard | ⇧⌘V |
-| Central de Controle / barra | ⌃⌘C / ⌃⌘B |
-| Desktop infinito | ⌃⌘I |
-| Alternar foco flutuante/canvas | ⌃⌘T |
-| Fixar janela | ⌃⌘Z |
-| Foco direcional / pan por modo | ⌃⌥⌘setas |
-| Mover janela direcionalmente | ⌃⇧⌘setas |
+| Open shell settings | ⌃⌘, |
+| Default browser | ⌥⌘B |
+| Clipboard history | ⇧⌘V |
+| Control Center / bar | ⌃⌘C / ⌃⌘B |
+| Infinite desktop | ⌃⌘I |
+| Toggle float and canvas focus | ⌃⌘T |
+| Pin window | ⌃⌘Z |
+| Directional focus / pan by mode | ⌃⌥⌘arrows |
+| Move window directionally | ⌃⇧⌘arrows |
 | Workspace 1–9 | ⌘1–9 |
-| Mover janela ao workspace 1–9 | ⇧⌘1–9 |
-| Scratchpad / stream / direito / esquerdo | ⌃⌘S / ⌃⌘W / ⌃⌘D / ⌃⌘A |
-| Enviar janela ao scratchpad direito/esquerdo/stream | ⌥⌘D / ⌥⌘A / ⌥⌘W |
-| Mostrar workspaces especiais na transmissão | ⌃⇧⌘S |
-| Luz noturna / tema escuro | ⌃⇧⌘N / ⌃⌘M |
-| Desligar monitores | ⌃⌥⌘M |
-| Centralizar janela | ⌃⌘R |
-| Zoom do cursor | ⌃⌘+ / ⌃⌘− / ⌃⌘0 |
-| Reset de zoom do canvas | ⌃⇧⌘0 |
-| Largura da coluna | ⌃⇧⌘+ / ⌃⇧⌘− |
-| Gravador de replay, iniciar/parar / salvar clipe | ⌃⌥⌘R / ⌃⌥⌘C |
-| Reconhecer música / perfis da shell | ⌃⌥⌘F / ⌃⌥⌘P |
-| Mostrar atalhos | ⌃⌘/ |
-| Bordas da janela / seletor de cores | ⌃⌘Y / ⌃⌘U |
+| Move window to workspace 1–9 | ⇧⌘1–9 |
+| Scratchpad / stream / right / left | ⌃⌘S / ⌃⌘W / ⌃⌘D / ⌃⌘A |
+| Send window to right / left / stream scratchpad | ⌥⌘D / ⌥⌘A / ⌥⌘W |
+| Show special workspaces in the stream | ⌃⇧⌘S |
+| Night light / dark theme | ⌃⇧⌘N / ⌃⌘M |
+| Turn off monitors | ⌃⌥⌘M |
+| Center window | ⌃⌘R |
+| Cursor zoom | ⌃⌘+ / ⌃⌘− / ⌃⌘0 |
+| Reset canvas zoom | ⌃⇧⌘0 |
+| Column width | ⌃⇧⌘+ / ⌃⇧⌘− |
+| Replay recorder, start/stop / save clip | ⌃⌥⌘R / ⌃⌥⌘C |
+| Recognize music / shell profiles | ⌃⌥⌘F / ⌃⌥⌘P |
+| Show shortcuts | ⌃⌘/ |
+| Window borders / color picker | ⌃⌘Y / ⌃⌘U |
 
-O restante dos bindings anteriores é mantido quando não há conflito. Atalhos individuais podem ser reconfigurados nos Ajustes. Restaurar os padrões respeita o perfil atual.
+Other earlier bindings stay when there is no conflict. Single shortcuts can be changed in Settings. Restoring defaults follows the current profile.
 
-## Diferenças que ainda podem causar dificuldade
+## Differences that can still cause trouble
 
-- **Menus dos aplicativos** podem continuar mostrando Ctrl, mesmo quando o equivalente Command funciona. A tradução de teclas não altera os menus de aplicativos de terceiros.
-- **⌘Q** fecha janelas e não garante o encerramento de processos em bandeja ou serviços. Agrupamento por classe pode diferir da identidade de aplicativos no macOS. Não é enviado SIGKILL.
-- **Mission Control e App Exposé** não são reproduzidos. Os atalhos abrem o seletor ou circulam janelas. A ordem de ⌘` também não é a ordem recente do macOS.
-- **⌘W** reconhece Firefox, LibreWolf, Chromium/Chrome, Brave, Vivaldi, Edge, Ardia, Finder, Code, VSCodium, Cursor, Zed, Kate e GNOME Text Editor para fechar a aba. Em aplicativos não reconhecidos, fecha a janela pelo compositor. Aplicativos com abas próprias podem precisar de ajuste específico.
-- **Texto** depende do aplicativo. Home/End podem ter semântica diferente em editores, páginas e campos multilinha. Option+setas e Option+Delete mantêm os comportamentos Linux. Não há tradução geral da exclusão de linha por Command+Delete.
-- **Terminal** reconhece apenas as famílias listadas e preserva os atalhos de controle. Multiplexadores, shells e terminais personalizados podem exigir configuração própria.
-- **Finder** não recebe modos de colunas/galeria por ⌃⌘3/4. Copiar e depois mover por ⌥⌘V, ejetar por ⌘E, AirDrop e atalhos de iCloud não foram implementados. Para duplicar, use ⌘D na mesa ou no Finder do BrianOS. Recortar/colar pode ser usado para mover arquivos. ⌘E mantém o atalho anterior de abrir o Finder.
-- **Busca no Finder** por ⌥⌘Espaço abre a janela, sem iniciar automaticamente uma busca global. ⌘K usa o campo de localização, em vez de uma folha nativa de conexão do macOS.
-- **Capturas** não reproduzem todas as variantes Apple, como Ctrl para escolher exclusivamente clipboard, seleção de uma janela por Espaço e captura simultânea de todos os monitores por ⌃⇧⌘3.
-- **Dock** e o seletor usam os workspaces do Hyprland. Fullscreen não cria automaticamente um Space dedicado com a semântica do macOS.
-- **Fn/Globe, Touch ID e teclas especiais Apple** dependem do driver e do hardware. Fn-E, Fn-Q, ditado, gestos e Control-clique não foram acrescentados. F3 e F11 podem exigir Fn ou ajustes de modo das teclas de função.
-- **Desligar e reiniciar por combinações de energia** não foram adicionados. As opções de sessão com confirmação ficam disponíveis pelo menu.
-- **Personalizações anteriores** podem ocupar as novas combinações. O perfil clássico e a restauração individual permitem ajustar a transição.
+- **App menus** can still show Ctrl even when the Command equivalent works. Key translation does not change third-party app menus.
+- **⌘Q** closes windows and does not guarantee that tray apps or services end. Grouping by class can differ from macOS app identity. SIGKILL is not sent.
+- **Mission Control and App Exposé** are not reproduced. The shortcuts open the selector or cycle windows. ⌘` order is not the macOS recent order either.
+- **⌘W** knows Firefox, LibreWolf, Chromium/Chrome, Brave, Vivaldi, Edge, Ardia, Finder, Code, VSCodium, Cursor, Zed, Kate and GNOME Text Editor for closing a tab. In unknown apps it closes the window through the compositor. Apps with their own tabs may need a specific fix.
+- **Text** depends on the app. Home and End can have different meaning in editors, pages and multi-line fields. Option+arrows and Option+Delete keep Linux behavior. There is no general Command+Delete line-delete translation.
+- **Terminal** only knows the listed families and keeps control shortcuts. Multiplexers, shells and custom terminals may need their own setup.
+- **Finder** does not get column or gallery modes from ⌃⌘3/4. Copy then move with ⌥⌘V, eject with ⌘E, AirDrop and iCloud shortcuts were not added. To duplicate, use ⌘D on the desktop or in BrianOS Finder. Cut and paste can move files. ⌘E keeps the earlier shortcut that opens Finder.
+- **Finder search** with ⌥⌘Space opens the window and does not start a global search on its own. ⌘K uses the location field instead of a native macOS connect sheet.
+- **Captures** do not reproduce every Apple variant, such as Ctrl to copy only, picking one window with Space, or capturing all monitors at once with ⌃⇧⌘3.
+- **Dock** and the selector use Hyprland workspaces. Fullscreen does not create a dedicated Space with macOS meaning.
+- **Fn/Globe, Touch ID and Apple special keys** depend on the driver and hardware. Fn-E, Fn-Q, dictation, gestures and Control-click were not added. F3 and F11 may need Fn or function-key mode settings.
+- **Shut down and restart shortcuts** were not added. Session options with confirmation are in the menu.
+- **Earlier customizations** can use the new combinations. The classic profile and single shortcut reset help with the switch.
 
-## Verificação e persistência
+## Verification and saved state
 
-O perfil fica em `~/.config/brianos/core/keyboard-profile` e as personalizações em `~/.config/brianos/core/shortcuts.tsv`. A tela lê os atalhos registrados pelo compositor. Ajustes personalizados continuam tendo prioridade sobre os padrões de fábrica.
+The profile is stored in `~/.config/brianos/core/keyboard-profile`, and custom shortcuts in `~/.config/brianos/core/shortcuts.tsv`. The page reads the shortcuts registered by the compositor. Custom settings still have priority over factory defaults.
 
-O teste `tests/test_macos_shortcuts.py` executa a configuração Lua dos dois perfis, incluindo recarga e personalizações. `tests/test_shortcut_groups.cjs` verifica a busca por tecla, texto traduzido e ação. Os testes de atalhos do terminal e do Finder conferem qual comando o compositor envia. A reação do aplicativo depende da versão e dos atalhos configurados nele.
+`tests/test_macos_shortcuts.py` runs the Lua config for both profiles, including reload and customizations. `tests/test_shortcut_groups.cjs` checks search by key, translated text and action. Terminal and Finder shortcut tests check which command the compositor sends. App reaction depends on the app version and the shortcuts set inside it.

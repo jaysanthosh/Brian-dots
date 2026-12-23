@@ -1,10 +1,10 @@
-# BrianOS Handoff
+# BrianOS repository handoff
 
-This file records the full history of the BrianOS repository, the work done on it, and the current state. It is for your collaborator's AI. Read this file first.
+This file records the history of the BrianOS repository and its current state. Read it first.
 
 ## Original request
 
-The user asked for a fresh Arch-based Linux desktop called BrianOS.
+The project started from a request for an Arch-based Linux desktop called BrianOS.
 
 The first request was:
 
@@ -17,7 +17,7 @@ The first request was:
 - Make the dotfiles like the user wants them to be like BrianOS.
 - Create an installation script like the one in Quickintosh.
 - Publish all files to the BrianOS repository.
-- Add a description showing its features.
+- Add a description of its features.
 - Add the installation script there too.
 
 ## Work done
@@ -35,18 +35,18 @@ The first request was:
 
 - An installation script was created.
 - It supports Arch and Arch-based systems.
-- It auto-installs missing tools such as git.
+- It installs missing tools such as git automatically.
 - It handles source fetch, checkout, reset and update cleanly.
-- It strips CRLF from installer-related scripts.
+- It strips CRLF from installer scripts.
 - It gives clear messages for doctor, build and activation failures.
 - It checks the installation record after install.
 - It wraps session registration with a clear retry note.
-- Syntax checks passed for the shell scripts.
+- Shell script syntax checks passed.
 
 ### Phase 3: README and docs
 
 - The README was rebuilt from scratch.
-- It now uses only the three user screenshots.
+- It uses only the three user screenshots.
 - The copied presentation pages and multilingual landing pages were removed.
 - The English, Portuguese and Spanish pages were removed.
 - The README no longer links to copied Quickintosh assets.
@@ -62,82 +62,87 @@ The first request was:
 - `CONTRIBUTING.md` was rewritten in English.
 - `THIRD_PARTY.md` no longer credits Quickintosh and points to a source snapshot.
 - Workflows were updated:
-  - `update-contributors.yml` now updates the README from the text-only contributor tool.
+  - `update-contributors.yml` updates the README from the text-only contributor tool.
   - `arch-cache.yml` no longer ignores the removed website or site.
   - `tests.yml` step names were updated.
 - `.gitignore` was cleaned.
 
 ### Phase 4: Control Center polish
 
-Changes were made in the real QML sources:
+Changes in the real QML sources:
 
 - `ControlCenter.qml`
-  - Added a subtle slide-in animation.
+  - Subtle slide-in animation.
   - Rounded edit-grid slots.
-  - Lightened drop preview colors and changed its radius.
-  - Reworked the Edit pill with hover detection, hover highlight, scale and cleaner spacing.
-  - Added hover scale to tiles and a bold state for the added tile.
-  - Improved button hover with scale and an animated gradient overlay.
-  - Made sliders taller, with a track that grows on hover and press, an animated thumb, and a pointer cursor.
-
+  - Lighter drop preview colors and a new radius.
+  - Reworked Edit pill with hover detection, hover highlight, scale and cleaner spacing.
+  - Hover scale on tiles and a bold state for the added tile.
+  - Better button hover with scale and an animated gradient overlay.
+  - Taller sliders with a track that grows on hover and press, an animated thumb and a pointer cursor.
 - `ControlGallery.qml`
-  - Tiles now scale on hover.
+  - Tiles scale on hover.
   - The added state uses a bold label.
-
 - `CCWifiPanel.qml`
-  - Footer settings row got a hover pill and animated background.
-  - Network rows have rounded radius and hover color/border animations.
-
+  - Footer settings row has a hover pill and animated background.
+  - Network rows have rounded corners and hover color and border animations.
 - `CCBluetoothPanel.qml`
-  - Footer settings row got hover pill and accent animation.
-  - Device rows have rounded radius and hover color/border animations.
+  - Footer settings row has a hover pill and accent animation.
+  - Device rows have rounded corners and hover color and border animations.
 
 ### Phase 5: Tests and tooling
 
 - `tests/test_contributors.py` was rewritten for the text-only README.
 - `tests/test_distribution_notices.py` was updated to check the README only.
-- `tools/build_readme.py` was created to generate the README from the template.
-- `tools/update_contributors.py` was created to update text-only contributor markers.
+- `tools/build_readme.py` generates the README from the template.
+- `tools/update_contributors.py` updates the text-only contributor markers.
 - `tools/testing/parent-compat.c` was moved from the deleted presentation tool folder.
 - References in tests and `tools/reviews/intelligence/capture-native.py` were updated.
 
 ### Phase 6: GitHub profile and profile README
 
 - The GitHub bio was changed.
-- The bio does not contain the forbidden phrase.
-- The blog link now points to the BrianOS repo.
+- The blog link points to the BrianOS repository.
 - A new profile repository `jaysanthosh/jaysanthosh` was created.
-- A polished profile README was added there.
+- A profile README was added there.
 
 ### Phase 7: Final cleanup and push
 
 - All changes were committed.
 - The commit is `5c9498a`.
-- The commit pushed to `main`.
+- The commit was pushed to `main`.
 - The GitHub Actions Tests workflow passed.
-- The Binary cache workflow passed, but build/release steps were skipped because the `brianos` Cachix cache is not set up yet.
+- The Binary cache workflow passed. Build and release steps were skipped because the `brianos` Cachix cache is not set up yet.
 - The temporary helper `.cloud-attachments/make_readme.py` was removed.
+
+### Phase 8: Documentation and formatting cleanup
+
+- The Portuguese guides were translated to English: `docs/DISCORD.md`, `docs/REPRODUCING.md`, `docs/ARCH-VALIDATION.md`, `docs/ARCH-INSTALLER-BENCHMARK.md`, `docs/HIDDEN-EVENTS-PERFORMANCE-20261129.md`, `docs/MACOS-WINDOWS.md`, `docs/MACOS-SHORTCUTS.md`, `docs/SHORTCUT-AUDIT.md`, `docs/MISSION_CONTROL.md` and `docs/VALIDATION.md`.
+- `docs/REPRODUCING.md` now points to `jaysanthosh/Brian-dots` and uses the current module paths.
+- A documentation index was added in `docs/README.md`.
+- The main README now links the index and the NixOS rebuild guide. The change lives in `tools/build_readme.py`, so the README stays generated.
+- The malformed heading in `docs/ONE-COMMAND.md` was fixed.
+- `.editorconfig` was added for line endings, final newlines and indentation.
+- This handoff file was cleaned up.
 
 ## Current state
 
 - Repository: `jaysanthosh/Brian-dots`
 - Default branch: `main`
-- Latest commit: `5c9498a`
 - Only the three user screenshots remain in the README.
 - No Quickintosh presentation assets remain.
 - No copied website or site remains.
 - No language selector or language-specific pages remain.
 - No blue Brian logo or Quickintosh leaf symbol remains.
-- The profile has a clean bio and a new profile README in `jaysanthosh/jaysanthosh`.
+- The profile has a clean bio and a profile README in `jaysanthosh/jaysanthosh`.
 
-## What the other AI should know
+## Notes for the next contributor
 
 - Read `README.md` first.
 - Read the Control Center QML files under `upstream/brianos/ui/topbar/statusarea/controlcenter/`.
 - Read the installer scripts: `install.sh`, `arch/system-setup.sh`, `arch/install.sh`, `installer/bootstrap.sh`, and `installer/install.sh.in`.
 - Run the local tests if possible:
-  - `tests/test_contributors.py`
-  - `tests/test_distribution_notices.py`
+  - `python3 tests/test_contributors.py`
+  - `python3 tests/test_distribution_notices.py`
 - A real Arch install and a real QML render have not been done from this machine because the current environment is Windows.
 - GitHub Actions is the real verification path for Linux-only tests.
-- The Cachix binary cache still needs to be created if you want prebuilt binaries.
+- The Cachix binary cache still needs to be created for prebuilt binaries.

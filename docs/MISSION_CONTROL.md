@@ -1,152 +1,151 @@
-# BrianOS — Mission Control Tahoe, Stage Manager e Mesa e Dock
+# BrianOS — Mission Control Tahoe, Stage Manager, desktop and Dock
 
-## Objetivo
+## Goal
 
-Reformular o gerenciamento de janelas do BrianOS para reproduzir com máxima fidelidade o comportamento do macOS, utilizando a imagem 6 como referência visual principal do Tahoe e as demais imagens como referência funcional.
+Rework BrianOS window management to match macOS behavior as closely as possible, using image 6 as the main Tahoe visual reference and the other images as functional references.
 
-Analisei os capítulos e as prévias visuais do vídeo enviado (https://www.youtube.com/watch?v=5Em76-OkRxw&t=722s), amostradas a cada dez segundos. As legendas estavam indisponíveis, portanto a narração completa não foi verificada. As funcionalidades serão complementadas pela documentação oficial da Apple (https://support.apple.com/pt-br/guide/mac-help/mh14112/mac).
+The chapters and visual previews of the submitted video (https://www.youtube.com/watch?v=5Em76-OkRxw&t=722s) were reviewed at ten-second steps. Captions were not available, so the full narration was not checked. The features below are completed with Apple's official documentation (https://support.apple.com/guide/mac-help/mh14112/mac).
 
-## 1. Mesa e Dock
-
-### Stage Manager
-
-Reorganizar as configurações existentes em Ajustes do Sistema → Mesa e Dock, seguindo a imagem 1.
-
-- Interruptor principal para ativar e desativar o Stage Manager.
-- Botão Personalizar… que abre uma janela modal centralizada e móvel pelo cabeçalho.
-- Prévia da mesa ativa com o papel de parede, quatro miniaturas inclinadas à esquerda e janelas lisas. O Dock mostra até seis aplicativos fixados na ordem original. Para vídeos, usar um quadro estático.
-- Interruptor Aplicativos recentes.
-- Interruptor Itens da mesa.
-- Seletor Mostrar janelas de um aplicativo, com as opções Todas de uma vez e Uma por vez.
-- Fechar por OK ou Escape, preservando as mudanças já aplicadas. No modo escuro, usar fundo `#1C1C1E` e cartão `#2B2B2D`.
-
-Sincronizar as alterações imediatamente com a Central de Controle e preservar as preferências existentes.
-
-### Navegador padrão
-
-Adicionar a opção Navegador padrão, seguindo a imagem 2.
-
-- Exibir o ícone PNG de cada navegador no campo e na lista do seletor compartilhado com Posição na tela e Stage Manager.
-- Destacar a opção sob o ponteiro ou o foco do teclado com a cor principal do papel de parede. Manter a marca à direita da opção selecionada e ajustar o contraste do texto e da marca.
-- Listar os navegadores instalados compatíveis com HTTP e HTTPS.
-- Aplicar a escolha às associações reais do sistema.
-- Sincronizar com os ajustes de aplicativos padrão e o atalho de navegador existentes.
-- Tratar desinstalações e falhas de associação sem apresentar uma seleção incorreta.
-
-## 2. Mission Control — visual Tahoe
-
-Reconstruir a apresentação visual do Mission Control utilizando a imagem 6 como referência de proporções, transparência e composição.
-
-Barra superior — Translúcida, integrada ao papel de parede e com acabamento Liquid Glass
-Mesas — Miniaturas reais centralizadas, com nomes abaixo
-Mesa ativa — Contorno azul discreto e arredondado
-Nova mesa — Botão circular à direita
-Remover mesa — Botão circular no canto superior esquerdo da miniatura durante o hover
-Janelas — Pré-visualizações proporcionais, com cantos arredondados e sombras naturais
-Dock — Visível, funcional e com acabamento Tahoe
-Fundo — Papel de parede reconhecível, preservando cores e luminosidade
-
-### Barra adaptativa aprovada
-
-- Ao abrir pelo teclado ou gesto, apresentar inicialmente os nomes das mesas, como na imagem 3.
-- Ao aproximar o cursor da região superior, expandir suavemente para as miniaturas das imagens 5 e 6.
-- Expandir automaticamente durante o arraste de janelas.
-- Recolher quando o ponteiro sair da região e nenhuma operação estiver em andamento.
-- Manter o botão de criação acessível nos dois estados.
-- Ocultar a Dynamic Island no monitor do Mission Control e restaurá-la ao sair.
-- Centralizar o botão de criação na altura da faixa e o ícone PNG dentro do círculo.
-- Usar uma transição reversível de 280 ms para expandir e 240 ms para recolher. Escalar as miniaturas proporcionalmente a partir do topo e mover os nomes e as janelas em sincronia.
-- Destacar a miniatura sob o ponteiro em branco, preservando as janelas e o papel de parede da mesa atual. Tab permite pré-visualizar outra mesa pelo teclado.
-
-### Organização e animações
-
-- Distribuir as janelas aproveitando a área disponível e preservando suas proporções e posições relativas.
-- Evitar sobreposições, cortes e espaços excessivos.
-- Ao passar o ponteiro sobre uma janela, exibir o nome e destacar o contorno com a cor principal do papel de parede. Ocultar o contorno durante o arraste.
-- Animar cada janela desde sua posição real até sua posição no Mission Control.
-- Fazer a transição inversa ao sair.
-- Respeitar as configurações de redução de movimento e transparência.
-- Utilizar exclusivamente arquivos PNG para ícones de interface.
-
-## 3. Funcionalidades do vídeo
-
-01:48 Ativação, personalização e gerenciamento de grupos do Stage Manager
-07:38 Visão geral das janelas e seleção pelo Mission Control
-08:38 Criação e gerenciamento de múltiplas mesas
-10:34 Atribuição de aplicativos pelo menu contextual do Dock
-12:01 Papel de parede individual por mesa (na referência). O BrianOS usa o mesmo fundo em todas as mesas.
-13:00 Exclusão de mesas e transferência das janelas
-14:17 Atalhos de teclado
-15:52 Gestos do trackpad
-16:18 Acesso às opções pelo clique secundário
-
-### Mesas e janelas
-
-- Criar até 16 mesas pelo Mission Control, preservando áreas especiais existentes do BrianOS.
-- Criar mesas vazias sem trocar automaticamente de mesa.
-- Arrastar janelas entre mesas ou até o botão de criação.
-- Reordenar as miniaturas por arraste, preservando a identidade de cada mesa.
-- Exibir aplicativos em tela cheia como espaços independentes, identificados pelo nome.
-- Permitir sair da tela cheia pela respectiva miniatura.
-- Transferir janelas para uma mesa vizinha ao excluir uma mesa.
-- Impedir a exclusão da última mesa comum.
-- Selecionar uma janela para fechar o Mission Control e restaurar seu foco.
-- Cancelar operações com Escape, preservando o estado anterior.
-- Usar o mesmo papel de parede em todas as mesas e suas miniaturas. Ao migrar, adotar o fundo da Mesa 1 e preservar os ajustes por monitor.
-
-### Atribuição de aplicativos
-
-Adicionar ao menu contextual do Dock o submenu Opções → Atribuir a.
-
-- Todas as Mesas
-- Esta Mesa
-- Nenhuma
-
-Persistir a associação por identidade do aplicativo, inclusive após reinicializações. Atualizar as associações quando uma mesa for removida e respeitar movimentações manuais de janelas.
+## 1. Desktop and Dock
 
 ### Stage Manager
 
-- Alternar entre grupos pelas miniaturas laterais.
-- Agrupar e separar janelas por arraste.
-- Preservar posição e tamanho das janelas ao alternar grupos.
-- Revelar aplicativos recentes pela borda esquerda quando estiverem ocultos.
-- Mostrar corretamente as janelas dos grupos no Mission Control.
-- Restaurar todas as janelas ao desativar o recurso.
+Group the existing options under System Settings → Desktop and Dock, following image 1.
 
-### Atalhos e gestos
+- Main switch to turn Stage Manager on and off.
+- Customize… button that opens a centered modal window that moves by its header.
+- Preview of the active desktop with the wallpaper, four tilted miniatures on the left and plain windows. The Dock shows up to six pinned apps in their original order. For videos, use a still frame.
+- Recent Applications switch.
+- Desktop Items switch.
+- Show windows of one application selector, with All at Once and One at a Time.
+- Close with OK or Escape, keeping changes that were already applied. In dark mode, use a `#1C1C1E` background and a `#2B2B2D` card.
 
-Implementar os equivalentes do macOS no perfil de teclado correspondente, preservando atalhos personalizados.
+Sync changes to Control Center right away and keep existing preferences.
 
-- Control + ↑ para Mission Control.
-- Control + ↓ para janelas do aplicativo atual.
-- Control + ←/→ para alternar mesas.
-- F3 para Mission Control, quando disponível.
-- Gestos verticais para abrir e fechar a visão geral.
-- Gestos horizontais para alternar mesas.
+### Default browser
 
-## 4. Integração técnica
+Add the Default Browser option, following image 2.
 
-- Trabalhar no repositório /home/caz/brianos, usando QML, Quickshell e Hyprland.
-- Evoluir os componentes existentes de workspace-overview, mantendo uma fonte compartilhada de dados para Mission Control, Dock, indicadores e Central de Controle.
-- Reutilizar o serviço de papéis de parede por monitor e o backend de associações de aplicativos.
-- Adicionar persistência para ordenação das mesas e atribuição de aplicativos, mantendo compatibilidade com as configurações atuais.
-- Preservar os modos de janelas existentes, áreas especiais, múltiplos monitores e escalas diferentes.
-- Evitar capturas contínuas e processamento desnecessário quando o Mission Control estiver fechado.
-- Atualizar traduções e recursos visuais pelos mecanismos existentes do projeto.
+- Show the PNG icon of each browser in the field and in the list of the selector shared with Stage Manager and Desktop position.
+- Highlight the option under the pointer or keyboard focus with the wallpaper's main color. Keep the check mark to the right of the selected option and adjust text and mark contrast.
+- List installed browsers that support HTTP and HTTPS.
+- Apply the choice to the real system associations.
+- Sync with the default apps settings and the existing browser shortcut.
+- Handle uninstalls and association failures without showing a wrong choice.
 
-## 5. Validação e entrega
+## 2. Mission Control — Tahoe look
 
-- Executar os testes existentes de Mission Control, Stage Manager, Dock, navegador padrão e papéis de parede.
-- Adicionar testes para criação, remoção, reordenação, arraste, atribuição de apps, tela cheia e recuperação de foco.
-- Validar visualmente mesas vazias, uma janela, várias janelas, múltiplas mesas e diferentes resoluções.
-- Comparar capturas dos estados recolhido e expandido com as seis referências.
-- Testar os temas claro e escuro, acessibilidade e interrupção de animações.
-- Realizar os testes gráficos em compositor isolado, sem interferir na sessão atual do usuário.
-- Executar o build do BrianOS, corrigir regressões, revisar as alterações, criar commit e fazer push ao GitHub.
-- Informar o hash enviado e quaisquer testes físicos ou funcionalidades que não puderem ser verificados.
+Rebuild the visual presentation of Mission Control using image 6 as the reference for proportions, transparency and composition.
 
-## 6. Goal e autorização
+- Top bar: translucent, blended with the wallpaper and finished with Liquid Glass.
+- Desktops: real miniatures centered, with names below.
+- Active desktop: subtle rounded blue outline.
+- New desktop: round button on the right.
+- Remove desktop: round button in the top-left corner of the miniature on hover.
+- Windows: proportional previews with rounded corners and natural shadows.
+- Dock: visible, working and with the Tahoe finish.
+- Background: recognizable wallpaper, keeping its colors and brightness.
 
-Plano completo aprovado pelo usuário. A barra adaptativa também foi aprovada.
+### Approved adaptive bar
 
-Assim que a execução estiver liberada, criar o goal contendo o texto integral deste plano, incluindo funcionalidades, referências, critérios de validação e entrega. Verificar o conteúdo registrado para garantir que o objetivo não tenha sido substituído por res, um resumo incompleto ou outro marcador.
+- When opened by keyboard or gesture, first show the desktop names, as in image 3.
+- When the cursor comes near the top area, expand smoothly to the miniatures in images 5 and 6.
+- Expand automatically while windows are dragged.
+- Collapse when the pointer leaves the area and no operation is running.
+- Keep the create button reachable in both states.
+- Hide the Dynamic Island on the Mission Control monitor and restore it on exit.
+- Center the create button at the bar height, and center the PNG icon inside the circle.
+- Use a reversible transition: 280 ms to expand and 240 ms to collapse. Scale miniatures proportionally from the top and move names and windows in sync.
+- Highlight the miniature under the pointer in white, keeping the windows and wallpaper of the current desktop. Tab previews another desktop from the keyboard.
+
+### Layout and animation
+
+- Spread windows over the available area while keeping their proportions and relative positions.
+- Avoid overlaps, clipping and large empty spaces.
+- On window hover, show the name and highlight the outline with the wallpaper's main color. Hide the outline during drag.
+- Animate each window from its real position to its Mission Control position.
+- Play the reverse transition on exit.
+- Respect reduced motion and transparency settings.
+- Use PNG files only for interface icons.
+
+## 3. Features from the video
+
+01:48 Stage Manager activation, customization and group management
+07:38 Window overview and selection through Mission Control
+08:38 Creating and managing multiple desktops
+10:34 Assigning apps through the Dock context menu
+12:01 Per-desktop wallpaper (in the reference). BrianOS uses the same background on all desktops.
+13:00 Deleting desktops and moving their windows
+14:17 Keyboard shortcuts
+15:52 Trackpad gestures
+16:18 Secondary-click options
+
+### Desktops and windows
+
+- Create up to 16 desktops from Mission Control, keeping existing BrianOS special areas.
+- Create empty desktops without switching to them automatically.
+- Drag windows between desktops or onto the create button.
+- Reorder miniatures by drag, keeping each desktop's identity.
+- Show fullscreen apps as separate spaces, identified by name.
+- Allow leaving fullscreen from the matching miniature.
+- Move windows to a neighbor desktop when a desktop is deleted.
+- Stop the last normal desktop from being deleted.
+- Pick a window to close Mission Control and restore its focus.
+- Cancel operations with Escape, keeping the earlier state.
+- Use the same wallpaper on all desktops and their miniatures. On migration, take the background of Desktop 1 and keep per-monitor settings.
+
+### App assignment
+
+Add the Options → Assign To submenu to the Dock context menu.
+
+- All Desktops
+- This Desktop
+- None
+
+Save the assignment by app identity, including after restarts. Update assignments when a desktop is removed and respect manual window moves.
+
+### Stage Manager details
+
+- Group and separate windows by drag.
+- Keep window position and size when switching groups.
+- Reveal recent apps from the left edge when they are hidden.
+- Show group windows in Mission Control.
+- Restore all windows when the feature is turned off.
+
+### Shortcuts and gestures
+
+Add the macOS equivalents to the matching keyboard profile, keeping custom shortcuts.
+
+- Control + ↑ for Mission Control.
+- Control + ↓ for windows of the current app.
+- Control + ←/→ to switch desktops.
+- F3 for Mission Control, when available.
+- Vertical gestures to open and close the overview.
+- Horizontal gestures to switch desktops.
+
+## 4. Technical integration
+
+- Work in the BrianOS repository with QML, Quickshell and Hyprland.
+- Build on the existing workspace-overview components and keep one shared data source for Mission Control, the Dock, indicators and Control Center.
+- Reuse the per-monitor wallpaper service and the app association backend.
+- Add saved state for desktop order and app assignment, keeping current settings compatible.
+- Keep existing window modes, special areas, multiple monitors and different scales.
+- Avoid continuous captures and needless work while Mission Control is closed.
+- Update translations and visuals through the existing project tools.
+
+## 5. Validation and delivery
+
+- Run existing tests for Mission Control, Stage Manager, Dock, default browser and wallpapers.
+- Add tests for create, remove, reorder, drag, app assignment, fullscreen and focus restore.
+- Visually check empty desktops, one window, several windows, multiple desktops and different resolutions.
+- Compare captures of the collapsed and expanded states with the six references.
+- Test light and dark themes, accessibility and animation interruption.
+- Run graphical tests in an isolated compositor without touching the user's current session.
+- Build BrianOS, fix regressions, review the changes, commit and push to GitHub.
+- Report the pushed hash and any physical tests or features that could not be checked.
+
+## 6. Goal and authorization
+
+The full plan was approved by the user. The adaptive bar was approved too.
+
+When work is allowed to start, create the goal with the full text of this plan, including features, references, validation criteria and delivery. Check the recorded content to make sure the goal was not replaced by another summary or marker.

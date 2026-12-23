@@ -1,26 +1,26 @@
-# Validação do suporte Arch
+# Arch support validation
 
-Esta implementação foi preparada no computador de desenvolvimento NixOS. Não foi instalada numa máquina Arch física e nenhuma sessão gráfica Arch foi iniciada durante estes testes.
+This work was prepared on a NixOS development computer. It was not installed on a physical Arch machine, and no Arch graphical session was started during these tests.
 
-Verificações realizadas:
+Checks performed:
 
-- Build do bundle Arch (`.#arch`) e do wrapper Mesa (`.#arch-mesa`).
-- Oito testes: proteção contra iniciar a shell em outro desktop; política PAM com caminhos de módulos do host e preservação de includes/controles; mais seis testes de ativação em home temporário: instalação isolada, restauração de backup, preservação de arquivo editado, reinstalação, rollback de falha e ambiente de execução.
-- Ativação/desinstalação do bundle real em home temporário; conferência de ausência dos caminhos do desenvolvedor e caminhos de comandos NixOS na configuração gerada.
-- Dois arquivos Lua reais da rice analisados com `luac -p` após a adaptação dos caminhos.
-- Launchers gerados analisados com `bash -n`; fontes Python verificadas com `py_compile`.
-- Dezoito testes existentes do roteador de atalhos/seletor de shells passaram após a adaptação do diretório de estado.
+- Build of the Arch bundle (`.#arch`) and the Mesa wrapper (`.#arch-mesa`).
+- Eight tests: protection against starting the shell on another desktop; the PAM policy with host module paths and preserved includes and controls; and six activation tests in a temporary home covering isolated install, backup restore, keeping an edited file, reinstall, failure rollback and the runtime environment.
+- Activation and uninstall of the real bundle in a temporary home. The generated config was checked for developer paths and NixOS command paths.
+- Two real rice Lua files checked with `luac -p` after path adaptation.
+- Generated launchers checked with `bash -n`. Python sources checked with `py_compile`.
+- Eighteen existing shortcut router and shell selector tests passed after state folder adaptation.
 
-O teste não instalou pacotes com pacman, não escreveu PAM do host, não registrou sessão no display manager, não acionou bloqueio, screenshots, mouse ou teclado e não reiniciou o desktop do desenvolvedor.
+The test did not install packages with pacman, write host PAM files, register a session in the display manager, trigger a lock, take screenshots, send mouse or keyboard input, or restart the developer's desktop.
 
-Pendente no Arch de destino: inicialização gráfica real, driver Mesa/NVIDIA/híbrido, desbloqueio PAM, portal/compartilhamento, áudio, apps nativos iniciados pela shell e integração Discord do cliente que a pessoa usa. O checklist e os comandos de diagnóstico estão em [ARCH.md](ARCH.md). Build e testes de arquivos não substituem essa validação no hardware de destino.
+Still to do on the target Arch machine: real graphical start, Mesa/NVIDIA/hybrid drivers, PAM unlock, portal and sharing, audio, native apps started by the shell, and Discord integration for the client you use. The checklist and diagnostic commands are in [ARCH.md](ARCH.md). Builds and file tests do not replace this validation on the target hardware.
 
-## NVIDIA híbrida em Arch, 2026-12-16
+## Hybrid NVIDIA on Arch, 2026-12-16
 
-Verificado em um notebook Omarchy com Intel Raptor Lake e GeForce RTX 5050, driver aberto 620.85.02:
+Checked on an Omarchy laptop with Intel Raptor Lake and GeForce RTX 5050, open driver 620.85.02:
 
-- O wrapper anterior usava apenas Mesa, porque a detecção do nixGL não reconhece o texto do módulo aberto. O Hyprland encerrava em `initEGL`.
-- Com o wrapper atual, `gpu_check.py` informa `nvidia -> NVIDIA` e `i915 -> Mesa Project`.
-- O Hyprland do bundle permaneceu ativo na placa NVIDIA dentro de um Weston headless privado, com uma janela do Kitty mapeada. O wrapper anterior falhou no mesmo teste.
+- The earlier wrapper used only Mesa because nixGL detection did not recognize the open module name. Hyprland stopped in `initEGL`.
+- With the current wrapper, `gpu_check.py` reports `nvidia -> NVIDIA` and `i915 -> Mesa Project`.
+- The bundle Hyprland stayed active on the NVIDIA card inside a private headless Weston session with one mapped Kitty window. The earlier wrapper failed in the same test.
 
-Esse teste não cobre monitor físico, múltiplos monitores, suspensão, aplicativos do host ou jogos.
+This test does not cover a physical monitor, multiple monitors, suspend, host apps or games.

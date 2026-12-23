@@ -1,104 +1,104 @@
-# Discord na Dynamic Island
+# Discord in the Dynamic Island
 
-## O que cada modo detecta
+## What each mode detects
 
-A shell observa PipeWire para detectar chamadas básicas. Uma combinação Discord/WebRTC de entrada e saída pode indicar chamada mesmo sem companion; isso **não** informa nome do canal, avatar ou quem está falando.
+The shell watches PipeWire to detect basic calls. A Discord/WebRTC input and output pair can show a call even without the companion. This **does not** give the channel name, avatar or speaker.
 
-Para a integração completa, o companion roda dentro do renderer do cliente já modificado e publica somente metadados de voz em `127.0.0.1:6891`. Não lê mensagens, não solicita token e não transmite áudio. O broker fica ativo com a ilha habilitada/desbloqueada. Não exponha a porta à rede.
+For the full integration, the companion runs inside the renderer of a modified client and publishes voice metadata only to `127.0.0.1:6891`. It does not read messages, ask for a token or send audio. The broker runs while the island is enabled and unlocked. Do not expose the port to the network.
 
-Prioridade padrão: **Canary → PTB → Stable → Equibop**. Ajustável em Settings → Dynamic Island → Voice calls. Chamadas de DM e de servidor são suportadas. Streamer mode pode ocultar nomes/detalhes conforme suas preferências.
+Default priority: **Canary → PTB → Stable → Equibop**. You can change it in Settings → Dynamic Island → Voice calls. DM and server calls are supported. Streamer mode can hide names and details as you prefer.
 
-## NixOS: instalação declarativa recomendada
+## NixOS: recommended declarative install
 
 ```nix
 brianos.discord = {
   enable = true;
-  clients = [ "canary" ]; # ou [ "canary" "ptb" "stable" ]
+  clients = [ "canary" ]; # or [ "canary" "ptb" "stable" ]
 };
 ```
 
-O módulo compila Equicord com o companion e instala os canais selecionados usando esse mod. Não instale simultaneamente outra variante do mesmo canal por outro módulo: remova o pacote duplicado ou adapte sua própria derivação. Se você usa plugins próprios/uma distribuição especial, prefira integrar o companion ao mod existente.
+The module builds Equicord with the companion and installs the selected channels with that mod. Do not install another variant of the same channel with a different module at the same time. Remove the duplicate package or adapt your own derivation. If you use your own plugins or a custom distribution, add the companion to your existing mod instead.
 
-Depois do rebuild, **reinicie você mesmo o cliente** quando puder sair da chamada. Uma versão que já estava aberta continua executando o código antigo. A shell e os instaladores não derrubam sua chamada para forçar recarga.
+After the rebuild, **restart the client yourself** when you can leave the call. A client that was already open keeps running the old code. The shell and the installers do not end your call to force a reload.
 
 ## Equibop
 
-Abra o Equibop uma vez para gerar a configuração e então execute:
+Open Equibop once to create its configuration, then run:
 
 ```sh
 brianos-discord-install
 ```
 
-O instalador preserva o build escolhido, acrescenta o companion e usa `equicordDir` quando necessário. Ele requer o ASAR/configuração gerados pelo próprio Equibop. Reinicie o Equibop depois da instalação. Backups ficam em `~/.local/state/nixos-rice/voice-backup/`.
+The installer keeps the build you chose, adds the companion and uses `equicordDir` when needed. It needs the ASAR and configuration that Equibop creates. Restart Equibop after the install. Backups stay in `~/.local/state/nixos-rice/voice-backup/`.
 
-## Vencord / Equicord existentes em diretório gravável
+## Existing Vencord or Equicord in a writable folder
 
-Para um mod já instalado no seu home:
+For a mod already installed in your home:
 
 ```sh
-brianos-discord-install --renderer /caminho/do/seu/mod/renderer.js
+brianos-discord-install --renderer /path/to/your/mod/renderer.js
 ```
 
-Use o `renderer.js` real do mod, não um arquivo inventado nem arquivos de autenticação. O comando mantém backup e evita duplicar o companion. Para arquivos imutáveis em `/nix/store`, use a opção declarativa acima ou acrescente `modules/brianos/voice/discord-bridge.js` ao renderer no `postInstall` da sua derivação Nix.
+Use the real `renderer.js` of the mod. Do not use an invented file or authentication files. The command keeps a backup and stops the companion from being added twice. For read-only files in `/nix/store`, use the declarative option above, or add `modules/brianos/voice/discord-bridge.js` to the renderer in your Nix derivation's `postInstall`.
 
-## Discord gerenciado pelo Shade
+## Discord managed by Shade
 
-O instalador reconhece clientes em execução em diretórios gerenciados `clients/.../resources`, preserva o bootstrap e inclui um hook Electron separado. Ele só modifica formatos reconhecidos. O empacotador público ASAR vem no bundle; formatos ou layouts diferentes exigem adaptação, não são sobrescritos às cegas.
+The installer finds running clients in managed `clients/.../resources` folders, keeps the bootstrap and adds a separate Electron hook. It only changes formats it knows. The public ASAR packager comes in the bundle. Unknown formats or layouts need an adapter and are never overwritten blindly.
 
-Com esse Discord aberto:
+With that Discord open, run:
 
 ```sh
 brianos-discord-install
 ```
 
-Reinicie depois, no momento que preferir. A integração não inclui Shade, seu código privado, chaves ou licenças; instale o cliente legitimamente por conta própria.
+Restart it later, when you prefer. The integration does not include Shade, its private code, keys or licenses. Install the client legitimately on your own.
 
-## Atualizações e limites
+## Updates and limits
 
-O monitor independente observa os diretórios conhecidos por inotify e reaplica hooks substituídos por updates. Nunca reinicia o cliente. Reparos de bootstrap passam a valer na próxima inicialização; uma mudança nas APIs privadas do Discord ainda pode exigir atualização do companion. Não há garantia de compatibilidade eterna com updates de terceiros.
+A separate monitor watches known folders with inotify and puts back hooks that updates replace. It never restarts the client. Bootstrap repairs take effect at the next start. A change in Discord's private APIs can still need a companion update. Compatibility with third-party updates is not guaranteed forever.
 
-No modo externo básico, a ilha não inventa participantes, fotos ou botões funcionais. Quando chegam metadados completos do companion, eles têm prioridade.
+In basic external mode, the island does not invent participants, photos or working buttons. When full metadata arrives from the companion, it takes priority.
 
-## Testar sem interromper a chamada
+## Test without ending the call
 
 ```sh
 brianos ipc call voice status
 ```
 
-- `active: true`: chamada detectada.
-- `external: true`: fallback PipeWire, sem metadados completos.
-- `metadataClients`: clientes que publicaram metadados.
-- `controls: true`: controles disponíveis para a sessão publicada.
+- `active: true`: a call is detected.
+- `external: true`: PipeWire fallback, without full metadata.
+- `metadataClients`: clients that published metadata.
+- `controls: true`: controls are available for the published session.
 
-Se aparecer apenas fallback, confirme qual executável/instalação do Discord você abriu; reinicie o cliente que recebeu o companion, habilite a integração nas Settings e confira Streamer mode. Se nada aparecer, confirme que o Discord usa PipeWire/PulseAudio da sessão e que a ilha não está desabilitada, bloqueada ou oculta em fullscreen.
+If you see only the fallback, check which Discord executable or install you opened. Restart the client that got the companion, enable the integration in Settings and check Streamer mode. If nothing appears, check that Discord uses the session's PipeWire or PulseAudio, and that the island is not disabled, locked or hidden in fullscreen.
 
-Mais detalhes e testes: [README técnico da voz](../modules/brianos/voice/README.md).
+More details and tests: [voice technical README](../modules/brianos/voice/README.md).
 
-## Chamadas recebidas na ilha
+## Incoming calls in the island
 
-O companion publica o estado `incoming` para chamadas de DM/grupo que estão tocando para o usuário local. A ilha expande o cartão e oferece atender (verde) e recusar (vermelho) quando os métodos do cliente estão disponíveis. Clicar no restante do cartão recolhe a ilha sem rejeitar a chamada. O cancelamento pelo chamador limpa o cartão. Uma chamada recebida tem prioridade sobre outra chamada conectada.
+The companion publishes the `incoming` state for DM and group calls that ring for the local user. The island expands the card and offers accept (green) and decline (red) when the client provides those methods. Clicking the rest of the card collapses the island without rejecting the call. A caller cancel clears the card. An incoming call has priority over another connected call.
 
-O Não Perturbe impede a expansão automática. Ative/desative a expansão em Settings → Dynamic Island → Voice calls → Expand incoming calls. Depois de instalar esta versão, reinicie o Discord manualmente quando puder interromper a chamada; o processo já aberto pode continuar com o companion antigo.
+Do Not Disturb stops the automatic expansion. Turn the expansion on or off in Settings → Dynamic Island → Voice calls → Expand incoming calls. After you install this version, restart Discord by hand when you can end the call. An already open process can keep the old companion.
 
-Outros aplicativos podem fornecer uma notificação com categoria `call.incoming` (ou `x-brianos.call.incoming`) e ações `accept`/`answer`/`call.accept` e `reject`/`decline`/`call.reject`. A ilha invoca as ações publicadas pelo próprio aplicativo; não simula cliques nem captura credenciais. Notificações comuns de mensagem não são tratadas como ligações. O app precisa encerrar a notificação ao cancelar/atender a chamada. Uma chamada atendida pode continuar sendo identificada pelo PipeWire quando o app publica streams ativos com `media.role=Communication` ou `phone`.
+Other apps can send a notification with the category `call.incoming` (or `x-brianos.call.incoming`) and the actions `accept`/`answer`/`call.accept` and `reject`/`decline`/`call.reject`. The island calls the actions that the app publishes. It does not simulate clicks or capture credentials. Normal message notifications are not treated as calls. The app must close the notification when the call ends or is answered. An answered call can still be found by PipeWire when the app publishes active streams with `media.role=Communication` or `phone`.
 
-Não existe uma API universal Linux para atender chamadas em qualquer aplicativo: apps que não publicam o estado/ações precisam de um adaptador próprio. Navegadores que não expõem a função de comunicação no PipeWire não podem ser classificados como chamada apenas por usarem o microfone. Controles e participantes não são inventados no fallback.
+There is no universal Linux API to answer calls in any app. Apps that do not publish state and actions need their own adapter. Browsers that do not expose the communication role on PipeWire cannot be classified as a call only because they use the microphone. Controls and participants are not invented in the fallback.
 
-### Toque da shell
+### Shell ringtone
 
-Settings → Sound → Incoming Calls permite habilitar o toque da shell, ajustar o volume e escolher Opening (FaceTime), Reflection ou arquivo local. Opening é o padrão tradicional do FaceTime adotado por esta rice; o padrão pode variar conforme a versão/configuração do macOS. As fontes dos arquivos Apple estão em `modules/brianos/voice/ringtones/SOURCES.json` e conservam seus direitos originais.
+Settings → Sound → Incoming Calls lets you enable the shell ringtone, set the volume and pick Opening (FaceTime), Reflection or a local file. Opening is the traditional FaceTime sound used by this desktop. The default can differ by macOS version or settings. The Apple sound sources are in `modules/brianos/voice/ringtones/SOURCES.json` and keep their original rights.
 
-O toque da shell para ao atender, recusar, recolher o cartão, cancelar a ligação, sair/bloquear a shell ou ativar Não Perturbe. Ele não altera as preferências de som dos aplicativos. Para evitar dois toques simultâneos, desative o toque nativo do app quando optar pelo da shell. O Não Perturbe silencia os sons emitidos pela shell; não consegue impedir todo áudio que terceiros decidam reproduzir.
+The shell ringtone stops when you answer, decline, collapse the card, when the call ends, when you leave or lock the shell, or when Do Not Disturb is on. It does not change the sound settings of apps. To avoid two ringtones at once, turn off the app's own ringtone when you use the shell one. Do Not Disturb mutes sounds from the shell. It cannot stop all audio that third-party apps choose to play.
 
-### Fotos e indicadores de acesso
+### Photos and access indicators
 
-Fotos recebidas como WebP, GIF, JPEG ou PNG do CDN oficial são normalizadas para PNG de 256 px, inclusive antes de o destinatário atender. O cache preserva a última foto durante falhas de rede e as tentativas de download não bloqueiam eventos de mute/deafen. Avatares padrão do Discord também são aceitos. A normalização segue os [formatos e tamanhos documentados pelo Discord](https://github.com/discord/discord-api-docs/blob/main/developers/reference.mdx#image-formatting).
+Photos received as WebP, GIF, JPEG or PNG from the official CDN are converted to 256 px PNG, including before the receiver answers. The cache keeps the last photo through network failures, and download attempts do not block mute or deafen events. Default Discord avatars are accepted too. The conversion follows the [image formats and sizes documented by Discord](https://github.com/discord/discord-api-docs/blob/main/developers/reference.mdx#image-formatting).
 
-O indicador de microfone representa uma conexão de captura ativa no PipeWire, não uma confirmação de que sua voz está sendo transmitida pela rede. Um cliente pode manter o microfone aberto mesmo sem estar transmitindo na chamada. Streams suspensos, desabilitados e conexões pausadas não ativam o indicador; uma captura real ativa continua sendo informada. As exceções por aplicativo permanecem nas configurações de privacidade.
+The microphone indicator shows an active capture connection in PipeWire. It does not confirm that your voice is sent over the network. A client can keep the microphone open without sending audio in the call. Suspended or disabled streams and paused connections do not turn the indicator on. A real active capture is still shown. Per-app exceptions stay in the privacy settings.
 
-## Reparação automática independente da shell
+## Automatic repair, independent of the shell
 
-Para clientes/mods graváveis já instalados:
+For writable clients and mods that are already installed:
 
 ```sh
 ./tools/install-discord-auto-repair.sh
@@ -106,78 +106,34 @@ systemctl --user status brianos-discord-watch.service
 journalctl --user -u brianos-discord-repair.service -n 20
 ```
 
-O instalador copia somente o companion e seu instalador para o perfil local e ativa um monitor inotify por usuário, sem consultas periódicas. A descoberta reconhece os executáveis gerenciados em execução e os módulos oficiais em `~/.config/{discord,discordptb,discordcanary}/app-*/modules/discord_desktop_core*`, mesmo com o cliente fechado. Um lock impede instalações concorrentes com o guard da shell. Os arquivos do companion são substituídos atomicamente, inclusive quando a instalação anterior os deixou somente para leitura. Falhas do guard são tentadas novamente, não marcadas como concluídas.
+The installer copies only the companion and its installer to the user profile and enables a per-user inotify monitor, without polling. Discovery finds running managed executables and official modules in `~/.config/{discord,discordptb,discordcanary}/app-*/modules/discord_desktop_core*`, even when the client is closed. A lock stops installs from running at the same time as the shell guard. Companion files are replaced atomically, including when an earlier install made them read-only. Guard failures are retried and not marked as done.
 
-O monitor não reinicia Discord nem a chamada. Quando uma atualização substitui o bootstrap e o cliente já inicia sem o hook, o reparo prepara a próxima abertura; feche e reabra o cliente quando puder. Node e o empacotador público ASAR do bundle são usados nos clientes empacotados; o módulo oficial não exige reempacotar ASAR. Formatos não reconhecidos são recusados e registrados no journal. Não são lidas credenciais, mensagens ou áudio.
+The monitor does not restart Discord or the call. When an update replaces the bootstrap and the client starts without the hook, the repair prepares the next start. Close and reopen the client when you can. Node and the public ASAR packager from the bundle are used for packed clients. The official module does not need ASAR repacking. Unknown formats are refused and logged to the journal. No credentials, messages or audio are read.
 
-O monitor aguarda eventos de gravação/renomeação nos diretórios de clientes. Atualizações em sequência são agrupadas por três segundos; erros têm até três novas tentativas com espera crescente. Arquivos já corrigidos são verificados pelo cabeçalho ASAR sem extrair o pacote inteiro. Antes da substituição, o instalador compara inode, tamanho e horário para evitar sobrescrever uma atualização concorrente. O antigo timer é desativado e o guard da shell cede ao serviço independente. O teste `tests/test_discord_watch.py` verifica eventos reais, agrupamento e ausência de reparos em repouso num home temporário.
+The monitor waits for write and rename events in the client folders. A burst of updates is grouped for three seconds. Errors get up to three retries with a growing delay. Files that are already fixed are checked by the ASAR header without unpacking the whole package. Before replacing a file, the installer compares inode, size and time to avoid overwriting an update that runs at the same time. The old timer is disabled, and the shell guard yields to the separate service. `tests/test_discord_watch.py` checks real events, grouping and no repairs while idle in a temporary home.
 
-O pacote de reparação inclui também `electron-menu.cjs`, exigido pelo companion.
-O empacotador público ASAR vem fixado no bundle do BrianOS: o instalador
-procura `BRIANOS_ASAR`, o comando no PATH ou o bundle registrado. A antiga
-pasta `Shade/ShadeSelfbot/node_modules` permanece apenas como compatibilidade.
-O serviço usa o comando separado `brianos-discord-repair`; não sobrescreve
-o lançador `brianos-discord-install` gerenciado pelo instalador Arch.
-Arquivos já corrigidos não exigem reempacotamento. O teste de instalação usa um
-home temporário e systemctl simulado; o teste com o ASAR real confere um roundtrip
-do bootstrap e de bytes binários, além da atualização idempotente do companion.
+The repair package also includes `electron-menu.cjs`, which the companion needs. The public ASAR packager is pinned in the BrianOS bundle: the installer looks for `BRIANOS_ASAR`, the command in `PATH`, or the registered bundle. The old `Shade/ShadeSelfbot/node_modules` folder stays only for compatibility. The service uses the separate `brianos-discord-repair` command. It does not overwrite the `brianos-discord-install` launcher managed by the Arch installer. Files that are already fixed do not need repacking. The install test uses a temporary home and a fake `systemctl`. The real ASAR test checks a bootstrap roundtrip and binary bytes, and also checks that the companion update is idempotent.
 
-## Cliente oficial e fotos da chamada
+## Official client and call photos
 
-As instalações oficiais atualizadas por usuário carregam o companion pelo
-`discord_desktop_core/index.js` da versão instalada. O instalador preserva
-`module.exports = require('./core.asar')`, acrescenta somente seu próprio hook
-e guarda o original em backup. Entradas com formato desconhecido ou redirecionadas
-por symlink são recusadas; nenhuma credencial é lida. O monitor acompanha também
-a criação e a substituição desses módulos nas versões Stable, PTB e Canary.
+Official per-user installs load the companion through `discord_desktop_core/index.js` of the installed version. The installer keeps `module.exports = require('./core.asar')`, adds only its own hook and backs up the original. Unknown formats and entries redirected by symlink are refused. No credentials are read. The monitor also follows the creation and replacement of these modules in Stable, PTB and Canary.
 
-Sem esse hook, a detecção externa pode mostrar apenas a inicial do aplicativo:
-o processo de áudio não fornece fotos dos participantes. Após instalar o reparo,
-a próxima abertura do Discord carrega os metadados e avatares. O reparo não
-reinicia o cliente. Uma chamada real e o download das fotos na rede da sessão
-ainda precisam ser confirmados após essa abertura; testes com fixtures não
-substituem essa confirmação.
+Without this hook, external detection can show only the app's initial letter, because the audio process gives no participant photos. After you install the repair, the next Discord start loads the metadata and avatars. The repair does not restart the client. You still need to confirm a real call and the photo download on the session network after that start. Tests with fixtures do not replace this confirmation.
 
-### Discord oficial sem mod: múltiplos runtimes
+### Official Discord without a mod: multiple runtimes
 
-O cliente oficial pode compartilhar `webpackChunkdiscord_app` entre o aplicativo
-e runtimes auxiliares. O companion examina todos os caches retornados pelo
-callback, em vez de reter somente o último (que pode não conter os stores de
-voz). Isso dispensa Vencord/Equicord na descoberta de participantes e avatares.
-O teste `voice/test-store-discovery.cjs` reproduz a sequência de runtimes do PTB
-e verifica a publicação de avatar. A correção também foi validada em chamadas
-reais dos clientes oficiais Stable e PTB, com a foto visível na ilha compacta
-e no cartão expandido.
+The official client can share `webpackChunkdiscord_app` between the app and helper runtimes. The companion checks every cache returned by the callback instead of keeping only the last one, which may not contain the voice stores. This removes the need for Vencord or Equicord to find participants and avatars. `voice/test-store-discovery.cjs` replays the PTB runtime sequence and checks avatar publishing. The fix was also checked in real calls on the official Stable and PTB clients, with the photo visible in the compact island and in the expanded card.
 
-### Instalação automática e atualizações
+### Automatic install and updates
 
-A instalação Arch inclui os arquivos do reparador e as unidades de usuário,
-com backup e rollback pelo instalador. O login e a sessão BrianOS iniciam
-o único monitor automaticamente; não é necessário executar o instalador de
-mods. No NixOS, a unidade é instalada com `brianos.enable`, mesmo quando
-a opção de clientes com Equicord está desabilitada. Essa opção continua opcional.
+The Arch install includes the repair files and user units, with backup and rollback by the installer. Login and the BrianOS session start the single monitor automatically. You do not need to run the mod installer. On NixOS, the unit is installed with `brianos.enable`, even when the Equicord client option is off. That option stays optional.
 
-O monitor atende às pastas oficiais `app-*` e às versões numéricas como
-`0.0.118`, observa novos diretórios e repara substituições do módulo de voz.
-Em repouso, bloqueia em inotify, sem timer de polling. Gravações em sequência
-são agrupadas; a descoberta dos diretórios só se repete quando a estrutura muda.
-O serviço não reinicia o Discord nem chamadas. Se um atualizador iniciar o
-cliente antes de concluir o reparo, o hook corrigido entra na próxima abertura.
-Mudanças incompatíveis futuras do Discord são registradas e recusadas sem
-sobrescrever arquivos desconhecidos; não se promete compatibilidade eterna
-com uma API interna de terceiros.
+The monitor handles the official `app-*` folders and numeric versions such as `0.0.118`. It watches new folders and repairs replacements of the voice module. At rest it blocks in inotify, with no polling timer. A burst of writes is grouped. Folder discovery repeats only when the structure changes. The service does not restart Discord or calls. If an updater starts the client before the repair finishes, the fixed hook loads at the next start. Future incompatible Discord changes are logged and refused without overwriting unknown files. Compatibility with a third-party internal API is never promised forever.
 
 ### Native call controls in auxiliary runtimes
 
-Discord's auxiliary webpack runtimes can export RPC proxies that advertise
-arbitrary properties as functions. Capability discovery rejects these generic
-property-access wrappers and selects the real local audio/channel actions. It
-uses the client's default audio context and reads `isSelfMute`/`isSelfDeaf`
-(or the older getter names) so local state follows the actions immediately.
-Tests cover those proxies before genuine exports in Stable/PTB/Canary fixtures.
-The repair was also verified in a real official PTB call: mute/unmute,
-deafen/undeafen and disconnect, with audio preferences restored afterward.
+Discord's auxiliary webpack runtimes can export RPC proxies that advertise arbitrary properties as functions. Capability discovery rejects these generic property-access wrappers and selects the real local audio and channel actions. It uses the client's default audio context and reads `isSelfMute`/`isSelfDeaf` (or the older getter names), so local state follows the actions immediately. Tests cover those proxies before genuine exports in Stable, PTB and Canary fixtures. The repair was also checked in a real official PTB call: mute, unmute, deafen, undeafen and disconnect, with audio preferences restored afterward.
 
-### Onda da chamada
+### Call wave
 
-A bolha compacta sobrepõe duas ondas em 16 barras. O áudio recebido do WebRTC entra pela esquerda em verde. O sinal da entrada conectada ao cliente, antes do processamento interno do Discord, entra pela direita em amarelo translúcido. O medidor lê blocos de 64 ms em memória, sem salvar áudio ou enviá-lo ao companion. O monitor de entrada para quando a bolha sai de exibição ou o cliente sinaliza mudo. Sem um fluxo compatível, a interface usa o estado de fala informado pelo companion, sem medir volume. Em chamadas de grupo, o lado verde representa a mistura dos participantes.
+The compact bubble overlays two waves in 16 bars. Received WebRTC audio enters from the left in green. The input signal connected to the client, before Discord's internal processing, enters from the right in translucent yellow. The meter reads 64 ms blocks in memory. It does not save audio or send it to the companion. The input monitor stops when the bubble is hidden or the client reports mute. Without a compatible stream, the interface uses the speaking state from the companion and does not measure volume. In group calls, the green side is the mix of the participants.

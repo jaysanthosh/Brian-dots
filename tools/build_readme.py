@@ -204,11 +204,13 @@ BrianOS is a fully renamed and improved build of the desktop:
 
 | Document | Topic |
 | --- | --- |
+| [Documentation index](docs/README.md) | Every guide, design note and report in one place |
 | [One-command install](docs/ONE-COMMAND.md) | Installer steps, cache, releases and supported systems |
 | [Arch guide](docs/ARCH.md) | Manual Arch install, PAM, NVIDIA and the login session |
 | [Updates](docs/UPDATES.md) | Transactional updates, rollback and login behavior |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Shell, compositor, Finder and capture checks |
 | [Architecture](docs/ARCHITECTURE.md) | How the shell, compositor and apps fit together |
+| [Reproducing the build](docs/REPRODUCING.md) | Rebuilding the sources on NixOS and restoring the visual profile |
 | [Liquid Glass and desktop](docs/GLASS-AND-DESKTOP.md) | Glass rendering and desktop behavior |
 | [Wallpaper engine](docs/WALLPAPER-ENGINE.md) | Animated wallpapers and the pinned engine package |
 | [Discord](docs/DISCORD.md) | Discord companion setup |

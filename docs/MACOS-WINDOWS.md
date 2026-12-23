@@ -1,62 +1,62 @@
-# Modo macOS de janelas
+# macOS window mode
 
-O BrianOS usa **macOS** como política inicial em workspaces comuns sem uma escolha salva. O perfil de teclado inicial é **macOS**, independente dessa política. Escolhas explícitas anteriores permanecem válidas.
+BrianOS uses **macOS** as the initial policy in normal workspaces without a saved choice. The initial keyboard profile is **macOS**, independent of that policy. Earlier explicit choices stay valid.
 
-Em **Ajustes → Janelas e efeitos → Window Management**, escolha macOS, Dwindle, Canvas ou Scrolling. O atalho de alternar layout percorre esses quatro modos. A escolha é persistida por workspace. Outros shells mantêm os três modos anteriores.
+In **Settings → Windows and effects → Window Management**, pick macOS, Dwindle, Canvas or Scrolling. The layout shortcut cycles through these four modes. The choice is saved per workspace. Other shells keep the earlier three modes.
 
-## Comportamento implementado
+## Implemented behavior
 
-- Janelas comuns abrem flutuantes, sem reorganizar automaticamente as outras janelas. O foco acompanha o clique; passar o ponteiro sobre outra janela não troca o foco no modo macOS.
-- Maximizar pelos controles BrianOS e Finder ocupa a área útil e mantém as decorações do cliente; restaurar usa a geometria flutuante preservada pelo compositor. Tela cheia continua disponível pelos atalhos existentes.
-- Minimizar pelos controles BrianOS, Finder, protocolo nativo e pelo perfil de atalhos macOS captura a janela e anima sua textura em uma malha até o ícone correspondente da Dock. A restauração faz o percurso inverso.
-- A Dock temporariamente se revela durante a animação. A janela real continua viva em um workspace oculto, sem animação duplicada do compositor. Endereço e PID identificam o cliente.
-- Capturas ficam somente na memória, com limite de 12 janelas. Não são gravadas em disco; fechar a janela ou bloquear a sessão libera as capturas. Sem captura, na redução de movimento ou após reiniciar a shell, a operação usa restauração/minimização direta.
-- O overlay de animação não recebe teclado nem ponteiro, e só existe durante a operação. Falhas de captura têm limite de tempo e usam a operação direta.
-- Sair de Canvas/Scrolling executa a limpeza existente antes de aplicar o novo modo. Voltar a Dwindle desfaz apenas a flutuação gerenciada pelo modo macOS, preservando diálogos originalmente flutuantes.
+- Normal windows open floating and do not rearrange other windows. Focus follows the click. Hovering the pointer over another window does not change focus in macOS mode.
+- Maximize from the BrianOS and Finder controls fills the usable area and keeps client decorations. Restore uses the floating geometry the compositor kept. Fullscreen stays available through the existing shortcuts.
+- Minimize from BrianOS controls, Finder, the native protocol and the macOS shortcut profile captures the window and animates its texture in a mesh to the matching Dock icon. Restore runs the path in reverse.
+- The Dock briefly shows during the animation. The real window stays alive in a hidden workspace, with no doubled compositor animation. Address and PID identify the client.
+- Captures stay in memory only, with a limit of 12 windows. They are not written to disk. Closing the window or locking the session frees the captures. Without a capture, with reduced motion or after a shell restart, the operation uses direct restore or minimize.
+- The animation overlay takes no keyboard or pointer input and exists only during the operation. Capture failures have a time limit and use the direct operation.
+- Leaving Canvas or Scrolling runs the existing cleanup before the new mode is applied. Returning to Dwindle undoes only the floating that macOS mode manages, keeping dialogs that were floating from the start.
 
-## Correção do piscar ao trocar atalhos
+## Fix for flicker when switching shortcuts
 
-A troca anterior chamava `hyprctl reload`, reaplicando toda a configuração do compositor. Agora a configuração registra os handles de seus próprios bindings; a operação desativa esses handles e reinstala os bindings do perfil escolhido. Plugins, monitores, animações e política das janelas não são recarregados. Falhas restauram a preferência anterior.
+The earlier switch called `hyprctl reload`, which reapplied the full compositor config. The config now records the handles of its own bindings. The operation disables those handles and installs the bindings of the chosen profile. Plugins, monitors, animations and window policy are not reloaded. Failures restore the earlier preference.
 
-## Diferenças que permanecem
+## Remaining differences
 
-Esta implementação aproxima a interação do macOS; não transforma o Hyprland no WindowServer da Apple. Aplicativos Linux mantêm suas próprias decorações, menus e atalhos internos. Botões desenhados pelo próprio aplicativo podem escolher tela cheia em vez de maximização. Alguns aplicativos ignoram o protocolo de minimizar. Não há menus globais universais, Spaces nativos da Apple ou garantia de gestos idênticos em todos os touchpads.
+This work approximates macOS interaction. It does not turn Hyprland into Apple's WindowServer. Linux apps keep their own decorations, menus and internal shortcuts. Buttons drawn by the app itself may pick fullscreen instead of maximize. Some apps ignore the minimize protocol. There are no universal global menus, native Apple Spaces or guaranteed identical touchpad gestures on every touchpad.
 
-O efeito usa uma malha e a última imagem capturada, não o compositor/proprietário efeito Genie da Apple. Vídeo fica congelado durante os poucos milissegundos da animação. Quando não há ícone publicado pela Dock, usa o centro inferior da tela como destino. Maximização em outro aplicativo pode seguir regras próprias.
+The effect uses a mesh and the last captured image, not Apple's proprietary Genie compositor effect. Video freezes for the few milliseconds of the animation. When the Dock publishes no icon, the bottom center of the screen is the target. Maximize in another app can follow its own rules.
 
-## Validação
+## Validation
 
-A validação é feita em HOME/runtime/D-Bus separados da sessão em uso. Testes Lua cobrem minimizar/restaurar, workspace, PID reutilizado, modos alternativos, maximização decorada e tela cheia; os testes de atalhos cobrem reinstalação sem duplicação e rollback. O build Nix compila shaders e a integração Finder. Evidências adicionais e limitações de teste gráfico constam no relatório de entrega.
+Validation runs in HOME, runtime and D-Bus contexts separate from the active session. Lua tests cover minimize/restore, workspace, reused PID, alternative modes, decorated maximize and fullscreen. Shortcut tests cover reinstalling without duplicates and rollback. The Nix build compiles shaders and the Finder integration. More evidence and graphical test limits are in the delivery report.
 
-Referências: [janelas no macOS](https://support.apple.com/guide/mac-help/work-with-app-windows-mchlp2469/mac), [atalhos Apple](https://support.apple.com/en-us/102650).
+References: [windows on macOS](https://support.apple.com/guide/mac-help/work-with-app-windows-mchlp2469/mac), [Apple shortcuts](https://support.apple.com/en-us/102650).
 
-Validação desta entrega: build `nix build .#arch`; configuração ativada em HOME temporário aceita por `Hyprland --verify-config`; 20 testes do instalador, 13 do atualizador, 13 do Finder, 9 de personalização e 2 de perfis/política macOS passaram. A captura de buffer e as duas direções do shader renderizaram em Sway privado. A captura específica de um toplevel Hyprland não pôde ser validada nesse ambiente: o backend aninhado falhou ao negociar a versão de protocolo com Sway e Weston. A descoberta global de testes também encontra uma colisão preexistente de nome `test_spotify_bridge`; os conjuntos relacionados acima foram executados separadamente.
+Validation of this work: `nix build .#arch`; the config activated in a temporary HOME passed `Hyprland --verify-config`; 20 installer tests, 13 updater tests, 13 Finder tests, 9 customization tests and 2 macOS profile/policy tests passed. Buffer capture and both shader directions rendered in private Sway. Capturing a Hyprland toplevel could not be checked in that environment because the nested backend failed to agree on the protocol version with Sway and Weston. Full test discovery also finds an existing `test_spotify_bridge` name collision, so the related sets above were run separately.
 
-## Remoção da decoração extra e resposta da animação
+## Removal of the extra decoration and animation response
 
-A barra extra de aplicativos e sua opção nos Ajustes foram removidas. Nenhum plugin de botões é instalado; os controles próprios dos aplicativos permanecem sob responsabilidade deles. O perfil macOS de atalhos continua como padrão.
+The extra app bar and its Settings option were removed. No button plugin is installed. App-owned controls stay the responsibility of each app. The macOS shortcut profile stays the default.
 
-O Genie preserva a imagem composta do vidro e desenha a sombra junto da malha, usando a cor, alcance, deslocamento e potência informados pelo compositor. A sombra acompanha minimizar/restaurar; não é um recorte retangular do wallpaper. A janela real fica sem animação duplicada enquanto está oculta e recupera sua configuração após a restauração.
+The Genie effect keeps the composed glass image and draws the shadow with the mesh, using the color, range, offset and power reported by the compositor. The shadow follows minimize and restore. It is not a rectangular crop of the wallpaper. The real window has no doubled animation while hidden and gets its config back after restore.
 
-O tempo fixo de espera de 220 ms foi removido. Uma única consulta nativa obtém a geometria e os parâmetros da sombra, sem iniciar Python e consultas encadeadas. Restaurar usa a imagem já em memória imediatamente; sem imagem, restaura diretamente. A transição usa um funil em duas fases com a mesma trajetória nas duas direções; a duração é de 480 ms, sem atraso fixo antes de começar. A origem da Dock é calculada na posição de repouso, sem esperar sua animação de revelação.
+The fixed 220 ms wait was removed. One native query gets the geometry and shadow parameters, with no Python start and no chained queries. Restore uses the image already in memory at once, or restores directly when there is no image. The transition uses a two-phase funnel with the same path in both directions. The duration is 480 ms, with no fixed delay before it starts. The Dock origin is computed at the rest position, without waiting for the reveal animation.
 
-O pacote e o módulo de captura usam a mesma versão fixada do Hyprland e fazem parte da geração persistente. O caso de instalação Arch/NVIDIA está adiado e não integra esta alteração.
+The package and the capture module use the same pinned Hyprland version and are part of the persistent generation. The Arch/NVIDIA install case is deferred and not part of this change.
 
-A captura usa uma fonte de textura oculta (`hideSource`), impedindo que a cópia do monitor seja desenhada no overlay. A janela real só é ocultada após a apresentação do primeiro quadro da animação, e o último quadro permanece enquanto a restauração nativa é apresentada. O deslocamento de sombra usa o tipo `Config::VEC2` da ABI do Hyprland, com validação de limites; a leitura incorreta como `Vector2D` podia produzir coordenadas enormes e malhas fora da tela.
+Capture uses a hidden texture source (`hideSource`), which stops the monitor copy from being drawn in the overlay. The real window is hidden only after the first animation frame is shown, and the last frame stays while the native restore is shown. The shadow offset uses the `Config::VEC2` type from the Hyprland ABI, with bounds checks. Reading it incorrectly as `Vector2D` could produce huge coordinates and meshes off the screen.
 
-Verificação visual desta revisão: minimização e restauração foram gravadas em Hyprland privado com os mesmos plugins de vidro e captura. Foram inspecionados os quadros em velocidade normal e em câmera lenta, incluindo o início, o funil, o destino e a troca de volta para a janela real. A captura fica fora da cena visível, sem cursor, e o primeiro quadro é apresentado antes de ocultar o cliente. A origem da Dock é congelada durante cada transição. O efeito aproxima a trajetória do Genie; não se afirma igualdade pixel a pixel com o compositor proprietário da Apple.
+Visual check of this revision: minimize and restore were recorded in private Hyprland with the same glass and capture plugins. Frames were checked at normal speed and in slow motion, including the start, the funnel, the target and the switch back to the real window. The capture stays outside the visible scene, with no cursor, and the first frame is shown before the client is hidden. The Dock origin is frozen during each transition. The effect is close to the Genie path. Pixel-for-pixel equality with Apple's proprietary compositor is not claimed.
 
-Correção posterior: restaurar uma janela minimizada agora usa o workspace ativo no momento da abertura, mesmo que ela tenha sido minimizada em outro. A captura permanece posicionada fora da tela, além de oculta, e o shader só aparece com a textura pronta. A saída do shader é limitada a cores com alfa pré-multiplicado válido; o namespace da animação é excluído explicitamente do vidro a cada recarga de configuração.
+Later fix: restoring a minimized window now uses the active workspace at the time of opening, even if it was minimized on another workspace. The capture also stays positioned off screen, not only hidden, and the shader shows only when the texture is ready. Shader output is limited to colors with valid premultiplied alpha. The animation namespace is explicitly excluded from glass on every config reload.
 
-## Foco e alternância entre janelas
+## Focus and window switching
 
-- **Alt+Tab / ⌘Tab** mostram uma entrada por janela, da mais recente para a mais antiga, com as minimizadas no fim. Quando um aplicativo tem várias janelas, a legenda mostra o título. Escolher uma janela minimizada a restaura.
-- O painel só aparece depois de 100 ms. Um toque rápido troca de janela sem criar a superfície que captura o teclado. O compositor informa a soltura de Alt/Super (`switcher-release`), pois a superfície pode ainda não ter o teclado nesse momento. Depois de exibido, o foco espera o fechamento do painel: o Hyprland recusa foco de janela enquanto uma camada tem teclado exclusivo.
-- O Hyprland foca sem trazer para a frente. No modo macOS, `macos-windows.lua` eleva toda janela que recebe foco, venha ele da Dock, de ⌘`, de notificações ou de menus.
-- Passar o ponteiro sobre a área de trabalho não tira mais o teclado da janela ativa, e clicar nela sempre o devolve. A política fica em `brianos-capture-guard` (`focus-restore-policy.hpp`) e vale com `follow_mouse` 0 ou 2. O modo macOS usa 2: só o clique move o teclado, mas o ponteiro pertence ao que está sob ele, e por isso a Dock percebe quando ele sai e a rolagem alcança janelas sem foco. Clicar na área de trabalho continua lhe dando o teclado.
-- A Dock escolhe a última janela usada pelo histórico atual do compositor. Os ícones em execução mantêm sua posição quando uma janela é elevada.
-- Escolher outra janela enquanto uma restauração ainda anima mantém o foco na escolhida; a restaurada volta sem tomar o teclado. A regra só vale no modo macOS, pois nos demais o ponteiro sozinho move o foco.
-- Um aplicativo que ativa a própria janela minimizada ou oculta (notificação, link) fazia o Hyprland abrir o workspace `special:hidden_*` como sobreposição, que prendia o foco. `macos-windows.lua` agora devolve a janela à área de trabalho.
-- O workspace atual da janela decide se ela está minimizada. O registro em memória guarda apenas a origem e não impede minimizar de novo uma janela trazida de volta por outro caminho.
+- **Alt+Tab / ⌘Tab** show one entry per window, newest first, with minimized windows at the end. When an app has several windows, the label shows the title. Picking a minimized window restores it.
+- The panel appears only after 100 ms. A quick tap switches windows without creating the keyboard-capturing surface. The compositor reports the release of Alt/Super (`switcher-release`), because the surface may not have the keyboard yet at that moment. Once shown, focus waits for the panel to close. Hyprland refuses window focus while a layer has exclusive keyboard.
+- Hyprland focuses without raising. In macOS mode, `macos-windows.lua` raises every window that gets focus, whether from the Dock, ⌘`, notifications or menus.
+- Hovering the pointer over the desktop no longer takes the keyboard from the active window, and clicking the desktop always gives it back. The policy lives in `brianos-capture-guard` (`focus-restore-policy.hpp`) and works with `follow_mouse` 0 or 2. macOS mode uses 2: only a click moves the keyboard, but the pointer belongs to whatever is under it. That lets the Dock notice when the pointer leaves and lets scrolling reach unfocused windows. Clicking the desktop still gives it the keyboard.
+- The Dock picks the last window used in the compositor's current history. Running icons keep their position when a window is raised.
+- Picking another window while a restore is still animating keeps focus on the picked window. The restored window returns without taking the keyboard. This rule applies only in macOS mode, because in the other modes the pointer alone moves focus.
+- An app that activates its own minimized or hidden window (notification, link) used to make Hyprland open the `special:hidden_*` workspace as an overlay that trapped focus. `macos-windows.lua` now returns the window to the desktop.
+- The window's current workspace decides whether it is minimized. The in-memory record keeps only the origin and does not stop a window brought back another way from being minimized again.
 
-Testes: `tests/test_window_switcher.mjs`, `tests/test_minimize_dock.mjs`, `tests/test_dock_focus.py`, `tests/test_macos_windows.py`, `tests/test_macos_shortcuts.py` e `focus-restore-policy-test.cpp` (executado no build do plugin).
+Tests: `tests/test_window_switcher.mjs`, `tests/test_minimize_dock.mjs`, `tests/test_dock_focus.py`, `tests/test_macos_windows.py`, `tests/test_macos_shortcuts.py` and `focus-restore-policy-test.cpp` (run in the plugin build).

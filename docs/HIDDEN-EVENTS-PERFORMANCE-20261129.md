@@ -1,48 +1,48 @@
-# Ilha oculta: expansão automática e auditoria de 29/11/2026
+# Hidden island: automatic expansion and audit of 2026-11-29
 
-## Comportamento implementado
+## Implemented behavior
 
-Uma expansão automática recebida durante a ocultação revela primeiro a cápsula vazia. O conteúdo compacto e as atividades laterais ficam suspensos nessa fase. A expansão só começa quando a animação de revelação chega a 98,5% e decorre um intervalo de 24 ms para apresentar a cápsula limpa. No fim do evento, o cartão recolhe completamente antes de liberar a ocultação ociosa. Novos eventos durante o fechamento reiniciam a revelação; bloquear/desabilitar a ilha cancela a sequência. Movimento reduzido é respeitado.
+An automatic expansion that arrives while the island is hidden first reveals the empty capsule. Compact content and side activities stay suspended in that phase. Expansion starts when the reveal animation reaches 98.5% and 24 ms have passed, so the clean capsule is shown first. At the end of the event, the card collapses fully before the idle hide is allowed. New events during the close restart the reveal. Locking or disabling the island cancels the sequence. Reduced motion is respected.
 
-A coordenação usa bindings e sinais. Há apenas um Timer disparado uma vez por revelação; nenhum polling nem processo adicional. O caminho especial usa apresentação de 240 ms e resposta de expansão de 0,28; os tempos das expansões normais permanecem iguais. Os ganchos do adaptador são verificados na integração para detectar mudanças incompatíveis no código de origem.
+Coordination uses bindings and signals. There is one timer per reveal, fired once. There is no polling or extra process. The special path uses a 240 ms presentation and an expansion response of 0.28. Normal expansion times stay the same. Adapter hooks are checked at integration time to detect incompatible changes in the source code.
 
-## Validação isolada
+## Isolated validation
 
-Foi usado Sway headless/pixman em socket privado, HOME/config/cache temporários, sem acesso ao D-Bus da sessão. O teste instancia IslandWindow real e instrumenta os frames somente na cópia de teste. A configuração e o ponteiro de fonte da sessão do usuário não foram alterados.
+The test used headless Sway/pixman on a private socket, a temporary HOME/config/cache and no access to the session D-Bus. It loads the real `IslandWindow` and adds frame instrumentation only to the test copy. User session config and the font pointer were not changed.
 
-- Revelação vazia → expansão → recolhimento → ocultação: passou.
-- Nenhum frame abriu o conteúdo antes do limiar de revelação.
-- 12 interrupções rápidas e modo de movimento reduzido: passaram.
-- Mais cinco ciclos completos passaram; tempo total observado até expansão praticamente completa: 822–1375 ms, incluindo animações, renderização e consultas IPC.
-- Integração repetida é idempotente; seus ganchos foram verificados.
-- Normalização de notificações passou, inclusive avatares, anexos explícitos, fallback, espaços, markup e emoji.
-- Política de ícones: 450 combinações passaram.
-- Settings: 48 páginas × três ciclos por versão, 144 navegações, nenhum erro de carregamento.
-- Suite Settings: cinco testes executados passaram, cinco testes dependentes de ambiente foram ignorados; não representam cobertura de UI adicional.
-- Teste de branding/About atualizado para a janela nativa: passou.
+- Empty reveal → expansion → collapse → hide: passed.
+- No frame opened the content before the reveal threshold.
+- 12 rapid interruptions and reduced-motion mode: passed.
+- Five more full cycles passed. Total time to a nearly complete expansion: 822–1375 ms, including animation, rendering and IPC queries.
+- Repeated integration is idempotent. Its hooks were checked.
+- Notification normalization passed, including avatars, explicit attachments, fallback, spaces, markup and emoji.
+- Icon policy: 450 combinations passed.
+- Settings: 48 pages × three cycles per version, 144 navigations, no load errors.
+- Settings suite: five tests ran and passed; five environment-dependent tests were skipped. They do not add UI coverage.
+- The branding/About test was updated for the native window and passed.
 
-## Memória e responsividade
+## Memory and responsiveness
 
-Comparação com `neutral-menus-20261129`, candidata `island-reveal-20261129`. São versões combinadas; não atribuir toda diferença apenas à nova coordenação da ilha.
+Comparison with `neutral-menus-20261129`, candidate `island-reveal-20261129`. These are combined versions, so do not attribute the whole difference to the new island coordination.
 
-| Medida | Anterior | Candidata |
+| Measure | Earlier | Candidate |
 |---|---:|---:|
-| PSS shell ociosa depois dos ciclos | 554,7 MiB | 544,9 MiB |
-| PSS Settings, ciclo 1 | 235,9 MiB | 229,8 MiB |
-| PSS Settings, ciclo 2 | 239,9 MiB | 242,9 MiB |
-| PSS Settings, ciclo 3 | 243,8 MiB | 237,9 MiB |
-| Mediana navegação Settings + IPC | 204,2 ms | 205,0 ms |
-| p95 navegação Settings + IPC | 446,0 ms | 426,2 ms |
-| CPU ociosa Settings, amostra de 1,5 s / um núcleo | 0% | 0,67% |
+| Idle shell PSS after the cycles | 554.7 MiB | 544.9 MiB |
+| Settings PSS, cycle 1 | 235.9 MiB | 229.8 MiB |
+| Settings PSS, cycle 2 | 239.9 MiB | 242.9 MiB |
+| Settings PSS, cycle 3 | 243.8 MiB | 237.9 MiB |
+| Median Settings navigation + IPC | 204.2 ms | 205.0 ms |
+| p95 Settings navigation + IPC | 446.0 ms | 426.2 ms |
+| Idle Settings CPU, 1.5 s sample on one core | 0% | 0.67% |
 
-Foram realizados 48 pares de abertura/fechamento de painéis/prateleira por versão. Não houve crescimento contínuo de PSS na candidata nos três ciclos. A mediana IPC dos painéis variou de 91,4 para 113,6 ms, embora o máximo tenha caído de 537 para 348 ms: não há evidência suficiente para declarar ganho de velocidade. Nenhuma das duas versões usou swap nesses registros.
+There were 48 panel and shelf open/close pairs per version. Candidate PSS did not grow steadily across the three cycles. Panel IPC median changed from 91.4 to 113.6 ms, while the maximum fell from 537 to 348 ms. This is not enough evidence to claim a speed gain. Neither version used swap in these logs.
 
-## Limites e pendência detectada
+## Limits and one open issue
 
-Não é possível garantir ausência absoluta de lag: na renderização por software ainda houve intervalos de frame de 77–322 ms nos cinco ciclos da ilha (p95 por ciclo 26–56 ms). Estes números não comprovam fluidez na GPU/monitor do usuário. Não foram alterados shaders, qualidade de imagem, resolução nem frequência para melhorar artificialmente a medição.
+Absolute lack of lag cannot be guaranteed. With software rendering, frame intervals of 77–322 ms still occurred in the five island cycles (cycle p95 26–56 ms). These numbers do not prove smoothness on the user's GPU and monitor. Shaders, image quality, resolution and refresh rate were not changed to improve the measurement.
 
-As fontes locais de review referenciam um ambiente Python do Nix que já não existe: `5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env`. Isso impede validar completamente os workers de bateria/prateleira nessas cópias. A receita versionada declara Pillow, GI, PyMuPDF, rembg e onnxruntime corretamente. Tentou-se recuperar pelo cache com compilação local desabilitada (`max-jobs=0`), mas a composição do ambiente requer uma derivação sem substituto disponível. Não foi substituída por um Python incompleto nem feita compilação pesada. Essa dependência precisa ser reconstruída/restaurada para comprovar esses fluxos de ponta a ponta.
+The local review sources reference a Nix Python environment that no longer exists: `5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env`. That blocks full validation of the battery and shelf workers in those copies. The versioned recipe correctly declares Pillow, GI, PyMuPDF, rembg and onnxruntime. Recovery from cache with local builds disabled (`max-jobs=0`) was tried, but the environment needs a derivation with no available substitute. It was not replaced by an incomplete Python, and no heavy build was run. This dependency must be rebuilt or restored to prove those flows end to end.
 
-Os testes cobrem navegação e os fluxos descritos, não todas as ações de hardware, rede, autenticação e serviços de cada página. Não houve ativação destas alterações na sessão atual.
+The tests cover navigation and the flows above, not every hardware, network, login or service action on each page. These changes were not activated in the current session.
 
-Dados resumidos: [reviews/hidden-events-20261129](reviews/hidden-events-20261129). Teste reproduzível: `tests/check_hidden_event_reveal_ui.py`, exige BRIANOS_TEST_SOURCE, BRIANOS_REVIEW_DIR, BRIANOS_TEST_QS e XDG_RUNTIME_DIR/ WAYLAND_DISPLAY de compositor privado.
+Summary data: [reviews/hidden-events-20261129](reviews/hidden-events-20261129). Reproducible test: `tests/check_hidden_event_reveal_ui.py`. It needs `BRIANOS_TEST_SOURCE`, `BRIANOS_REVIEW_DIR`, `BRIANOS_TEST_QS` and `XDG_RUNTIME_DIR`/`WAYLAND_DISPLAY` from a private compositor.

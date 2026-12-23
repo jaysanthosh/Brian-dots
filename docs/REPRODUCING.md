@@ -1,49 +1,49 @@
-# Reconstruir o Hyprland e a BrianOS
+# Rebuilding Hyprland and BrianOS
 
-O ponto de recuperação desta revisão é a tag **`rice-share-2026-11-28-r1`**, na branch **`main`** do repositório `anglesofsin/brianos`. A branch `main` contém esta revisão e as correções posteriores. A tag fixa as fontes; `flake.lock` fixa os inputs e as versões compatíveis do compositor e das dependências.
+The recovery point for this revision is the tag **`rice-share-2026-11-28-r1`** on the **`main`** branch of `jaysanthosh/Brian-dots`. The `main` branch contains this revision and later fixes. The tag pins the sources. `flake.lock` pins the inputs and the compatible compositor and dependency versions.
 
-Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substitui o sistema específico de discos, bootloader, GPU, usuários e rede de outra máquina. A instalação não depende dos diretórios temporários usados durante o desenvolvimento.
+This guide rebuilds the desktop environment and its integrations. It does not replace the disks, bootloader, GPU, users and network setup of another machine. The install does not depend on temporary folders used during development.
 
-## O que está versionado
+## What is versioned
 
-| Parte | Fontes e receita |
-|---|---|
-| Hyprland, atalhos, fullscreen/maximização, workspaces normais e especiais | `modules/hyprland-lua/`, `modules/hyprland.nix`, `modules/infinite-desktop/` |
-| Patches do compositor e versão compatível | `nix/overlay.nix`, `modules/hyprland-0.57-*.patch`, `flake.lock` |
-| Shell, painéis, Settings e personalização | `upstream/brianos/`, integradores em `modules/brianos/`, ordem de montagem em `modules/rice.nix` |
-| Liquid Glass e correções das transições | `modules/brianos/compositor/hyprglass.nix` e patches referenciados por essa receita |
-| Telemetria, proteção de foco e contorno maximizado | `modules/brianos/rendering/geometry/` |
-| Dynamic Island, ícones, menus, widgets e utilitários | `modules/brianos/island-shelf/`, `island-dashboard/`, fontes, assets e integradores relacionados |
-| Finder, Enter para renomear, portal e Quick Look | `finder/`, `finder-portal/`, `desktop-files/`, `quicklook/` sob `modules/brianos/` |
-| Wallpaper animado, extração de quadro e cores | `live-backdrop/`, `wallpaper-theme/`, `display-wallpaper/` |
-| Perfil visual opcional da revisão | `profiles/current-desktop/profile.json` |
-| Instalação NixOS / Arch | `nix/module.nix`, `examples/flake.nix`, `arch/`, `docs/ARCH.md` |
-| Diagnóstico e testes | `scripts/check-rebuild.py`, `tests/`, testes dos componentes e `docs/reviews/` |
+| Part | Sources and recipe |
+| --- | --- |
+| Hyprland, shortcuts, fullscreen/maximize, normal and special workspaces | `modules/hyprland-lua/`, `modules/hyprland.nix`, `modules/infinite-desktop/` |
+| Compositor patches and matching version | `nix/overlay.nix`, `modules/hyprland-0.57-*.patch`, `flake.lock` |
+| Shell, panels, Settings and customization | `upstream/brianos/`, integrators in `modules/brianos/`, build order in `modules/rice.nix` |
+| Liquid Glass and transition fixes | `modules/brianos/compositor/hyprglass.nix` and patches referenced by that recipe |
+| Telemetry, focus protection and maximized outline | `modules/brianos/rendering/geometry/` |
+| Dynamic Island, icons, menus, widgets and utilities | `modules/brianos/island-shelf/`, `island-dashboard/`, fonts, assets and related integrators |
+| Finder, Enter to rename, portal and Quick Look | `finder/`, `finder-portal/`, `desktop-files/`, `quicklook/` under `modules/brianos/` |
+| Animated wallpaper, frame sampling and colors | `live-backdrop/`, `wallpaper-theme/`, `display-wallpaper/` |
+| Optional visual profile for the revision | `profiles/current-desktop/profile.json` |
+| NixOS / Arch install | `nix/module.nix`, `examples/flake.nix`, `arch/`, `docs/ARCH.md` |
+| Diagnostics and tests | `scripts/check-rebuild.py`, `tests/`, component tests and `docs/reviews/` |
 
-A tag histórica `desktop-rebuild-2026-11-27` fica disponível para recuperação, mas não inclui as correções recentes de notificações, Quick Look, dock e Alt+Tab. Para compartilhar a sessão desta revisão, use `rice-share-2026-11-28-r1` ou a branch indicada acima.
+The historical tag `desktop-rebuild-2026-11-27` is kept for recovery, but it does not include recent fixes to notifications, Quick Look, the dock and Alt+Tab. To share the session of this revision, use `rice-share-2026-11-28-r1` or the branch above.
 
-As fontes vendorizadas incluem seus assets, fontes, shaders e licenças. Não são submódulos que precisem ser encontrados em outro checkout local. Os inputs externos são obtidos pelas receitas Nix. Dependências externas ainda precisam estar disponíveis em seus servidores ou caches; Git não guarda todos os binários do Nix store.
+The vendored sources include their assets, fonts, shaders and licenses. They are not submodules that need another local checkout. External inputs come from the Nix recipes. External dependencies still need to be available on their servers or caches. Git does not store every Nix store binary.
 
-## 1. Salvar o que é pessoal
+## 1. Save what is personal
 
-Antes de reinstalar, preserve seu próprio `hardware-configuration.nix`, a flake do host e os arquivos pessoais. O GitHub contém o código e o perfil visual sanitizado; não contém uma cópia das suas contas ou da sua pasta pessoal.
+Before you reinstall, keep your own `hardware-configuration.nix`, host flake and personal files. GitHub has the code and the sanitized visual profile. It does not have a copy of your accounts or home folder.
 
-Arquivos que exigem um backup **local separado**, quando quiser restaurá-los:
+Files that need a **separate local backup** if you want to restore them:
 
-- `~/.config/brianos/`: configurações pessoais, widgets com conteúdo, notas, alarmes e histórico da ilha.
-- `~/.local/state/brianos/island-shelf/`: referências da bandeja, preferências e dados dos utilitários. Os arquivos originais referenciados pela bandeja precisam ser salvos separadamente.
-- `~/.config/kitty/` e personalizações adicionais de outros aplicativos.
-- Wallpapers, vídeos, fotos, avatares, arquivos do usuário e scripts próprios que não fazem parte do projeto.
-- Credenciais/pareamentos do KDE Connect, keyring, chaves de provedores de IA, contas e sessões dos aplicativos.
-- Configurações do Spicetify/Spotify, extensões de aplicativos e modelos externos opcionais que você usa.
+- `~/.config/brianos/`: personal settings, widgets with content, notes, alarms and island history.
+- `~/.local/state/brianos/island-shelf/`: tray references, preferences and utility data. Save the original files that the tray references separately.
+- `~/.config/kitty/` and other custom app settings.
+- Wallpapers, videos, photos, avatars, user files and your own scripts that are not part of the project.
+- KDE Connect credentials and pairings, keyring, provider keys, accounts and app sessions.
+- Spicetify/Spotify settings, app extensions and optional external models that you use.
 
-Não é necessário preservar `~/.local/state/brianos/active-review`, `/tmp/qi-*` ou caminhos `/nix/store/...` anotados em relatórios antigos. Eles descrevem os builds e ativações da máquina de desenvolvimento. As fontes e receitas no repositório substituem essa dependência. Capturas locais citadas em relatórios também não são necessárias para compilar a interface.
+You do not need to keep `~/.local/state/brianos/active-review`, `/tmp/qi-*` or `/nix/store/...` paths written in old reports. They describe the builds and activations of the development machine. The sources and recipes in the repository replace that dependency. Local screenshots named in reports are not needed to build the interface.
 
-### Síntese de voz opcional
+### Optional voice synthesis
 
-O caminho padrão de `say.sh` usa o eSpeak NG instalado pelo módulo. Os helpers opcionais do Kokoro, inclusive `setup-kokoro.sh` e `kokoro/shell.nix`, também estão versionados. O ambiente Nix desse helper usa uma revisão/hash fixos. Sua instalação Python/modelos via rede e um servidor RVC externo não fazem parte do build básico da interface; preserve seus próprios modelos/configurações se os usa. Esta revisão não executou nem validou novamente a instalação dos modelos opcionais.
+The default path in `say.sh` uses the eSpeak NG installed by the module. The optional Kokoro helpers, including `setup-kokoro.sh` and `kokoro/shell.nix`, are versioned too. The Nix environment of that helper uses a fixed revision and hash. Your Python/model install over the network and an external RVC server are not part of the basic interface build. Keep your own models and settings if you use them. This revision did not run or re-check the optional model install.
 
-## 2. Obter a revisão certa
+## 2. Get the right revision
 
 ```sh
 git clone --branch main --single-branch \
@@ -55,11 +55,11 @@ git status --short
 python3 scripts/check-rebuild.py
 ```
 
-Se o repositório exigir autenticação, use seu acesso GitHub/SSH. Nunca escreva tokens dentro da flake. A saída vazia de `git status --short` confirma que o checkout não tem alterações locais; o verificador examina os inputs relativos rastreados e os scripts dos atalhos, mas não substitui um build.
+If the repository needs authentication, use your GitHub or SSH access. Never write tokens into the flake. Empty `git status --short` output confirms that the checkout has no local changes. The checker examines tracked relative inputs and shortcut scripts, but it does not replace a build.
 
-## 3. Compilar sem alterar a sessão
+## 3. Build without changing the session
 
-Em x86_64 Linux com Nix e flakes habilitados:
+On x86_64 Linux with Nix and flakes enabled:
 
 ```sh
 nix build .#shell-source --no-link --print-out-paths
@@ -68,141 +68,111 @@ nix build .#brianos .#hyprland .#hyprland-config .#workspace-scripts --no-link
 nix flake check --no-build
 ```
 
-`#shell-source` monta os QML, Python, assets e alterações na ordem real de produção. Os outros alvos compilam os plugins e wrappers correspondentes. Não copie para outra instalação os `.so` de uma sessão antiga: Hyprland e os plugins devem ser construídos pelo mesmo lock e toolchain. O carregador verifica a compatibilidade; não contorne uma rejeição de ABI.
+`#shell-source` assembles the QML, Python, assets and changes in the real production order. The other targets build the matching plugins and wrappers. Do not copy `.so` files from an old session to another install. Hyprland and the plugins must be built by the same lock and toolchain. The loader checks compatibility. Do not bypass an ABI rejection.
 
-Um build completo pode precisar baixar dependências e compilar o compositor, GTK, Rust ou componentes Qt. Falta de espaço/inodes, indisponibilidade de upstream e falta de rede podem impedir o build e devem ser tratadas como falhas, não como instalação concluída.
+A full build may download dependencies and compile the compositor, GTK, Rust or Qt parts. Low disk space or inodes, unavailable upstream sources and no network can stop the build. Treat these as failures, not as a finished install.
 
-## 4. Instalar no NixOS
+## 4. Install on NixOS
 
-Use [examples/flake.nix](../examples/flake.nix) como referência. Mantenha os módulos do seu próprio host e importe `inputs.brianos.nixosModules.default`. Para usar a tag fixa no input:
+Use [examples/flake.nix](../examples/flake.nix) as a reference. Keep your own host modules and import `inputs.brianos.nixosModules.default`. To pin the fixed tag in the input:
 
 ```nix
 inputs.brianos.url = "git+https://github.com/jaysanthosh/Brian-dots.git?ref=rice-share-2026-11-28-r1";
 inputs.nixpkgs.follows = "brianos/nixpkgs";
 ```
 
-Na configuração do host:
+In the host configuration:
 
 ```nix
 brianos = {
   enable = true;
-  user = "seuusuario";
+  user = "youruser";
   discord = { enable = true; clients = [ "canary" ]; };
 };
 ```
 
-Atualize o lock da flake do host para registrar esse input. Se já usa Home Manager ou outro gerador de Hyprland, retire a geração concorrente dos mesmos arquivos antes de ativar. O módulo instala links em `~/.config/hypr` e os helpers em `~/scripts`; preserve mudanças pessoais que existam nesses destinos.
+Update the host flake lock to record this input. If you already use Home Manager or another generator for Hyprland, remove the other generator for the same files before you activate. The module links files in `~/.config/hypr` and helpers in `~/scripts`. Keep personal changes in those destinations.
 
 ```sh
-sudo nixos-rebuild build --flake /caminho/da/flake-do-host#seuhost
-sudo nixos-rebuild switch --flake /caminho/da/flake-do-host#seuhost
+sudo nixos-rebuild build --flake /path/to/host-flake#yourhost
+sudo nixos-rebuild switch --flake /path/to/host-flake#yourhost
 ```
 
-Entre na sessão Hyprland pelo seu método de login e selecione a interface:
+Log in to the Hyprland session the way you normally do, then select the interface:
 
 ```sh
 rice-shell switch brianos
 rice-shell status
 ```
 
-Para o KDE Connect em uma instalação NixOS nova, confira também `programs.kdeconnect.enable = true` no host e faça novamente o pareamento; instalar o cliente sem liberar a descoberta na rede pode impedir que o celular apareça. Aplicativos pessoais como Spotify e navegadores continuam sendo responsabilidade dos pacotes do seu host, salvo os clientes Discord habilitados pela opção acima.
+For KDE Connect on a fresh NixOS install, also set `programs.kdeconnect.enable = true` on the host and pair the devices again. Installing the client without allowing network discovery can stop your phone from appearing. Personal apps such as Spotify and browsers stay the responsibility of your host packages, except for the Discord clients enabled by the option above.
 
-Não é preciso instalar o plugin manualmente ou recriar os scripts temporários de revisão. O wrapper carregará os plugins e a shell montados pela receita. O módulo não substitui bootloader, discos, senhas ou o método de login.
+You do not need to install the plugin by hand or recreate temporary review scripts. The wrapper loads the plugins and shell built by the recipe. The module does not replace the bootloader, disks, passwords or login method.
 
-## 5. Restaurar o perfil visual desta revisão
+## 5. Restore the visual profile of this revision
 
-O perfil é **opcional**. Os padrões genéricos continuam em `defaults/`. Para conferir o que o perfil alterará:
+The profile is **optional**. The generic defaults stay in `defaults/`. To see what the profile will change:
 
 ```sh
 cd ~/brianos
 python3 scripts/visual-profile.py restore profiles/current-desktop/profile.json
 ```
 
-Para aplicar:
+To apply it:
 
 ```sh
 python3 scripts/visual-profile.py restore profiles/current-desktop/profile.json --apply
 ```
 
-O script salva os arquivos anteriores em `~/.local/state/brianos/profile-backups/<data>/`, mescla as preferências JSON e usa gravação atômica. Ele não reinicia aplicativos. Reabra Settings e a shell pelo fluxo normal; reabra o Kitty para que ele leia opacidade, margens e cores restauradas.
+The script saves the previous files in `~/.local/state/brianos/profile-backups/<date>/`, merges the JSON preferences and writes atomically. It does not restart apps. Reopen Settings and the shell in the normal way. Reopen Kitty so it reads the restored opacity, margins and colors.
 
-O perfil inclui parâmetros da ilha, aparência, cantos, Dock, navegação, ícones contextuais, opções de vidro, idioma/escala e a configuração visual do Kitty. A transparência do terminal depende tanto da configuração do Kitty quanto do plugin — instalar apenas o plugin não recria essa parte do visual.
+The profile includes island, appearance, corner, Dock, navigation, contextual icon, glass, language/scale and Kitty visual settings. Terminal transparency depends on both the Kitty config and the plugin. Installing only the plugin does not recreate that part of the look.
 
-Não inclui textos privados, pastas/arquivos fixados, servidores, histórico, conteúdo de widgets, notas, localização do clima, foto, arquivos de wallpaper ou chaves. Portanto, não promete reproduzir seus dados pessoais ou cada pixel de um wallpaper ausente. Se quiser exportar outro perfil visual sanitizado:
+It does not include private text, pinned folders or files, servers, history, widget content, notes, weather location, photos, wallpaper files or keys. It therefore does not promise to reproduce your personal data or every pixel of a missing wallpaper. To export another sanitized visual profile:
 
 ```sh
-python3 scripts/visual-profile.py export /caminho/do/perfil-visual.json
+python3 scripts/visual-profile.py export /path/to/visual-profile.json
 ```
 
-Para desfazer, pare a interface antes de restaurar os arquivos correspondentes do diretório de backup, preservando também eventuais edições posteriores. Arquivos que não existiam antes da importação não têm cópia anterior no backup.
+To undo it, stop the interface before restoring the matching files from the backup folder. Keep any later edits as well. Files that did not exist before the import have no earlier copy in the backup.
 
-## 6. Conferência após a instalação
+## 6. Check after install
 
-- Mesa vazia mostra Finder na menubar; confira também a saída de uma special workspace.
-- Alt+F maximiza e restaura a organização; fullscreen solicitado pelo aplicativo continua funcionando.
-- Dock oculta/exibe e amplia ícones ao arrastar arquivos; painéis e widgets mantêm o vidro vivo.
-- Settings abre cada página; a busca encontra controles e restaurar teclado não apaga ajustes do mouse/compositor.
-- Enter renomeia na Mesa/Finder; Espaço abre Quick Look e Escape fecha.
-- Música, fila suportada, player flutuante e chamadas Discord usam as integrações documentadas.
-- Wallpaper animado: confira reprodução, limites opcionais e paleta pelo primeiro quadro.
-- Troque workspaces com dois terminais transparentes. As correções de borda e amostragem estão incluídas; o relato visual residual da máquina original ainda exigia confirmação do usuário na data desta revisão.
+- An empty workspace shows Finder in the menu bar. Check the output of a special workspace too.
+- Alt+F maximizes and restores the arrangement. Fullscreen requested by an app keeps working.
+- The Dock hides and shows, and magnifies icons when you drag files. Panels and widgets keep live glass.
+- Settings opens every page. Search finds controls, and resetting the keyboard does not erase mouse or compositor settings.
+- Enter renames in the desktop and Finder. Space opens Quick Look and Escape closes it.
+- Music, supported queues, the floating player and Discord calls use the documented integrations.
+- Animated wallpaper: check playback, optional limits and the palette from the first frame.
+- Switch workspaces with two transparent terminals. The edge and sampling fixes are included. The remaining visual report from the original machine still needed user confirmation at the date of this revision.
 
-Para problemas, veja [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [DISCORD.md](DISCORD.md), [NATIVE-GLASS-RUNTIME.md](NATIVE-GLASS-RUNTIME.md) e os relatórios de revisão. Um teste isolado não garante comportamento de outra GPU, monitor, dispositivo de áudio ou autenticação.
+For problems, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [DISCORD.md](DISCORD.md), [NATIVE-GLASS-RUNTIME.md](NATIVE-GLASS-RUNTIME.md) and the review reports. An isolated test does not guarantee behavior on another GPU, monitor, audio device or login setup.
 
-## Recarregar a shell
+## Reload the shell
 
-Na BrianOS, Super+Shift+F5 recarrega QML no mesmo processo pelo protocolo
-nativo do Hyprland. Não encerra a shell nem restaura o perfil da mesa. A recarga
-pode reconstruir controles e helpers; não substitui um restart ao trocar
-bibliotecas nativas ou variáveis de ambiente.
+In BrianOS, Super+Shift+F5 reloads QML in the same process through Hyprland's native protocol. It does not stop the shell or restore the desktop profile. The reload can rebuild controls and helpers. It does not replace a restart after changing native libraries or environment variables.
 
-No terminal, `rice-shell reload` solicita a mesma recarga por IPC e também pode
-iniciar a shell se estiver fechada. `rice-shell start` abre; `rice-shell restart`
-faz um reinício completo somente da shell selecionada. A saída e a troca para
-outra rice continuam restaurando o perfil como antes.
+In a terminal, `rice-shell reload` asks for the same reload over IPC and can also start the shell if it is closed. `rice-shell start` opens it. `rice-shell restart` does a full restart of the selected shell only. Output and switching to another rice keep restoring the profile as before.
 
-Veja [validação e tempos medidos](reviews/soft-reload-2026-11-28.md).
+See [validation and measured times](reviews/soft-reload-2026-11-28.md).
 
-## Arch e outros sistemas
+## Arch and other systems
 
-No Arch use [docs/ARCH.md](ARCH.md) e o bundle `#arch`, com os serviços do host e wrappers de GPU indicados ali. Não execute `nixos-rebuild` no Arch. Outras distribuições não foram validadas como instalações completas por esta revisão.
+On Arch, use [docs/ARCH.md](ARCH.md) and the `#arch` bundle, with the host services and GPU wrappers described there. Do not run `nixos-rebuild` on Arch. Other distributions were not validated as complete installs by this revision.
 
-## Validação deste ponto de recuperação
+## Validation of this recovery point
 
-A auditoria atual conferiu 142 referências de arquivos Nix, 19 helpers de atalhos e 14 dependências transitivas locais, sem arquivos ausentes. A montagem real de `#shell-source` passou após corrigir duas incompatibilidades na ordem dos integradores: o banner de notificações e a criação de `SettingsPathRow`. Os testes de exportação/restauração sanitizada e do integrador de notificações passaram; a revisão estrutural de Settings também passou.
+The current audit checked 142 file references in Nix, 19 shortcut helpers and 14 local transitive dependencies, with no missing files. The real `#shell-source` build passed after two integrator order issues were fixed: the notification banner and the creation of `SettingsPathRow`. The sanitized export/restore tests and the notification integrator test passed. The structural review of Settings passed too.
 
-Os scripts agora têm interpretadores ajustados pelo Nix e dependências de execução explícitas. O repositório contém as fontes e receitas necessárias; não exige copiar o Nix store da máquina original. Uma reinstalação completa em disco vazio não foi executada. Os builds nativos e a disponibilidade dos downloads externos devem ser conferidos com os comandos da seção 3 antes de ativar em outra máquina.
+Scripts now have interpreters set by Nix and explicit runtime dependencies. The repository holds the sources and recipes it needs. It does not need a copy of the Nix store from the original machine. A complete reinstall on an empty disk was not run. Native builds and external download availability must be checked with the commands in section 3 before activation on another machine.
 
+### Share of 2026-11-28
 
-### Compartilhamento de 28/11/2026
+The `rice-share-2026-11-28-r1` tag includes recent fixes to notifications, native Quick Look, Downloads, drag to apps, the desktop grid and Alt+Tab. The clean `nix build .#shell-source --no-link` build passed in this revision, as did the static audit and the three profile export/restore tests. The visual profile was exported again with the current preferences and includes Snap to Grid, without file positions or personal content.
 
-A tag `rice-share-2026-11-28-r1` inclui as correções recentes de notificações,
-Quick Look nativo, Downloads, arraste para aplicativos, grade da mesa e Alt+Tab.
-O build limpo de `nix build .#shell-source --no-link` passou nesta revisão,
-assim como a auditoria estática e os três testes de exportação/restauração do
-perfil. O perfil visual foi reexportado com as preferências atuais e inclui
-Snap to Grid, sem posições de arquivos ou conteúdo pessoal.
+This validates the source assembly. It does not equal a fresh install on another computer or a rebuild of every native plugin in this audit. Hyprland and the plugins must keep using the same `flake.lock` and toolchain. The install for another user does not depend on the test overlays in `active-review`. Hardware, GPU, disk, user and credential settings belong to the target computer. Run the native builds from section 3 before activation.
 
-Isso valida a montagem das fontes; não equivale a uma instalação nova em outro
-computador nem a recompilar novamente todos os plugins nativos nesta auditoria.
-Hyprland e plugins devem continuar usando o mesmo flake.lock e toolchain.
-Não há dependência dos overlays de teste em active-review na instalação de outro
-usuário. As configurações de hardware, GPU, discos, usuário e credenciais são do
-computador de destino. Execute os builds nativos da seção 3 antes da ativação.
+The first `rice-share-2026-11-28` tag was replaced by `rice-share-2026-11-28-r1`. An extra check found that the old public lock selected Hyprland 0.56.2, while the current session uses 0.57.2. Revision r1 pins commit `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947` and its dependencies, enabling the modern plugin recipes and the same patches. Do not use the tag without r1 to reproduce the current session.
 
-
-A primeira tag `rice-share-2026-11-28` foi substituída por
-`rice-share-2026-11-28-r1`: a conferência adicional detectou que o lock público
-antigo selecionava Hyprland 0.56.2, enquanto a sessão atual usa 0.57.2. A revisão
-r1 fixa explicitamente o commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 e suas
-dependências, habilitando as receitas modernas de plugins e os mesmos patches.
-Não use a tag sem r1 para tentar reproduzir a sessão atual.
-
-
-Conferências da r1: `nix eval .#hyprland.version --raw` retorna
-`0.57.2+date=2026-11-09_11cbc6c`; os dois patches versionados passam em
-`git apply --unidiff-zero --reverse --check` no checkout modificado usado na sessão atual.
-A tentativa conjunta de build moderno de `#shell-source` e `#geometry-plugin`
-foi interrompida antes de concluir. O build de fontes mencionado acima passou
-antes da correção do lock; não deve ser interpretado como validação do conjunto
-nativo moderno da r1. Execute os builds da seção 3 no destino antes de ativar.
+Checks for r1: `nix eval .#hyprland.version --raw` returns `0.57.2+date=2026-11-09_11cbc6c`. The two versioned patches pass `git apply --unidiff-zero --reverse --check` on the modified checkout used in the current session. The combined modern build of `#shell-source` and `#geometry-plugin` was stopped before it finished. The source build above passed before the lock fix and must not be read as validation of the modern native r1 set. Run the section 3 builds on the target before activation.
