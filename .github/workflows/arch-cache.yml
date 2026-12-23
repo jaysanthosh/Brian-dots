@@ -27,14 +27,16 @@ jobs:
         env:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
         run: |
-          if [[ -n $CACHIX_AUTH_TOKEN ]]; then
+          if [[ -n $CACHIX_AUTH_TOKEN ]] &&
+             curl -q -fsSL --proto '=https' --max-time 20 https://brianos.cachix.org/nix-cache-info >/dev/null; then
             echo upload=true >> "$GITHUB_OUTPUT"
           else
             echo upload=false >> "$GITHUB_OUTPUT"
-            echo "::warning::CACHIX_AUTH_TOKEN is not set; builds run without uploading and no release is created."
+            echo "::warning::The brianos Cachix cache is unavailable or CACHIX_AUTH_TOKEN is not set; skipping the cache build and release."
           fi
   build:
     needs: credential
+    if: needs.credential.outputs.upload == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     environment: arch-release
