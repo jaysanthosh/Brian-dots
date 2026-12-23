@@ -128,6 +128,8 @@ fi
 say 'Step 1 of 3 · Host packages, Nix and PAM'
 note 'pacman runs a full upgrade with its normal questions. Read the output.'
 note 'Your administrator password is needed for sudo.'
+# Make sure Windows line endings from older checkouts cannot break the scripts.
+sed -i 's/\r$//' "$SOURCE/arch/system-setup.sh" "$SOURCE/arch/install.sh" "$SOURCE/arch/update.py" 2>/dev/null || true
 sudo bash "$SOURCE/arch/system-setup.sh"
 
 say 'Step 2 of 3 · Check and build the desktop'

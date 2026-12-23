@@ -1,6 +1,13 @@
 # BrianOS
 
+[![Arch Linux](https://img.shields.io/badge/Arch_Linux-supported-1793d1?logo=archlinux&logoColor=white)](#installation-on-arch-linux)
+[![Linux](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)](#requirements)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Install](https://img.shields.io/badge/Install-one_command-2ea44f)](#installation-on-arch-linux)
+
 BrianOS is a complete, macOS-inspired Linux desktop for **Arch Linux and Arch-based systems**. It includes a Liquid Glass shell, Dynamic Island, Control Center, Settings, Finder, Spotlight, widgets, an App Store and a one-command installer.
+
+> **Install in one command:** `curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash`
 
 ## Screenshots
 
