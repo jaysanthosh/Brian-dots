@@ -47,7 +47,7 @@ def insert_module(text, module, previous=None):
             if old.startswith(BEGIN + '\n(') and old.endswith(')\n' + END):
                 contents = old[len(BEGIN)+2:-(len(END)+2)]
                 known = previous is not None and old == BEGIN + '\n(' + previous.rstrip() + '\n)\n' + END
-                if known or hashlib.sha256(contents.encode()).hexdigest() == '5ea9bb40626500bd97291b2573daf171c50a9dac1ca188723db28a28d52dd04e':
+                if known or hashlib.sha256(contents.encode()).hexdigest() == '75e7d48d54fcc5622f688e4543a60d15ef0308940f40f204220e4aff71a8214c':
                     return text[:start] + block + text[stop:]
         raise ValueError('Preserving a modified BrianOS module')
     matches = list(re.finditer(r'(?m)^[ \t]*imports\s*=\s*\[', text))
