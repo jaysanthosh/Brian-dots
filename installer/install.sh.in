@@ -316,7 +316,8 @@ ensure_nix() {
         root install -Dm600 /dev/stdin "$receipt"
     nix_dirs=$dirs
     installed_nix=1
-    attempt Nix root "$tool" install linux --no-confirm --no-modify-profile ||
+    attempt Nix root "$tool" install linux --no-confirm --no-modify-profile \
+        --extra-conf "extra-substituters = $cache_url" --extra-conf "extra-trusted-public-keys = $cache_key" ||
         { rm -f "$tool"; fail "$(msg 'Falha ao instalar o Nix.' 'Could not install Nix.' 'Error al instalar Nix.')"; }
     rm -f "$tool"
     find_nix || fail "$(msg 'Não encontrei o Nix.' 'Cannot find Nix.' 'No se encontró Nix.')"
@@ -331,7 +332,8 @@ fetch_setup() {
         if [[ -f $setup/realise ]]; then
             local path
             while read -r path; do
-                attempt Setup root "${nix_bin%/nix}/nix-store" --realise "$path" --add-root "/nix/var/nix/gcroots/brianos-dev-${path:11:8}" || fail 'Setup download failed'
+                attempt Setup root "${nix_bin%/nix}/nix-store" --realise "$path" --add-root "/nix/var/nix/gcroots/brianos-dev-${path:11:8}" \
+                    --option extra-substituters "$cache_url" --option extra-trusted-public-keys "$cache_key" || fail 'Setup download failed'
             done <"$setup/realise"
         fi
         [[ -x $setup/bin/python3 ]] || fail 'Unpinned installer: setup has no python3.'
@@ -342,7 +344,8 @@ fetch_setup() {
         fi
         return 0
     fi
-    attempt Setup root "${nix_bin%/nix}/nix-store" --realise "$setup_path" --option require-sigs true ||
+    attempt Setup root "${nix_bin%/nix}/nix-store" --realise "$setup_path" \
+        --option extra-substituters "$cache_url" --option extra-trusted-public-keys "$cache_key" --option require-sigs true ||
         fail "$(msg 'Não foi possível baixar a configuração.' 'Cannot download the setup window.' 'No se pudo descargar la configuración.')"
     setup=$generation/setup
     "${nix_bin%/nix}/nix-store" --realise "$setup_path" --add-root "$setup" --indirect >>"$log" 2>&1 ||
@@ -709,6 +712,7 @@ main() {
         # The desktop user may not be trusted to add a substituter.
         printf '[cachix-root]\n' >>"$log"
         root /run/current-system/sw/bin/nix-store --realise "$bundle_path" \
+            --option extra-substituters "$cache_url" --option extra-trusted-public-keys "$cache_key" \
             --option require-sigs true --max-jobs 0 >>"$log" 2>&1 </dev/null || :
         if fetch BrianOS "$bundle" "$bundle_path"; then cache_result=cachix; fi
     fi

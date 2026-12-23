@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# One-command entry point: downloads the current BrianOS installer from main.
-# Options are passed on: --uninstall, --yes, --graphics MODE, --help.
+# https://github.com/jaysanthosh/Brian-dots
+# Runs the newest BrianOS installer that passed the install and uninstall test in fresh Arch, Fedora and
+# Ubuntu VMs (CI makes a release "latest" only then). Each release's installer is pinned to its exact sources
+# and binaries. Options are passed on: --uninstall, --yes, --config FILE.
 set -euo pipefail
-url=${BRIANOS_INSTALL_URL:-https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh}
+url=${BRIANOS_RELEASE_URL:-https://github.com/jaysanthosh/Brian-dots/releases/latest/download/install.sh}
 if ! installer=$(curl -q -fsSL --proto '=https' --tlsv1.2 --max-time 120 "$url"); then
     echo 'Cannot download the BrianOS installer. Check your connection and try again.' >&2
     exit 1
