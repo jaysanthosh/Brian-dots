@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 BEFORE = '''<div align="center">
 
+<img src="docs/assets/banner.svg" alt="BrianOS — a calm, glassy Linux desktop built for Arch" width="100%">
+
 # BrianOS
 
 **A calm, glassy Linux desktop built for Arch.**
@@ -33,6 +35,24 @@ BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. 
 | ⚡ **Install** | One command. Host setup, Nix build or download, and the login session in one run |
 | 🔄 **Updates** | Transactional updater with rollback, or Settings → System Updates |
 | 📜 **License** | GPL-3.0 |
+
+## Why BrianOS
+
+- **Feels finished.** The menu bar, Dock, widgets, lock screen, notifications, apps and Settings share one look and one set of habits.
+- **Keeps your system.** BrianOS installs as a separate session for your account. Your display manager, GPU driver, network setup and existing Hyprland files stay as they are.
+- **Safe updates.** Each install is a separate generation. A failed update rolls back, and the last good one stays installed.
+- **Fast when cached.** CI builds the desktop into a public binary cache. The installer downloads prebuilt binaries first and builds from source only when they are missing.
+- **Easy to remove.** One command removes the session and restores the files the installer backed up.
+
+## Is BrianOS for you?
+
+| You want | BrianOS |
+| --- | --- |
+| A macOS-style desktop on Arch | Yes. Liquid Glass, Dynamic Island, Dock, Finder, Spotlight, Control Center and Settings. |
+| To keep your current desktop | Yes. BrianOS adds a separate session and starts nothing on your current desktop. |
+| NVIDIA, AMD or Intel graphics | Yes, through the host driver. Hybrid graphics are experimental. |
+| An immutable system (Bazzite, Silverblue) | No. BrianOS needs a normal Arch-based system with systemd. |
+| A home folder path with spaces | No. Keep your home path free of spaces for the included scripts and shortcuts. |
 
 ## Quick install
 

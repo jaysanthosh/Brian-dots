@@ -45,7 +45,9 @@ while (( $# )); do
     case $1 in
         --uninstall) MODE=uninstall ;;
         --yes|-y) ASSUME_YES=1 ;;
-        --graphics) GRAPHICS=${2:?Missing graphics mode}; shift ;;
+        --graphics)
+            (( $# >= 2 )) || fail 'Missing graphics mode. Use --graphics mesa, nvidia or none.'
+            GRAPHICS=$2; shift ;;
         --help|-h) usage; exit 0 ;;
         *) fail "Unknown option $1. Run with --help." ;;
     esac
