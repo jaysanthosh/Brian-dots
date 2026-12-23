@@ -1,43 +1,26 @@
-<div align="center">
+<p align="center"><a href="https://github.com/jaysanthosh/Brian-dots/en.html"><img src="website/assets/leaf.webp" width="132" alt="BrianOS"></a></p>
+<h1 align="center">BrianOS</h1>
+<p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
+<p align="center">
+  <a href="https://github.com/jaysanthosh/Brian-dots/en.html" title="Watch the desktop tour"><kbd>&ensp;<strong>Website</strong>&ensp;</kbd></a>
+  <a href="docs/REPRODUCING.md" title="NixOS"><kbd>&ensp;<strong>NixOS</strong>&ensp;</kbd></a>
+  <a href="docs/ARCH.md" title="Arch Linux"><kbd>&ensp;<strong>Arch Linux</strong>&ensp;</kbd></a>
+</p>
+<p align="center">
+  <a href="https://github.com/jaysanthosh/Brian-dots/releases" title="Releases"><img src="docs/presentation/badges/releases.png" height="20" alt="Releases"></a>
+  <a href="LICENSE" title="License GPL-3.0"><picture><source media="(max-width: 400px)" srcset="docs/presentation/badges/gpl.png"><img src="docs/presentation/badges/license.png" height="20" alt="License GPL-3.0"></picture></a>
+  <a href="#credits-and-licenses" title="Credits"><img src="docs/presentation/badges/credits.png" height="20" alt="Credits"></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new" title="Report a bug"><img src="docs/presentation/badges/bug-en.png" height="20" alt="Report a bug"></a>
+</p>
+<p align="center">
+  <a href="docs/presentation/pt.md" title="Português"><img src="docs/presentation/icons/pt.png" width="36" alt="Português"></a>
+  <a href="docs/presentation/en.md" title="English"><img src="docs/presentation/icons/en.png" width="36" alt="English"></a>
+  <a href="docs/presentation/es.md" title="Español"><img src="docs/presentation/icons/es.png" width="36" alt="Español"></a>
+</p>
 
-# BrianOS
+[![BrianOS](website/assets/desktop-dark.webp)](https://github.com/jaysanthosh/Brian-dots/en.html)
 
-**A polished, macOS-inspired Linux desktop for Arch Linux.**
-
-Liquid Glass shell · Dynamic Island · Control Center · Finder · Spotlight · App Store · one-command installer
-
-[![Arch Linux](https://img.shields.io/badge/Arch_Linux-supported-1793d1?logo=archlinux&logoColor=white)](#requirements)
-[![Linux](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)](#requirements)
-[![Wayland](https://img.shields.io/badge/Session-Wayland-00b4d8?logo=wayland&logoColor=white)](#features)
-[![Nix Flakes](https://img.shields.io/badge/Built_with-Nix_Flakes-5277C3?logo=nixos&logoColor=white)](#installation-on-arch-linux)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Install](https://img.shields.io/badge/Install-one_command-2ea44f)](#installation-on-arch-linux)
-
-</div>
-
-> **Install in one command**
-> ```bash
-> curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
-> ```
-
-BrianOS turns Arch Linux into a complete, beautiful desktop. It keeps Arch as Arch: your system packages stay under `pacman`, the desktop comes from a pinned Nix flake, and your current desktop and Hyprland files are never replaced. Prebuilt binaries come from the signed **brianos** Cachix cache, so most installs download instead of compile.
-
----
-
-## Table of contents
-
-- [Screenshots](#screenshots)
-- [Installation on Arch Linux](#installation-on-arch-linux)
-- [What changed in BrianOS](#what-changed-in-brianos)
-- [Features](#features)
-- [Apps included](#apps-included)
-- [Repository layout](#repository-layout)
-- [Documentation](#documentation)
-- [Requirements](#requirements)
-- [Troubleshooting](#troubleshooting)
-- [Contributing and credits](#contributing-and-credits)
-
----
+Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 
 ## Screenshots
 
@@ -58,8 +41,6 @@ BrianOS turns Arch Linux into a complete, beautiful desktop. It keeps Arch as Ar
 ![BrianOS Settings About page and the Calculator app side by side](docs/screenshots/settings-about-calculator.jpg)
 
 *Settings and Calculator: the Settings app open on the About page with the laptop card, computer information (model, processor, memory) and sidebar sections. The Calculator app is open beside it with a glass keypad. Both use the Liquid Glass window material.*
-
----
 
 ## Installation on Arch Linux
 
@@ -124,8 +105,6 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 
 The uninstaller removes BrianOS, the packages and settings it added, and restores your previous login. Personal files are kept.
 
----
-
 ## What changed in BrianOS
 
 BrianOS is a fully renamed and improved build of the desktop:
@@ -139,15 +118,13 @@ BrianOS is a fully renamed and improved build of the desktop:
 - **Prebuilt binaries**: CI publishes signed builds for every push to the **brianos** Cachix cache and pins the exact Nix store paths in a per-revision release. The installer uses those binaries first and falls back to a local build if they are missing.
 - **Bug fixes**: fixed the no-op branding script, removed a broken external App Store cache URL, fixed renamed site links, and fixed Windows line endings that could break the Arch scripts.
 
----
-
 ## Features
 
 ### Liquid Glass
 
 Every panel, menu, the Dock, Control Center, Spotlight and the Dynamic Island use the Prism glass material. It refracts the wallpaper through rounded edges, adds a thin light bevel, subtle color dispersion, automatic darkening over bright areas and readable text on any wallpaper. Glass is adjustable per element in Settings.
 
-### Dynamic Island
+### <img src="modules/brianos/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
 
 Music, calendar, weather, timers, alarms and live activities share one pill at the top of the screen. It supports media controls, artwork, an expandable music player, a widget shelf, Discord call controls and a Spotify queue view.
 
@@ -166,8 +143,6 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 - Lock screen with PAM login, media, notifications, network and clock styles.
 - Light and dark appearance, accent colors, icon styles, GTK and cursor themes.
 - Wallpapers: static, animated video and theme-aware wallpapers.
-
----
 
 ## Apps included
 
@@ -192,8 +167,6 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 - Notification center with grouped notifications, Do Not Disturb and reply support.
 - KDE Connect support for phone pairing.
 
----
-
 ## Repository layout
 
 | Folder | Contents |
@@ -208,8 +181,6 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 | `docs/` | Guides, architecture notes, validation reports and screenshots |
 | `tests/` | Unit tests, installer tests and VM installer tests |
 | `site/`, `website/` | Project website and pages |
-
----
 
 ## Documentation
 
@@ -227,8 +198,6 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 | [Theming](docs/THEMING.md) | Themes, colors and icons |
 | [Arch installer notes](arch/README.md) | Arch scripts and their tests |
 
----
-
 ## Requirements
 
 - Arch Linux, CachyOS, EndeavourOS, Manjaro or another Arch-based system.
@@ -236,8 +205,6 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 - `sudo`, internet, and free space in the Nix store.
 - Your normal Arch GPU driver. Intel, AMD and NVIDIA are supported. Hybrid graphics are experimental.
 - A home folder path without spaces, for the included scripts and shortcuts.
-
----
 
 ## Troubleshooting
 
@@ -247,16 +214,48 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 - **Installer failed**: open the log path printed at the end of the run. On Arch it is usually `~/.local/share/brianos/builds/install.log`.
 - **Need details**: read [Troubleshooting](docs/TROUBLESHOOTING.md) and [Arch guide](docs/ARCH.md).
 
----
-
 ## Contributing and credits
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 
 BrianOS includes work from open-source projects. Each component keeps its own license. See [THIRD_PARTY.md](THIRD_PARTY.md) for the full list and [LICENSE](LICENSE) for the project license (GPL-3.0).
 
-<div align="center">
+<!-- CONTRIBUTORS:START -->
 
-**BrianOS** · built with care for Linux and open source.
+## <img id="contributors" src="modules/brianos/settings-icons/assets/users.png" width="36" align="absmiddle" alt=""> Contributors
 
-</div>
+**4 participants** · Thank you to everyone who helps build BrianOS. Join us by testing a fix, translating a menu or sharing an idea.
+
+<p>
+  <a href="CONTRIBUTING.md"><kbd>&ensp;<strong>Contribution&nbsp;guide</strong>&ensp;</kbd></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20"><kbd>&ensp;<strong>Report&nbsp;a&nbsp;bug</strong>&ensp;</kbd></a>
+  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20"><kbd>&ensp;<strong>Suggest&nbsp;a&nbsp;feature</strong>&ensp;</kbd></a>
+</p>
+
+### Code & documentation
+
+<p>
+  <a href="https://github.com/7291"><kbd><img src="docs/presentation/avatars/50723167.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@7291</strong>&ensp;</kbd></a>
+  <a href="https://github.com/cazzubat"><kbd><img src="docs/presentation/avatars/66221633.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@cazzubat</strong>&ensp;</kbd></a>
+</p>
+
+### Ideas & feedback
+
+<p>
+  <a href="https://github.com/qpanx"><kbd><img src="docs/presentation/avatars/98268557.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@qpanx</strong>&ensp;</kbd></a>
+  <a href="https://github.com/shreyasspoojary531-ux"><kbd><img src="docs/presentation/avatars/225688314.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@shreyasspoojary531-ux</strong>&ensp;</kbd></a>
+</p>
+
+<!-- CONTRIBUTORS:END -->
+
+## <img id="credits-and-licenses" src="modules/brianos/settings-icons/assets/about.png" width="36" align="absmiddle" alt=""> Credits and licenses
+
+### Design inspiration
+
+Apple’s macOS Tahoe inspired the layout of BrianOS, from the translucent menu bar to the way the Dock responds to the pointer. Liquid Glass and Dynamic Island informed how we present controls and live activity on Linux.
+
+### Legal notice
+
+BrianOS is an independent Linux project. Apple Inc. does not develop, sponsor or endorse it. Apple and macOS are [trademarks of Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html). The [BrianOS license](LICENSE) does not grant rights to Apple’s fonts, icons or other artwork.
+
+[Third-party licenses](THIRD_PARTY.md)
