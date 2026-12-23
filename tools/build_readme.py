@@ -7,8 +7,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 BEFORE = '''<div align="center">
 
-<img src="docs/assets/banner.svg" alt="BrianOS — a calm, glassy Linux desktop built for Arch" width="100%">
-
 # BrianOS
 
 **A calm, glassy Linux desktop built for Arch.**
