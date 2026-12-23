@@ -4,19 +4,38 @@
 
 **A calm, glassy Linux desktop built for Arch.**
 
+> Liquid Glass · Dynamic Island · Control Center · Finder · one-command install
+
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-8b5cf6?style=flat-square)](LICENSE)
 [![Arch Linux](https://img.shields.io/badge/platform-Arch%20Linux-1793d1?style=flat-square&logo=archlinux&logoColor=white)](#requirements)
+[![Wayland](https://img.shields.io/badge/Wayland-ready-0ea5e9?style=flat-square)](https://wayland.freedesktop.org/)
 [![Hyprland and Quickshell](https://img.shields.io/badge/session-Hyprland%20%2B%20Quickshell-2b2b2b?style=flat-square)](#features)
 [![Nix](https://img.shields.io/badge/build-Nix%20flake-5277c3?style=flat-square&logo=nixos&logoColor=white)](#quick-install)
 [![One command](https://img.shields.io/badge/install-one%20command-0ea5e9?style=flat-square)](#quick-install)
+
 [![Tests](https://github.com/jaysanthosh/Brian-dots/actions/workflows/tests.yml/badge.svg)](https://github.com/jaysanthosh/Brian-dots/actions/workflows/tests.yml)
 [![Binary cache](https://github.com/jaysanthosh/Brian-dots/actions/workflows/arch-cache.yml/badge.svg)](https://github.com/jaysanthosh/Brian-dots/actions/workflows/arch-cache.yml)
+[![Contributors](https://img.shields.io/github/contributors/jaysanthosh/Brian-dots?style=flat-square&color=8b5cf6)](https://github.com/jaysanthosh/Brian-dots/graphs/contributors)
+[![Last commit](https://img.shields.io/github/last-commit/jaysanthosh/Brian-dots/main?style=flat-square&color=0ea5e9)](https://github.com/jaysanthosh/Brian-dots/commits/main)
 
 [Install](#quick-install) · [Screenshots](#screenshots) · [Features](#features) · [Apps](#apps-included) · [Docs](#documentation) · [Contribute](#contributing-and-credits)
 
 </div>
 
 BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. It pairs a patched Hyprland compositor with a Quickshell interface, Liquid Glass panels, a Dynamic Island, a full Control Center, Finder, Settings and a set of daily apps. Every part is renamed, themed and tuned for BrianOS.
+
+> **One command. A finished Arch desktop.** BrianOS prepares the host, builds or downloads the desktop and adds a separate login session. Your current desktop stays installed.
+
+## Highlights
+
+| | |
+| --- | --- |
+| 🧊 **Liquid Glass** | Prism glass with refraction, soft bevels, color dispersion, adaptive darkening and readable text on any wallpaper. |
+| 🏝️ **Dynamic Island** | Music, calendar, weather, timers, calls, notifications and live activity in one pill. |
+| 🎛️ **Control Center** | Draggable glass tiles, quick toggles, sliders, Wi-Fi, Bluetooth, Focus and a clean editor. |
+| 🪟 **Daily apps** | Finder, Quick Look, Spotlight, Launchpad, Calculator, Activity Monitor, Capture, App Store and QuickGaming. |
+| ⚡ **One-command install** | Host checks, Nix setup, prebuilt cache, login session and readable failure messages. |
+| 🛡️ **Safe updates** | Transactional updates with rollback, Settings integration and a separate desktop generation. |
 
 ## At a glance
 
@@ -118,6 +137,24 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 
 The uninstaller removes BrianOS, the packages and settings it added, and restores your previous login. Personal files are kept.
 
+## How it fits together
+
+```text
+Arch host + GPU driver
+        │
+        ├── patched Hyprland compositor
+        │         │
+        │         └── Wayland portals and session services
+        │
+        ├── Quickshell desktop shell
+        │         ├── Prism Liquid Glass
+        │         ├── Dynamic Island and menu bar
+        │         ├── Control Center and widgets
+        │         └── Finder, Spotlight, Settings and daily apps
+        │
+        └── Nix bundle: pinned packages, cache paths and safe generations
+```
+
 ## Screenshots
 
 ### Control Center
@@ -201,6 +238,7 @@ BrianOS is a fully renamed and improved build of the desktop:
 - **New BrianOS app icon**: a fresh icon for the About card, logo chooser, boot and app assets.
 - **Liquid Glass rework**: new `Prism.frag` shader with a softer bevel, smoother five-tap blur, cleaner red and blue dispersion, a directional sheen, a soft bottom inner shade and dithering to stop gradient banding.
 - **Better Control Center**: lighter glass, clearer hover feedback, a glassy Edit Controls pill, better sliders, animated rows and a cleaner editor.
+- **Smoother island motion**: width, height and page transitions use smoother `OutQuint` curves with the same accessibility reduce-motion behavior.
 - **One-command Arch installer**: simple `install.sh` with install, update, `--yes`, `--graphics` and `--uninstall`. It prepares the host, builds or downloads the Nix bundle and registers the login session.
 - **Prebuilt binaries**: CI publishes builds to the **brianos** Cachix cache and pins the exact Nix store paths in a per-revision release. The installer uses those binaries first and falls back to a local build if they are missing.
 - **Bug fixes**: fixed the no-op branding script, removed a broken external App Store cache URL, fixed renamed links, protected scripts from Windows line endings and tightened the installer checks.
@@ -253,6 +291,18 @@ BrianOS is a fully renamed and improved build of the desktop:
 - **Screen lock password is rejected**: check PAM messages with `journalctl -b` and `faillock --user "$USER"`. Test the lock from a TTY first.
 - **Installer failed**: open the log path printed at the end of the run. On Arch it is usually `~/.local/share/brianos/builds/install.log`.
 - **Need details**: read [Troubleshooting](docs/TROUBLESHOOTING.md) and [Arch guide](docs/ARCH.md).
+
+## Quick answers
+
+**Will BrianOS replace my current desktop?** No. It installs a separate login session and leaves your current desktop, display manager and files in place.
+
+**Do I need Nix knowledge?** No. The installer uses the pinned flake and passes the needed options. You only need a normal Arch system with sudo and internet.
+
+**Can I use NVIDIA?** Yes. The wrapper uses your host driver and reloads after a driver update or reboot. Hybrid graphics are still experimental.
+
+**Where are my settings?** BrianOS keeps personal shell preferences in `~/.config/brianos`. The installer record and generations live in `~/.local/state/brianos-arch`.
+
+**How do I remove it?** Run the uninstall option from the installer while you are outside the BrianOS session. Personal files stay safe.
 
 ## Contributing and credits
 
