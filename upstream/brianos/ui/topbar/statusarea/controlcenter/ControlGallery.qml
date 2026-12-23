@@ -95,6 +95,9 @@ Scope {
                                                 id: face
                                                 info: tile.modelData
                                                 opacity: tile.added ? 0.55 : 1
+                                                scale: faceHover.hovered ? 1.05 : 1
+                                                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                                HoverHandler { id: faceHover }
 
                                                 Drag.active: dragHandler.active
                                                 Drag.dragType: Drag.Automatic
@@ -158,7 +161,7 @@ Scope {
                                                 elide: Text.ElideRight
                                                 color: Theme.ink(parent, false)
                                                 font.pixelSize: 11
-                                                font.weight: Font.Medium
+                                                font.weight: tile.added ? Font.Bold : Font.Medium
                                                 font.family: "SF Pro Text"
                                                 renderType: Text.NativeRendering
                                             }

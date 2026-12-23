@@ -1,6 +1,6 @@
 # Third-party notices
 
-BrianOS includes work from open-source projects. Each component keeps its own license.
+BrianOS includes work from many projects. Each component keeps its own license. The shell source snapshot is from https://github.com/jaysanthosh/Brian-dots/tree/6e8f51b87f66ad33b295694a042e50410bc06263.
 
 | Component | Origin | License / notice |
 | --- | --- | --- |

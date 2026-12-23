@@ -79,7 +79,7 @@ class PointerFocus(unittest.TestCase):
         flags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', '--libs', 'wayland-client'], text=True))
         subprocess.run(['cc', '-I' + str(self.root), str(ROOT / 'tests/fixtures/private_pointer.c'), str(self.root / 'virtual-pointer.c'),
                         '-o', str(self.root / 'pointer'), *flags], check=True)
-        subprocess.run(['cc', '-shared', '-fPIC', '-O2', str(ROOT / 'tools/presentation/studio/parent-compat.c'), '-ldl',
+        subprocess.run(['cc', '-shared', '-fPIC', '-O2', str(ROOT / 'tools/testing/parent-compat.c'), '-ldl',
                         '-o', str(self.root / 'parent.so')], check=True)
 
     def sockets(self):

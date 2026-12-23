@@ -1,6 +1,6 @@
-# Diagnóstico e remoção
+# Troubleshooting and removal
 
-## Shell ou atalhos
+## Shell or shortcuts
 
 ```sh
 rice-shell status
@@ -10,38 +10,38 @@ brianos ipc call capture status
 brianos ipc call voice status
 ```
 
-Log: `~/.local/state/nixos-rice/shell.log`. Reinicie a shell com `rice-shell restart`; se um processo antigo encerrou o reinício junto com ele, use `rice-shell start`. Isso pode encerrar uma gravação de tela ativa.
+Log: `~/.local/state/nixos-rice/shell.log`. Restart the shell with `rice-shell restart`. If an old process ended the restart with it, use `rice-shell start`. This can end an active screen recording.
 
-Atalhos são calculados no carregamento da configuração Hyprland. A troca gerenciada faz os ajustes necessários; evite rodar várias shells por autostarts independentes. Não atualize o compositor isoladamente dos plugins/patches e do portal compatível.
+Shortcuts are calculated when the Hyprland configuration loads. The managed switch applies the needed changes. Do not start several shells from separate autostart entries. Do not update the compositor apart from its plugins, patches and matched portal.
 
-## Primeira instalação / mudança do compositor
+## First install or compositor change
 
-A ativação de NixOS não substitui o executável Hyprland já em execução. Para usar uma nova versão do compositor e seus patches, inicie uma sessão nova quando puder. Não carregue plugins de uma versão diferente no processo antigo.
+NixOS activation does not replace an already running Hyprland binary. To use a new compositor version and its patches, start a new session when you can. Do not load plugins from a different version into an old process.
 
-O módulo usa a configuração Lua do Hyprland fixado pela flake; não foi feito para versões arbitrárias de Hyprland de outra distribuição. Teclas de brilho dependem de backlight ou DDC/CI suportado no monitor; desktops precisam de I²C/DDC habilitado. Nem todo monitor implementa controle de brilho por software.
+The module uses the Hyprland Lua configuration pinned by the flake. It is not made for arbitrary Hyprland versions from another distribution. Brightness keys need a backlight or DDC/CI support on the monitor. Some monitors do not support software brightness control.
 
-## Finder / vidro
+## Finder and glass
 
-O Finder usa Nautilus/GTK e overlays de recursos. As transparências dependem também do compositor. O vidro GTK não é o mesmo shader de refração usado em painéis Quickshell. O botão amarelo decorativo pode aparecer sem minimizar: isso preserva a estética no ambiente tiling.
+Finder uses Nautilus/GTK and feature overlays. Transparency also depends on the compositor. GTK glass is not the same refraction shader used by Quickshell panels. The decorative yellow button can appear without minimizing; this keeps the look in a tiling environment.
 
-## Quick Look e Quickshot
+## Quick Look and Quickshot
 
-Quick Look é o visualizador padrão de formatos compatíveis somente enquanto o perfil desta rice está ativo. O aplicativo de abertura externa anterior é preservado. Espaço/Esc/clique fora fecham a prévia. Alguns codecs dependem do backend Qt Multimedia/GStreamer e das capacidades da GPU.
+Quick Look is the default previewer for supported formats while the BrianOS desktop profile is active. The previous external opener is kept. Space, Esc or a click outside closes the preview. Some codecs depend on the Qt Multimedia/GStreamer backend and GPU support.
 
-Quickshot precisa do portal/captura funcionando na sessão Wayland. Screenshots pessoais e clipboard não são parte deste repositório. Não confunda build/testes unitários com comprovação visual em outro monitor/GPU.
+Quickshot needs a working portal and capture in the Wayland session. Personal screenshots and clipboard contents are not part of this repository. A unit test or build does not replace a visual check on another monitor or GPU.
 
-## Atualizar
+## Update
 
 ```sh
 cd ~/brianos
 git pull
 ```
 
-Se usa o repositório como input remoto, atualize somente o input na flake do seu sistema e reconstrua. As fontes vendorizadas da shell não mudam com `nix flake update`: substituir o upstream exige revisar os integradores. O commit de origem é registrado em `upstream/SOURCES.json`.
+If you use the repository as a remote flake input, update only that input in your system flake and rebuild. Vendored shell sources do not change with `nix flake update`; replacing the upstream needs a review of the integrators. The source commit is recorded in `upstream/SOURCES.json`.
 
-## Ilha Dinâmica desaparecida ou vidro mostrando só o wallpaper
+## Dynamic Island missing or glass showing only wallpaper
 
-Verifique o estado real sem bloquear a tela:
+Check the real state without locking the screen:
 
 ```sh
 brianos ipc call lock state
@@ -49,27 +49,14 @@ brianos ipc call rosa status
 hyprctl -j locked
 ```
 
-`nativeLocked` e `publishedLocked` devem coincidir. Houve uma regressão em que
-o sinal Wayland era recebido antes de a propriedade nativa terminar de mudar:
-a shell podia permanecer com `publishedLocked: true` após desbloquear. Isso
-ocultava a ilha e podia manter a captura de janelas suspensa. A sincronização
-agora é adiada até o fim desse ciclo de eventos e verificada periodicamente;
-ela apenas observa o bloqueio nativo, nunca solicita desbloqueio.
+`nativeLocked` and `publishedLocked` should match. An old regression could leave `publishedLocked: true` after unlock, hiding the island and keeping window capture paused. The shell now delays sync to the end of the event cycle and checks it periodically. It only observes the native lock and never asks to unlock.
 
-Após um desbloqueio, `captureBlocked` pode permanecer ativo por 1,5 segundo
-para estabilizar as capturas. Se o bloqueio nativo estiver ativo, autentique-se
-normalmente; não encerre o locker para tentar contornar a senha. A opção de
-ocultar a ilha em tela cheia e a ocultação por inatividade continuam válidas.
+After unlock, `captureBlocked` can stay active for 1.5 seconds while captures settle. If the native lock is active, sign in normally. Do not stop the locker to get around the password. Hide-in-fullscreen and idle hiding still apply.
 
-## Ícones da Central de Controle em escala fracionária
+## Control Center icons at fractional scale
 
-As máscaras intermediárias dos controles agora usam a densidade real da tela
-e filtragem linear, preservando a suavização dos SVGs. Isso corrige a
-serrilha reproduzida com escala de 150% e ampliação dos controles, sem substituir
-os ícones ou mudar seus tamanhos. A renderização foi comparada em um Xvfb
-isolado; drivers e aparência na máquina Arch de destino precisam ser conferidos
-lá. Não force bibliotecas Qt de outra distribuição no ambiente do bundle.
+Intermediate control masks now use the real screen density and linear filtering, keeping SVG edges smooth. This fixes jagged edges at 150% scale and with control magnification without replacing icons or changing sizes. Rendering was compared in an isolated Xvfb. Check drivers and appearance on your Arch machine. Do not force Qt libraries from another distribution into the bundle environment.
 
-## Desinstalar / voltar
+## Uninstall and roll back
 
-Selecione outra shell pelo `rice-shell` antes de remover o módulo, para restaurar aparência e associações capturadas. Depois remova o import ou configure `brianos.enable = false` e faça rebuild. Seus arquivos de usuário não são apagados automaticamente. Restaure seus backups de Hyprland/scripts se quiser voltar à configuração anterior. Você também pode selecionar uma geração NixOS anterior no boot.
+Select another shell through `rice-shell` before you remove the module, so your appearance and associations are restored. Then remove the import or set `brianos.enable = false` and rebuild. Your user files are not deleted automatically. Restore your Hyprland/script backups if you want the previous configuration. You can also pick an earlier NixOS generation at boot.

@@ -275,13 +275,27 @@ Item {
         }
 
         Item {
+            id: _wifiSettingsRow
             Layout.fillWidth: true
             height: 44
+            HoverHandler { id: _wifiSettingsHover }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: 5
+                anchors.bottomMargin: 5
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                radius: 10
+                color: _wifiSettingsHover.hovered ? "#16ffffff" : "transparent"
+                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            }
 
             CFText {
                 text:           I18n.tr("Paramètres Wi-Fi…")
                 font.pixelSize: 14
-                gray:           true
+                font.weight:    _wifiSettingsHover.hovered ? Font.DemiBold : Font.Normal
+                gray:           !_wifiSettingsHover.hovered
                 anchors.left:           parent.left
                 anchors.leftMargin:     20
                 anchors.verticalCenter: parent.verticalCenter
@@ -336,8 +350,12 @@ Item {
         Rectangle {
             anchors.fill:    parent
             anchors.margins: 4
-            radius:          10
-            color:           _nr._hovered && !_nr._showPassword ? "#15ffffff" : "transparent"
+            radius:          12
+            color:           _nr._hovered && !_nr._showPassword ? "#18ffffff" : "transparent"
+            border.width:    _nr._hovered && !_nr._showPassword ? 1 : 0
+            border.color:    "#12ffffff"
+            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            Behavior on border.width { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         }
 
         RowLayout {

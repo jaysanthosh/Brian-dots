@@ -18,7 +18,7 @@ try:
   time.sleep(.1)
  if not sockets:raise RuntimeError('Private compositor did not expose its socket: '+(r/'sway.log').read_text()[-1500:])
  e['WAYLAND_DISPLAY']=sockets[0].name;e['AQ_DRM_DEVICES']='/dev/dri/renderD128';e['AQ_NO_KMS_REQUIRE']='1'
- subprocess.run(['cc','-shared','-fPIC','-O2',str(repo/'tools/presentation/studio/parent-compat.c'),'-ldl','-o',str(r/'parent.so')],check=True)
+ subprocess.run(['cc','-shared','-fPIC','-O2',str(repo/'tools/testing/parent-compat.c'),'-ldl','-o',str(r/'parent.so')],check=True)
  e['LD_PRELOAD']=str(r/'parent.so')
  source=(repo/'modules/hyprland-lua/hyprland.lua').read_text();rules=source[source.index('-- Inteligence is a fixed layer popup'):]
  (r/'hyprland.lua').write_text('''hl.monitor({output="WAYLAND-1",mode="1920x1080@60",position="0x0",scale=1})
@@ -31,9 +31,6 @@ hl.on('window.open',controller.open)
  if e.get('BRIANOS_STUDIO_VIDEO'):
   with (r/'hyprland.lua').open('a') as file:
    file.write('\nhl.window_rule({name="studio",match={class=".*"},float=true,center=true,tag="+hyprglass_enabled"})\n')
- if e.get('BRIANOS_TOUR'):
-  studio=(repo/'tools/presentation/studio/hyprland.lua').read_text().splitlines()
-  (r/'hyprland.lua').write_text('hl.monitor({output="WAYLAND-1",mode="1920x1080@60",position="0x0",scale=1})\nhl.plugin.load('+json.dumps(e['BRIANOS_TEST_GLASS'])+')\n'+'\n'.join(studio[2:]))
  hypr=start([e['BRIANOS_TEST_HYPRLAND'],'--config',str(r/'hyprland.lua')],'hypr.log')
  for _ in range(200):
   signatures=[p for p in (r/'runtime/hypr').glob('*') if (p/'.socket.sock').exists()]
@@ -45,11 +42,6 @@ hl.on('window.open',controller.open)
  def ctl(*args):return subprocess.check_output(['hyprctl',*args],env=e,text=True,stderr=subprocess.DEVNULL,timeout=3)
  assert not ctl('configerrors').strip(),ctl('configerrors')
  assert 'hyprglass' in ctl('plugin','list')
- if e.get('BRIANOS_TOUR'):
-  print('TOUR',r,flush=True)
-  from runpy import run_path
-  run_path(str(repo/'tools/presentation/native_tour.py'))['studio'](e,r,start)
-  raise SystemExit(0)
  if not e.get('BRIANOS_STUDIO_VIDEO'):start([e['BRIANOS_TEST_SWAYBG'],'-i',e['BRIANOS_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  if e.get('BRIANOS_STUDIO_VIDEO'):
   print('STUDIO',r,flush=True)

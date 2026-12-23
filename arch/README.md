@@ -1,33 +1,29 @@
-# Instalação automática
+# Arch installer
 
-[Consulte os requisitos e as integrações](../docs/ONE-COMMAND.md) e execute como usuário comum.
+Read the [install guide](../docs/ONE-COMMAND.md) first. The recommended install command is:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
-As instruções abaixo são para o método manual anterior. Evite combinar os dois instaladores.
-
-# Instalador Arch
-
-Leia [o guia completo](../docs/ARCH.md) antes de executar.
+The manual method below is for development and recovery. Do not mix it with a running installation.
 
 ```sh
 sudo bash arch/system-setup.sh
-./arch/install.sh doctor
-./arch/install.sh install
-./arch/install.sh register-session
+bash arch/install.sh doctor
+bash arch/install.sh install --graphics mesa
+bash arch/install.sh register-session
 ```
 
-O wrapper gráfico é o mesmo para Intel, AMD e NVIDIA e usa o driver NVIDIA instalado no host. Os dois primeiros comandos têm funções diferentes: `system-setup.sh` prepara pacotes/PAM como root; `install.sh` deve rodar como usuário normal e instala um bundle Nix em uma sessão separada. O Arch não vira NixOS.
+`system-setup.sh` prepares host packages, Nix, the BrianOS cache and PAM as root. It does not replace your display manager, GPU driver or network configuration. `install.sh` runs as your normal user and installs a separate Nix bundle for your account. Arch is not changed into NixOS.
 
-`install.sh uninstall` restaura os arquivos gerenciados intactos e preserva edições do usuário. O diretório `~/.config/hypr` existente não é substituído. Nada é iniciado automaticamente no desktop durante a instalação.
+`arch/install.sh uninstall` restores the managed files and keeps edits that you made. An existing `~/.config/hypr` is not replaced. Nothing starts automatically on your current desktop during installation.
 
-Scripts:
+## Scripts
 
-- `install.py`: diagnóstico, build, ativação com backup/rollback, entrada de login e remoção;
-- `gpu_check.py`: abre cada placa pelo wrapper e confirma que a NVIDIA recebeu o driver dela;
-- `launcher.py`: ambiente, comandos públicos, drivers e ciclo da sessão/portal;
-- `system-setup.sh`: pacman com prompts normais, daemon Nix e PAM do host.
+- `install.py`: checks, build, backup and rollback activation, login entry and removal.
+- `launcher.py`: runtime environment, public commands, GPU wrapper and session services.
+- `system-setup.sh`: pacman with normal prompts, Nix daemon, cache trust and host PAM.
+- `update.py`: transactional updates shared by the installer and Settings.
 
-Testes: `python3 tests/test_arch_installer.py`. Eles usam home temporário e não controlam a sessão gráfica real.
+Run `python3 tests/test_arch_installer.py` to check activation and rollback in a temporary home.

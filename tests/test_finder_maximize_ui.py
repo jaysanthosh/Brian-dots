@@ -40,7 +40,7 @@ def main():
     subprocess.run(['cc', '-Wall', '-Wextra', '-I'+str(ROOT/'modules/brianos/finder'),
                     str(ROOT/'tests/fixtures/finder-maximize.c'), '-o', str(binary), *flags, '-ldl'], check=True)
     compat = out/'parent.so'
-    subprocess.run(['cc', '-shared', '-fPIC', str(ROOT/'tools/presentation/studio/parent-compat.c'),
+    subprocess.run(['cc', '-shared', '-fPIC', str(ROOT/'tools/testing/parent-compat.c'),
                     '-ldl', '-o', str(compat)], check=True)
     reports = []
     # Hyprland's signature consumes most of sockaddr_un's 108-byte budget.

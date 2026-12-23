@@ -171,19 +171,32 @@ Item {
             visible: root._btOn
         }
 
-        Item {
+                Item {
             width:   parent.width
-            height:  42
+            height: 42
             visible: root._btOn
+            HoverHandler { id: _btSettingsHover }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: 5
+                anchors.bottomMargin: 5
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                radius: 10
+                color: _btSettingsHover.hovered ? "#16ffffff" : "transparent"
+                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            }
 
             CFText {
                 text:           I18n.tr("Paramètres Bluetooth…")
                 font.pixelSize: 14
                 font.weight:    Font.Bold
-                color: Theme.ink(parent, false)
+                color: _btSettingsHover.hovered ? Theme.accent : Theme.ink(parent, false)
                 anchors.left:        parent.left
                 anchors.leftMargin:  20
                 anchors.verticalCenter: parent.verticalCenter
+                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
             }
 
             MouseArea {
@@ -217,8 +230,12 @@ Item {
         Rectangle {
             anchors.fill:    parent
             anchors.margins: 4
-            radius:          10
-            color:           _dr._hovered ? "#15ffffff" : "transparent"
+            radius:          12
+            color:           _dr._hovered ? "#18ffffff" : "transparent"
+            border.width:    _dr._hovered ? 1 : 0
+            border.color:    "#12ffffff"
+            Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+            Behavior on border.width { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
         }
 
         RowLayout {

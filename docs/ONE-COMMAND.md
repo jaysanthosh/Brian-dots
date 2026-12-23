@@ -1,47 +1,57 @@
-# BrianOS · Arch Linux & NixOS
+# BrianOS one-command installer
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
-## Português
+Run the command in a terminal as your normal user. Type **1** to install or **0** / **Enter** to cancel.
 
-Digite **1** para instalar. Para cancelar, digite **0** ou pressione **Enter**. Se escolher instalar, responda **s** para incluir o Ardia 0.2.51 com os botões de janela do macOS. **Enter** nessa segunda pergunta instala apenas o BrianOS. O Ardia usa um perfil separado em `~/.local/share/brianos/ardia-profile`. Para usar os comandos do menu, permita o controle pela CLI nas configurações do navegador.
+## What happens
 
-Execute no terminal como usuário comum, com sudo disponível. O instalador aceita Linux x86_64 com systemd. Ele detecta Arch, CachyOS, EndeavourOS e sistemas que declaram compatibilidade com Arch. No NixOS usa o Nix do sistema. Reserve vários GB livres e mantenha a conexão ativa. A primeira instalação baixa binários prontos do cache BrianOS, sem compilar. Se o cache não tiver a revisão, o Nix compila localmente, o que exige dezenas de GB e pode levar horas. O script fixa uma revisão do BrianOS e usa as versões do compositor e dos plugins definidas nela.
+1. The installer checks for x86_64 Linux, systemd, sudo and an Arch-based system.
+2. It downloads the BrianOS source to `~/.local/share/brianos/source`.
+3. It runs `arch/system-setup.sh` with sudo. This does a full `pacman -Syu`, installs Nix and the host services, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
+4. It runs `arch/install.sh doctor` and `arch/install.sh install`. Prebuilt Nix binaries are tried first. If they are missing, Nix builds from source.
+5. It adds the **BrianOS** session to your display manager.
 
-- **Arch** — Revise a atualização completa do pacman. Ela instala o Nix e os serviços necessários. Se houver conflito de pacotes, interrompa e resolva o conflito antes de repetir. O instalador mantém o driver existente. NVIDIA e gráficos híbridos são experimentais.
-- **NixOS** — Em reinstalações, se a sessão e os componentes já estiverem registrados na geração atual e no próximo boot, apenas o perfil do usuário será atualizado. Na primeira instalação, confirme a preparação para o próximo boot. Se `/etc/nixos` apontar para um repositório seu, o instalador edita e compila como seu usuário, guarda a cópia em `~/.local/state/brianos-arch/nixos-backups` e pede sudo para preparar o boot. Para arquivos do root, a cópia fica em `/var/backups/brianos`. O instalador acrescenta um módulo à lista literal `imports = [ ... ];` de `/etc/nixos/configuration.nix` e executa `nixos-rebuild build` e `boot`. Em flakes, o nome da saída deve corresponder ao hostname e os módulos importados precisam estar visíveis ao Git. O instalador não altera o índice Git. Configurações personalizadas sem essa estrutura precisam da [integração manual](../arch/session.nix). Reinicie quando for conveniente.
-- **Login** — Escolha BrianOS no gerenciador de login ou execute `start-brianos` em um TTY. O instalador não encerra a sessão atual. Repita o comando para atualizar o BrianOS, inclusive dentro da sessão. O atualizador reinicia a shell quando há compatibilidade e prepara mudanças no compositor para o próximo login. Consulte [Atualizações](UPDATES.md).
+Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. You can also start `start-brianos` from a TTY.
 
-Se o login voltar ao TTY, procure a primeira mensagem de erro do Hyprland, antes de qualquer mensagem de encerramento. Em versões antigas, `HYPRLAND_INSTANCE_SIGNATURE not set` durante `settings-restore` podia aparecer depois que o compositor já tinha saído. Para registrar uma tentativa a partir de um TTY sem sessão gráfica aberta, execute `(umask 077 && start-brianos > "$HOME/brianos-login-$$.log" 2>&1)`. Revise o arquivo antes de compartilhar apenas o trecho do erro, sem dados pessoais.
+##Arch, CachyOS and EndeavourOS
 
-Depois de registrar a sessão, o instalador libera as referências das compilações anteriores e mantém o último log em `~/.local/share/brianos/builds/install.log` (até 256 KiB). Uma falha antes do registro preserva a versão instalada. Os arquivos originais necessários para desinstalar continuam protegidos. O Nix recupera o espaço das dependências sem referências na próxima coleta de lixo do sistema. O instalador preserva o histórico de boot, os perfis pessoais e o cache do pacman.
+`arch/system-setup.sh` keeps your existing GPU driver, display manager and network configuration. Resolve any pacman package conflict before you run the installer again. NVIDIA works through a wrapper around the host driver. Hybrid graphics are experimental.
 
-A primeira versão usa Nix. O instalador portátil e a atualização direta pelas Settings continuam em desenvolvimento. A sessão inclui temas GTK MacTahoe, ícones, fontes, cursores e o Nautilus personalizado do Finder. O KDE Connect requer pareamento e uma rede que permita a descoberta. O instalador prepara o Discord quando falta um cliente nativo e instala o Spotify Flatpak pelo Flathub na conta do usuário. No NixOS essa etapa pode terminar no primeiro login. Abra os aplicativos uma vez e entre nas suas contas. A ponte de voz precisa de um cliente gravável compatível. Reabra o Discord depois da chamada e inicie o Spotify pelo menu do BrianOS. A instalação preserva chamadas em andamento. Antes de bloquear a tela pela primeira vez, confirme o acesso a um TTY. A compatibilidade gráfica, de áudio, compartilhamento e autenticação depende do sistema local.
+## Prebuilt binaries
 
-## English
+The `Binary cache` workflow publishes builds to the Cachix cache `brianos` (`https://brianos.cachix.org`) and writes a per-revision release with the pinned store paths. Discord is never uploaded. The installer uses the pinned paths when they exist and falls back to a local build otherwise. Sources and build inputs are fixed by `flake.lock`.
 
-Choose **1** to install or press **0** or **Enter** to cancel. Then type **y** to include Ardia 0.2.51 with macOS window buttons or press **Enter** to install only BrianOS. Ardia uses a separate profile at `~/.local/share/brianos/ardia-profile`. For menu commands, enable CLI control in the browser settings.
+To publish cached builds, create the Cachix cache `brianos` and set the `CACHIX_AUTH_TOKEN` secret in the `arch-release` environment or in the repository.
 
-Run the command as a normal user with sudo on x86_64 Linux with systemd. The first install downloads several GB of prebuilt binaries from the BrianOS cache instead of compiling. If the cache lacks the revision, Nix builds locally, which needs tens of GB and can take hours. Arch, CachyOS and EndeavourOS use a full pacman upgrade with normal prompts to install Nix and system services. Resolve any package conflicts before continuing. NVIDIA and hybrid graphics are experimental.
+## Updates
 
-On NixOS, reinstalling updates only the user profile if the current and next system generation already have the matching session and components. On first install, confirmation backs up `/etc/nixos/configuration.nix` under `/var/backups/brianos` for root-owned files or `~/.local/state/brianos-arch/nixos-backups` for user-owned files, inserts a session module in its literal imports list and prepares the next boot. A symlink to your own checkout is supported. Edits and builds run as the file owner. A flake must expose the machine hostname and import that configuration. Git flakes require tracked modules. Other layouts require [manual integration](../arch/session.nix). Restart when ready. Select BrianOS at login or run `start-brianos` from a TTY. Repeat the installer inside the session or use Settings to update BrianOS. See [Updates](UPDATES.md). The session includes MacTahoe GTK themes, icons, fonts, cursors and customized Nautilus. Pair your devices in KDE Connect on a network that allows discovery. Setup provides Discord if a native client is missing and installs Spotify from Flathub for this user, possibly at first login on NixOS. Open both clients once and sign in. Voice integration requires a supported writable client. Restart Discord after your call and use the application menu for Spotify.
+Run the same install command again. BrianOS keeps finished changes and rolls back a failed update. You can also update from **Settings → System Updates**. See [Updates](UPDATES.md).
 
-## Español
+## Recovery
 
-Elige **1** para instalar o pulsa **0** o **Enter** para cancelar. Después escribe **s** para incluir Ardia 0.2.51 con botones de ventana de macOS o pulsa **Enter** para instalar solo BrianOS. Ardia usa un perfil separado en `~/.local/share/brianos/ardia-profile`. Para usar los comandos del menú, permite el control por CLI en los ajustes del navegador.
+If login returns to the TTY, find the first Hyprland error in the log. To record a start from a TTY without a graphical session, run:
 
-Ejecuta el comando como usuario normal con sudo en Linux x86_64 con systemd. La primera instalación descarga varios GB de binarios precompilados desde la caché de BrianOS, sin compilar. Si la caché no tiene la revisión, Nix compila localmente, lo que requiere decenas de GB y puede tardar horas. En Arch, CachyOS y EndeavourOS, revisa la actualización completa de pacman que instala Nix y los servicios del sistema. Resuelve los conflictos antes de continuar. Las GPU NVIDIA e híbridas son experimentales.
+```bash
+(umask 077 && start-brianos > "$HOME/brianos-login-$$.log" 2>&1)
+```
 
-En NixOS, la reinstalación solo actualiza el perfil de usuario si la generación actual y la del próximo arranque ya tienen la sesión y los componentes necesarios. En la primera instalación, al confirmar se guarda una copia de `/etc/nixos/configuration.nix` en `/var/backups/brianos` para archivos de root o en `~/.local/state/brianos-arch/nixos-backups` para archivos del usuario, se agrega el módulo a la lista literal de imports y se prepara el próximo arranque. Se admiten enlaces simbólicos a tu repositorio. La edición y compilación se hacen como propietario del archivo. La salida de la flake debe coincidir con el nombre del equipo e importar esa configuración. Git debe reconocer los módulos importados. Otros esquemas requieren [integración manual](../arch/session.nix). Reinicia cuando quieras. Selecciona BrianOS al iniciar sesión o ejecuta `start-brianos` en una TTY. Repite el comando para actualizar dentro de la sesión o usa Ajustes. Consulta [Actualizaciones](UPDATES.md). La sesión incluye temas GTK MacTahoe, iconos, fuentes, cursores y Nautilus personalizado. Empareja tus dispositivos en KDE Connect en una red que permita la detección. El instalador prepara Discord si falta un cliente nativo e instala Spotify desde Flathub para tu usuario. En NixOS puede terminar al iniciar sesión. Abre ambos clientes e inicia sesión. La integración de voz requiere un cliente compatible con permisos de escritura. Reinicia Discord al terminar la llamada y abre Spotify desde el menú.
+Read the file before sharing only the error part. Keep personal data out of logs.
 
-## Cache binário e publicação · Binary cache and publishing · Caché binaria y publicación
+The installer leaves the last log in `~/.local/share/brianos/builds/install.log` (up to 256 KiB). A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
 
-O instalador calcula o orçamento de CPU e memória antes das compilações. O número de trabalhos, núcleos e downloads pedido ao Nix aparece no log. O daemon pode limitar esses valores. O pacman continua interativo e usa as configurações da máquina. O instalador preserva os prompts de senha e não atualiza o cronômetro sobre eles.
+## Uninstall
 
-Os binários vêm do cache Cachix `brianos` (`https://brianos.cachix.org`). A cada push na branch main, o fluxo `Binary cache` compila o bundle completo e envia tudo o que foi compilado, exceto o Discord, que nunca é enviado. A Release `arch-<SHA>` contém apenas `install.sh`, com os caminhos do bundle fixados, e `outputs.json`. O instalador baixa esse bundle sem compilar e o Nix verifica a assinatura do cache. Se o cache não tiver a revisão, o Nix compila localmente. As fontes ficam fixadas pelo `flake.lock`. Para publicar, configure o segredo `CACHIX_AUTH_TOKEN` no ambiente `arch-release` ou no repositório. Sem ele, o fluxo compila sem enviar e não cria a Release. Após validar a revisão em Arch isolado, publique o `install.sh` da Release na raiz do site. Consulte o [relatório de medições](ARCH-INSTALLER-BENCHMARK.md).
+Leave the BrianOS session first, then run:
 
-Binaries come from the Cachix cache `brianos` (`https://brianos.cachix.org`). On every push to main, the `Binary cache` workflow builds the complete bundle and uploads everything it built except Discord, which is never uploaded. The `arch-<SHA>` release holds only `install.sh`, with the bundle paths pinned, and `outputs.json`. The installer downloads that bundle without compiling and Nix verifies the cache signature. If the cache lacks the revision, Nix builds locally. Sources are pinned by `flake.lock`. To publish, set the `CACHIX_AUTH_TOKEN` secret in the `arch-release` environment or the repository. Without it, the workflow builds without uploading and creates no release. After validating the revision on an isolated Arch machine, publish the release's `install.sh` at the site root.
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
+```
 
-Los binarios vienen de la caché Cachix `brianos` (`https://brianos.cachix.org`). En cada push a main, el flujo `Binary cache` compila el bundle completo y sube todo lo compilado excepto Discord, que nunca se sube. La Release `arch-<SHA>` contiene solo `install.sh`, con las rutas del bundle fijadas, y `outputs.json`. El instalador descarga ese bundle sin compilar y Nix verifica la firma de la caché. Si la caché no tiene la revisión, Nix compila localmente. Las fuentes quedan fijadas por `flake.lock`. Para publicar, configura el secreto `CACHIX_AUTH_TOKEN` en el entorno `arch-release` o en el repositorio. Sin él, el flujo compila sin subir y no crea la Release. Después de validar la revisión en un Arch aislado, publica el `install.sh` de la Release en la raíz del sitio.
+The uninstaller removes BrianOS, the packages and settings it added, and restores your previous login.
+
+## Integrations
+
+The session includes MacTahoe GTK themes, icons, fonts, cursors and the customized Nautilus Finder. KDE Connect works after you pair your devices on a network that allows discovery. Setup installs a Discord companion when a native client is missing and prepares the Spotify Flatpak from Flathub for the current user. Open both clients once and sign in. Restart Discord after a call and start Spotify from the BrianOS menu. Before you lock the screen for the first time, check that a TTY works.

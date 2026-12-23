@@ -108,19 +108,29 @@ if (( ! ASSUME_YES )); then
     [[ $choice == 1 ]] || cancel
 fi
 
-command -v git >/dev/null || fail 'Install git first: sudo pacman -S git'
+if ! command -v git >/dev/null; then
+    say 'git is missing. Installing git with pacman.'
+    note 'pacman runs a full upgrade with its normal questions.'
+    sudo pacman -Syu --needed git || fail 'Install git first: sudo pacman -S git'
+fi
 
 if [[ -d $SOURCE/.git ]]; then
     say 'Updating the BrianOS source'
-    git -C "$SOURCE" fetch --depth=1 origin "$BRANCH"
-    git -C "$SOURCE" checkout "$BRANCH"
-    git -C "$SOURCE" reset --hard "origin/$BRANCH"
+    git -C "$SOURCE" remote set-url origin "$REPO_URL" 2>/dev/null || true
+    if git -C "$SOURCE" fetch --depth=1 origin "$BRANCH" &&
+       git -C "$SOURCE" checkout -f -B "$BRANCH" FETCH_HEAD &&
+       git -C "$SOURCE" reset --hard FETCH_HEAD; then
+        :
+    else
+        fail "Could not update $SOURCE. Check your connection and try again."
+    fi
 elif [[ -e $SOURCE ]]; then
     fail "$SOURCE exists and is not a Git checkout. Move it or set BRIANOS_SOURCE."
 else
     say 'Downloading BrianOS'
     mkdir -p "$(dirname "$SOURCE")"
-    git clone --depth=1 --branch "$BRANCH" "$REPO_URL" "$SOURCE"
+    git clone --depth=1 --branch "$BRANCH" "$REPO_URL" "$SOURCE" ||
+        fail "Could not download BrianOS. Check your connection and try again."
 fi
 
 [[ -f $SOURCE/arch/system-setup.sh && -f $SOURCE/arch/install.sh ]] || fail 'The source folder is incomplete.'
@@ -129,22 +139,38 @@ say 'Step 1 of 3 · Host packages, Nix and PAM'
 note 'pacman runs a full upgrade with its normal questions. Read the output.'
 note 'Your administrator password is needed for sudo.'
 # Make sure Windows line endings from older checkouts cannot break the scripts.
-sed -i 's/\r$//' "$SOURCE/arch/system-setup.sh" "$SOURCE/arch/install.sh" "$SOURCE/arch/update.py" 2>/dev/null || true
+find "$SOURCE/arch" "$SOURCE/installer" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.in' \) \
+    -exec sed -i 's/\r$//' {} + 2>/dev/null || true
+sed -i 's/\r$//' "$SOURCE/install.sh" "$SOURCE/arch/session.nix" 2>/dev/null || true
 sudo bash "$SOURCE/arch/system-setup.sh"
 
 say 'Step 2 of 3 · Check and build the desktop'
-note 'The first build can take a long time. Keep the terminal open.'
-bash "$SOURCE/arch/install.sh" doctor
-bash "$SOURCE/arch/install.sh" install --graphics "$GRAPHICS"
+note 'Prebuilt binaries are tried first. If they are missing, the first build can take a long time.'
+note 'Keep the terminal open.'
+bash "$SOURCE/arch/install.sh" doctor ||
+    fail 'The BrianOS check failed. Read the message above, fix the missing item and run the installer again.'
+bash "$SOURCE/arch/install.sh" install --graphics "$GRAPHICS" ||
+    fail 'The BrianOS build or activation failed. Check the log above, then run the installer again.'
+
+[[ -f $HOME/.local/state/brianos-arch/installation.json ]] ||
+    fail 'The installation record is missing. Run the installer again and read the log.'
 
 say 'Step 3 of 3 · Login entry'
+register_session() {
+    if bash "$SOURCE/arch/install.sh" register-session; then
+        return 0
+    fi
+    note 'The desktop is installed, but the login entry could not be added.'
+    note "Add it later with: bash $SOURCE/arch/install.sh register-session"
+    return 1
+}
 if (( ASSUME_YES )); then
-    bash "$SOURCE/arch/install.sh" register-session
+    register_session || exit 1
 else
     printf '\n  Install the BrianOS entry in the display manager? [Y/n] ' >&2
     read -r answer </dev/tty || answer=n
     case ${answer,,} in
-        ''|y|yes) bash "$SOURCE/arch/install.sh" register-session ;;
+        ''|y|yes) register_session || exit 1 ;;
         *) note "Skipped. Add it later with: bash $SOURCE/arch/install.sh register-session" ;;
     esac
 fi

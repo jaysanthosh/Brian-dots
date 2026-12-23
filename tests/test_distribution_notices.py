@@ -14,8 +14,7 @@ BUILT = os.environ.get("BRIANOS_TEST_SOURCE")
 
 class DistributionNotices(unittest.TestCase):
     def test_documents(self):
-        for name in ("README.md", "docs/presentation/en.md", "docs/presentation/pt.md",
-                     "docs/presentation/es.md"):
+        for name in ("README.md",):
             path = ROOT / name
             links = re.findall(r"\]\(([^)]*THIRD_PARTY\.md)\)", path.read_text())
             self.assertIn(ROOT / "THIRD_PARTY.md", [(path.parent / link).resolve() for link in links])

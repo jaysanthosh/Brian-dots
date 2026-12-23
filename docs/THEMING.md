@@ -1,16 +1,16 @@
-# Wallpaper, cores e ícones
+# Wallpaper, colors and icons
 
-Coloque seus arquivos em `~/Pictures/Wallpapers`. Settings → Wallpaper seleciona o wallpaper; Appearance configura modo claro/escuro, accent, ícones, transparência e Liquid Glass. Menu Bar permite foreground automático/customizado e fundo opcional.
+Put your files in `~/Pictures/Wallpapers`. Settings → Wallpaper selects the wallpaper. Appearance sets light/dark mode, accent, icons, transparency and Liquid Glass. Menu Bar sets automatic or custom foreground and an optional background.
 
-Os templates Matugen/Noctalia do setup original estão em `defaults/templates` e `defaults/theming.json`. Em uma instalação nova, o fallback empacotado fornece templates portáveis, sem exigir que você abra a Noctalia Legacy primeiro. Quando há configuração Legacy existente, suas seleções e templates próprios têm precedência.
+The Matugen/Noctalia templates from the original setup are in `defaults/templates` and `defaults/theming.json`. On a new install, the bundled fallback provides portable templates without opening Noctalia Legacy first. When a Legacy config exists, its choices and your own templates take priority.
 
-Os destinos incluem Kitty, GTK, Qt, Zed, Telegram, Steam, Zen/Firefox, Neovim, Spicetify, OpenCode e OBS, conforme templates disponíveis. Um template não instala o aplicativo. Alguns programas exigem importar seu tema gerado ou habilitar temas personalizados; plugins e perfis específicos não são distribuídos como se pertencessem a todos os usuários. Os hooks específicos do perfil pessoal de desenvolvimento não foram exportados.
+Targets include Kitty, GTK, Qt, Zed, Telegram, Steam, Zen/Firefox, Neovim, Spicetify, OpenCode and OBS when templates are available. A template does not install the app. Some apps need you to import the generated theme or enable custom themes. Plugins and profiles are not distributed as if they belong to every user. Personal development profile hooks are not exported.
 
-No Zen, o perfil é descoberto no home da pessoa que instala. Neovim/Spicetify/OBS precisam de suas configurações de tema para consumir os arquivos gerados. Você pode adaptar os destinos no catálogo ou usar `~/.config/noctalia-legacy/user-templates.toml`.
+In Zen, the profile is found in the installing user's home. Neovim, Spicetify and OBS need their theme settings to use generated files. You can adapt targets in the catalog or use `~/.config/noctalia-legacy/user-templates.toml`.
 
-- Estado das aplicações: `~/.local/state/brianos/theming/status.json`
+- App status: `~/.local/state/brianos/theming/status.json`
 - Log: `~/.local/state/brianos/theming/apply.log`
-- Ícones: bancos claros/escuros e renderizador tintado em `modules/brianos/layered-icons`.
-- Preferências: `~/.config/brianos/shell-config.json` e Settings.
+- Icons: light/dark banks and tinted renderer in `modules/brianos/layered-icons`.
+- Preferences: `~/.config/brianos/shell-config.json` and Settings.
 
-Não coloque API keys, perfis de navegador, conversas, contas Discord ou dados de clima pessoais nos presets versionados. A localização de clima deve ser escolhida no seu próprio Settings.
+Do not put API keys, browser profiles, conversations, Discord accounts or personal weather data in versioned presets. Choose your weather location in your own Settings.

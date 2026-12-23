@@ -4,8 +4,6 @@ on:
     branches: [main]
     paths-ignore:
       - 'docs/**'
-      - 'website/**'
-      - 'site/**'
       - '**.md'
   workflow_dispatch:
 permissions:
@@ -144,7 +142,7 @@ jobs:
             echo "Release arch-$GITHUB_SHA already exists"
             exit 0
           fi
-          # A pre-release until the VM test below passes; the site always runs the latest release.
+          # Keep it a pre-release until the VM test below passes.
           gh release create "arch-$GITHUB_SHA" release/install.sh release/outputs.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --prerelease --title "Arch installer · $GITHUB_SHA" \
             --notes "Linux x86_64 installer pinned to this revision. Binaries come from https://brianos.cachix.org, signed by brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=. Sources and build definitions are pinned by flake.lock. Discord is never uploaded. outputs.json lists the pinned store paths."

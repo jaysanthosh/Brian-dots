@@ -1,26 +1,95 @@
-<p align="center"><a href="https://github.com/jaysanthosh/Brian-dots/en.html"><img src="website/assets/leaf.webp" width="132" alt="BrianOS"></a></p>
-<h1 align="center">BrianOS</h1>
-<p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
-<p align="center">
-  <a href="https://github.com/jaysanthosh/Brian-dots/en.html" title="Watch the desktop tour"><kbd>&ensp;<strong>Website</strong>&ensp;</kbd></a>
-  <a href="docs/REPRODUCING.md" title="NixOS"><kbd>&ensp;<strong>NixOS</strong>&ensp;</kbd></a>
-  <a href="docs/ARCH.md" title="Arch Linux"><kbd>&ensp;<strong>Arch Linux</strong>&ensp;</kbd></a>
-</p>
-<p align="center">
-  <a href="https://github.com/jaysanthosh/Brian-dots/releases" title="Releases"><img src="docs/presentation/badges/releases.png" height="20" alt="Releases"></a>
-  <a href="LICENSE" title="License GPL-3.0"><picture><source media="(max-width: 400px)" srcset="docs/presentation/badges/gpl.png"><img src="docs/presentation/badges/license.png" height="20" alt="License GPL-3.0"></picture></a>
-  <a href="#credits-and-licenses" title="Credits"><img src="docs/presentation/badges/credits.png" height="20" alt="Credits"></a>
-  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new" title="Report a bug"><img src="docs/presentation/badges/bug-en.png" height="20" alt="Report a bug"></a>
-</p>
-<p align="center">
-  <a href="docs/presentation/pt.md" title="Português"><img src="docs/presentation/icons/pt.png" width="36" alt="Português"></a>
-  <a href="docs/presentation/en.md" title="English"><img src="docs/presentation/icons/en.png" width="36" alt="English"></a>
-  <a href="docs/presentation/es.md" title="Español"><img src="docs/presentation/icons/es.png" width="36" alt="Español"></a>
-</p>
+<div align="center">
 
-[![BrianOS](website/assets/desktop-dark.webp)](https://github.com/jaysanthosh/Brian-dots/en.html)
+# BrianOS
 
-Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
+**A calm, glassy Linux desktop built for Arch.**
+
+[Install](#quick-install) · [Screenshots](#screenshots) · [Features](#features) · [Apps](#apps-included) · [Docs](#documentation) · [Contribute](#contributing-and-credits)
+
+</div>
+
+BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. It pairs a patched Hyprland compositor with a Quickshell interface, Liquid Glass panels, a Dynamic Island, a full Control Center, Finder, Settings and a set of daily apps. Every part is renamed, themed and tuned for BrianOS.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Base** | Arch Linux, CachyOS, EndeavourOS, Manjaro and other Arch-based systems |
+| **Session** | Hyprland compositor with a Quickshell desktop shell |
+| **Look** | Liquid Glass windows, panels, menus, Dock and widgets |
+| **Install** | One command. Host setup, Nix build or download, and the login session in one run |
+| **Updates** | Transactional updater with rollback, or Settings → System Updates |
+| **License** | GPL-3.0 |
+
+## Quick install
+
+Open a terminal as your normal user. Do not use root.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
+```
+
+Type **1** to install. The installer:
+
+1. Checks your system and downloads the BrianOS source to `~/.local/share/brianos/source`.
+2. Runs `arch/system-setup.sh` with sudo. It does a full `pacman -Syu`, installs Nix and the host services, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
+3. Runs `arch/install.sh doctor` and `arch/install.sh install`. Prebuilt binaries are used first when the cache has them. If not, Nix builds from source.
+4. Adds the **BrianOS** entry to your display manager.
+
+Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. Open **Settings → About** to see the BrianOS system card.
+
+> The first build can take a long time. Keep the terminal open. If a pacman prompt asks about a package conflict, read it, solve it, then run the installer again.
+
+### Installer options
+
+| Option | What it does |
+| --- | --- |
+| `--yes` | Skip the confirmation questions |
+| `--graphics mesa` | Use the Mesa wrapper (default) |
+| `--graphics nvidia` | Use the host NVIDIA driver with the Mesa wrapper |
+| `--graphics none` | Do not install a graphics wrapper |
+| `--uninstall` | Remove BrianOS and restore the files the installer backed up |
+| `--help` | Show help |
+
+```bash
+# Skip the questions
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --yes
+
+# Use the NVIDIA wrapper
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --graphics nvidia
+
+# Uninstall
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
+```
+
+### Manual installation
+
+```bash
+git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
+cd ~/.local/share/brianos/source
+sudo bash arch/system-setup.sh
+bash arch/install.sh doctor
+bash arch/install.sh install --graphics mesa
+bash arch/install.sh register-session
+```
+
+### Update
+
+Run the same install command again. BrianOS keeps finished changes and rolls back a failed update. You can also update from **Settings → System Updates**.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
+```
+
+### Uninstall
+
+Leave the BrianOS session first. Then run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
+```
+
+The uninstaller removes BrianOS, the packages and settings it added, and restores your previous login. Personal files are kept.
 
 ## Screenshots
 
@@ -30,7 +99,7 @@ Check a download, change tracks or open your files from the Dynamic Island. Liqu
 
 *Control Center: a glass panel with Wi-Fi, Bluetooth, Focus, media playback, display and sound sliders, quick toggles and the Edit Controls button. The top menu bar, Dynamic Island and Dock stay visible.*
 
-### Launchpad (Applications)
+### Launchpad
 
 ![BrianOS Launchpad with an applications grid and category filters](docs/screenshots/launchpad.jpg)
 
@@ -42,89 +111,13 @@ Check a download, change tracks or open your files from the Dynamic Island. Liqu
 
 *Settings and Calculator: the Settings app open on the About page with the laptop card, computer information (model, processor, memory) and sidebar sections. The Calculator app is open beside it with a glass keypad. Both use the Liquid Glass window material.*
 
-## Installation on Arch Linux
-
-Open a terminal as your normal user (not root) and run:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
-```
-
-Choose **1** to install. The installer:
-
-1. Downloads BrianOS to `~/.local/share/brianos/source`.
-2. Runs `arch/system-setup.sh` with sudo. It does a full `pacman -Syu`, installs Nix and the needed services, trusts the BrianOS cache and sets up PAM. Normal pacman questions stay interactive.
-3. Runs `arch/install.sh doctor` and `arch/install.sh install`. Prebuilt binaries are downloaded from the BrianOS Cachix cache. If the cache does not have your revision, Nix builds it locally.
-4. Asks to add the **BrianOS** session to your display manager.
-
-### Installer options
-
-| Option | What it does |
-| --- | --- |
-| `--yes` | Skip the confirmation question |
-| `--graphics mesa` | Use the Mesa wrapper (default) |
-| `--graphics nvidia` | Use the host NVIDIA driver with Mesa |
-| `--graphics none` | Do not install a graphics wrapper |
-| `--uninstall` | Remove BrianOS and restore the files the installer backed up |
-| `--help` | Show help |
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --yes
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --graphics nvidia
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
-```
-
-### Manual installation
-
-```bash
-git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
-cd ~/.local/share/brianos/source
-sudo bash arch/system-setup.sh
-bash arch/install.sh doctor
-bash arch/install.sh install
-bash arch/install.sh register-session
-```
-
-Log out or restart, then pick **BrianOS** in the session menu. Open **Settings → About** to see the BrianOS system card.
-
-### Update
-
-Run the same install command again. BrianOS uses its transactional updater: finished changes are kept, and a failed update rolls back. You can also update from **Settings → System Updates**.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
-```
-
-### Uninstall
-
-Leave the BrianOS session first, then run:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
-```
-
-The uninstaller removes BrianOS, the packages and settings it added, and restores your previous login. Personal files are kept.
-
-## What changed in BrianOS
-
-BrianOS is a fully renamed and improved build of the desktop:
-
-- **New name everywhere**: window titles, session entry, commands, config paths, Nix outputs, docs, notifications and Settings use **BrianOS**.
-- **About shows BrianOS**: the Settings About page and the Apple-style About window now show **BrianOS**, a System row and the installed Linux system name.
-- **New BrianOS app icon**: a fresh icon for the About card, logo chooser, boot and app assets.
-- **Liquid Glass rework**: new `Prism.frag` shader with a softer bevel, smoother five-tap blur, cleaner red and blue dispersion, a directional sheen, a soft bottom inner shade and dithering to stop gradient banding. Default refraction, highlight, magnification and dispersion are tuned higher.
-- **Better Control Center**: clearer hover glow and border, lighter grid tint, lighter edit pill from the panel material, a fixed click blocker for all subpanels, correct state reset when the workspace changes, and Wi-Fi/media polling that only runs while Control Center is open.
-- **One-command Arch installer**: simple `install.sh` with install, update, `--yes`, `--graphics` and `--uninstall`. It prepares the host, builds or downloads the Nix bundle and registers the login session.
-- **Prebuilt binaries**: CI publishes signed builds for every push to the **brianos** Cachix cache and pins the exact Nix store paths in a per-revision release. The installer uses those binaries first and falls back to a local build if they are missing.
-- **Bug fixes**: fixed the no-op branding script, removed a broken external App Store cache URL, fixed renamed site links, and fixed Windows line endings that could break the Arch scripts.
-
 ## Features
 
 ### Liquid Glass
 
 Every panel, menu, the Dock, Control Center, Spotlight and the Dynamic Island use the Prism glass material. It refracts the wallpaper through rounded edges, adds a thin light bevel, subtle color dispersion, automatic darkening over bright areas and readable text on any wallpaper. Glass is adjustable per element in Settings.
 
-### <img src="modules/brianos/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
+### Dynamic Island
 
 Music, calendar, weather, timers, alarms and live activities share one pill at the top of the screen. It supports media controls, artwork, an expandable music player, a widget shelf, Discord call controls and a Spotify queue view.
 
@@ -132,14 +125,19 @@ Music, calendar, weather, timers, alarms and live activities share one pill at t
 
 A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, brightness, volume, dark mode, Night Shift, keep awake, screen share, screen mirroring, timer, alarm, stopwatch, game mode and more. Tiles can be dragged, resized, added or removed from the gallery.
 
+- Hover glow, pressed scale and smooth spacing animations on every tile.
+- A clean edit mode with a drop preview, remove badge and right-click menu.
+- Wi-Fi and media checks run only while Control Center is open.
+- Workspace changes close the panel and reset every open subpanel.
+
 ### Menu bar, Dock and desktop
 
-- macOS-style top menu bar with app menus, tray icons, clock and status area.
+- Top menu bar with app menus, tray icons, clock and status area.
 - Dock with magnification, hover previews, running indicators and auto-hide.
 - Desktop widgets with a widget gallery and drag editor.
 - Right-click desktop menu, desktop icons and file drag support.
 - Mission Control-style workspace overview and workspace indicators.
-- Quick corners, window controls (macOS-style traffic lights), window manager and tiling helpers.
+- Quick corners, macOS-style window controls, window manager and tiling helpers.
 - Lock screen with PAM login, media, notifications, network and clock styles.
 - Light and dark appearance, accent colors, icon styles, GTK and cursor themes.
 - Wallpapers: static, animated video and theme-aware wallpapers.
@@ -167,6 +165,19 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 - Notification center with grouped notifications, Do Not Disturb and reply support.
 - KDE Connect support for phone pairing.
 
+## What changed in BrianOS
+
+BrianOS is a fully renamed and improved build of the desktop:
+
+- **New name everywhere**: window titles, session entry, commands, config paths, Nix outputs, docs, notifications and Settings use **BrianOS**.
+- **About shows BrianOS**: the Settings About page and the Apple-style About window show **BrianOS**, a System row and the installed Linux system name.
+- **New BrianOS app icon**: a fresh icon for the About card, logo chooser, boot and app assets.
+- **Liquid Glass rework**: new `Prism.frag` shader with a softer bevel, smoother five-tap blur, cleaner red and blue dispersion, a directional sheen, a soft bottom inner shade and dithering to stop gradient banding.
+- **Better Control Center**: lighter glass, clearer hover feedback, a glassy Edit Controls pill, better sliders, animated rows and a cleaner editor.
+- **One-command Arch installer**: simple `install.sh` with install, update, `--yes`, `--graphics` and `--uninstall`. It prepares the host, builds or downloads the Nix bundle and registers the login session.
+- **Prebuilt binaries**: CI publishes builds to the **brianos** Cachix cache and pins the exact Nix store paths in a per-revision release. The installer uses those binaries first and falls back to a local build if they are missing.
+- **Bug fixes**: fixed the no-op branding script, removed a broken external App Store cache URL, fixed renamed links, protected scripts from Windows line endings and tightened the installer checks.
+
 ## Repository layout
 
 | Folder | Contents |
@@ -180,7 +191,7 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 | `defaults/` | Default desktop settings and profiles |
 | `docs/` | Guides, architecture notes, validation reports and screenshots |
 | `tests/` | Unit tests, installer tests and VM installer tests |
-| `site/`, `website/` | Project website and pages |
+| `tools/` | Build helpers, README generator and contributor updater |
 
 ## Documentation
 
@@ -218,37 +229,23 @@ A grid of rounded glass tiles with an editor. Control Wi-Fi, Bluetooth, Focus, b
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 
-BrianOS includes work from open-source projects. Each component keeps its own license. See [THIRD_PARTY.md](THIRD_PARTY.md) for the full list and [LICENSE](LICENSE) for the project license (GPL-3.0).
+BrianOS includes work from many projects. Each component keeps its own license. See [THIRD_PARTY.md](THIRD_PARTY.md) for the full list and [LICENSE](LICENSE) for the project license (GPL-3.0).
 
 <!-- CONTRIBUTORS:START -->
 
-## <img id="contributors" src="modules/brianos/settings-icons/assets/users.png" width="36" align="absmiddle" alt=""> Contributors
+## Contributors
 
-**4 participants** · Thank you to everyone who helps build BrianOS. Join us by testing a fix, translating a menu or sharing an idea.
+**4 contributors** · Thank you to everyone who helps build BrianOS. Join in by testing a fix, improving a guide or sharing an idea.
 
-<p>
-  <a href="CONTRIBUTING.md"><kbd>&ensp;<strong>Contribution&nbsp;guide</strong>&ensp;</kbd></a>
-  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20"><kbd>&ensp;<strong>Report&nbsp;a&nbsp;bug</strong>&ensp;</kbd></a>
-  <a href="https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20"><kbd>&ensp;<strong>Suggest&nbsp;a&nbsp;feature</strong>&ensp;</kbd></a>
-</p>
+**Code & documentation:** [@7291](https://github.com/7291), [@cazzubat](https://github.com/cazzubat)
 
-### Code & documentation
+**Ideas & feedback:** [@qpanx](https://github.com/qpanx), [@shreyasspoojary531-ux](https://github.com/shreyasspoojary531-ux)
 
-<p>
-  <a href="https://github.com/7291"><kbd><img src="docs/presentation/avatars/50723167.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@7291</strong>&ensp;</kbd></a>
-  <a href="https://github.com/cazzubat"><kbd><img src="docs/presentation/avatars/66221633.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@cazzubat</strong>&ensp;</kbd></a>
-</p>
-
-### Ideas & feedback
-
-<p>
-  <a href="https://github.com/qpanx"><kbd><img src="docs/presentation/avatars/98268557.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@qpanx</strong>&ensp;</kbd></a>
-  <a href="https://github.com/shreyasspoojary531-ux"><kbd><img src="docs/presentation/avatars/225688314.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@shreyasspoojary531-ux</strong>&ensp;</kbd></a>
-</p>
+Read the [contribution guide](CONTRIBUTING.md) to report a bug, suggest a feature or send a change.
 
 <!-- CONTRIBUTORS:END -->
 
-## <img id="credits-and-licenses" src="modules/brianos/settings-icons/assets/about.png" width="36" align="absmiddle" alt=""> Credits and licenses
+## Credits and licenses
 
 ### Design inspiration
 

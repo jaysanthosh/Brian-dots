@@ -1,34 +1,34 @@
-# Arquitetura
+# Architecture
 
-`flake.nix` exporta o módulo NixOS e os pacotes. `flake.lock` fixa as revisões remotas. A árvore base do BrianOS é vendorizada em `upstream/brianos`, incluindo fontes editáveis, shaders, assets e licenças; não é um binário opaco.
+`flake.nix` exports the NixOS module and the packages. `flake.lock` pins remote revisions. The base BrianOS tree is vendored in `upstream/brianos`, including editable sources, shaders, assets and licenses. It is not an opaque binary.
 
-`modules/rice.nix` monta a shell aplicando os integradores em ordem: otimizações e vidro, Rosa, voz, captura, temas, Dock, Quick Look, Settings, widgets, privacidade, ícones e feedback. Essa ordem faz parte do build. A shell final é produzida no Nix store, sem depender de arquivos de desenvolvimento fora do checkout.
+`modules/rice.nix` assembles the shell by applying integrators in order: optimization and glass, Rosa, voice, capture, themes, Dock, Quick Look, Settings, widgets, privacy, icons and feedback. This order is part of the build. The final shell is produced in the Nix store and does not depend on development files outside the checkout.
 
-| Parte | Fonte |
+| Part | Source |
 | --- | --- |
-| Dynamic Island | `modules/brianos/rosa-integrate.py`, `RosaPage.qml`, `voice/`, `island-idle-hide/`, input Rosa |
-| [Controles e QuickGaming](controllers/ARCHITECTURE.md) | `controllers/native/`, `controllers/Controllers.qml`, `gaming/Gaming.qml`, `gaming/library/games.py` |
+| Dynamic Island | `modules/brianos/rosa-integrate.py`, `RosaPage.qml`, `voice/`, `island-idle-hide/`, Rosa input |
+| [Controls and QuickGaming](controllers/ARCHITECTURE.md) | `controllers/native/`, `controllers/Controllers.qml`, `gaming/Gaming.qml`, `gaming/library/games.py` |
 | Finder | `finder/`, `finder-glass.css`, `desktop-profile.py` |
 | Quick Look | `quicklook/` |
 | Quickshot | `capture/` |
-| Dock e pilhas | `dock/` |
-| Settings | `settings/`, `tahoe-unification/`, `appearance-polish/`, demais integradores |
-| Widgets | `widgets/media/`, `widgets/image/`, `widgets/system/`, `widgets/layout/`, `widgets/motion/`, `widgets/stability/` e widgets da base |
-| Barra de menus | `menu-bar/layout/` e `menu-bar/symbols/` |
-| Navegação da Central de Controle | `control-center/navigation/` |
-| Vidro do Dock e compilação de shaders | `dock/glass/` e `rendering/shaders/` |
-| Ícones | `layered-icons/`, `icon-styles/` |
-| Temas de aplicativos | `theming/`, `defaults/` |
+| Dock and stacks | `dock/` |
+| Settings | `settings/`, `tahoe-unification/`, `appearance-polish/` and other integrators |
+| Widgets | `widgets/media/`, `widgets/image/`, `widgets/system/`, `widgets/layout/`, `widgets/motion/`, `widgets/stability/` and base widgets |
+| Menu bar | `menu-bar/layout/` and `menu-bar/symbols/` |
+| Control Center navigation | `control-center/navigation/` |
+| Dock glass and shader build | `dock/glass/` and `rendering/shaders/` |
+| Icons | `layered-icons/`, `icon-styles/` |
+| App themes | `theming/`, `defaults/` |
 | Performance | `performance/`, `optimize.py`, `fluid-glass.py` |
-| Hyprland/atalhos | `modules/hyprland-lua/`, `modules/infinite-desktop/` e patches |
-| Seleção de shell | `modules/rice/rice-shell.py` |
+| Hyprland and shortcuts | `modules/hyprland-lua/`, `modules/infinite-desktop/` and patches |
+| Shell selection | `modules/rice/rice-shell.py` |
 
-Os caminhos abreviados na tabela são relativos a `modules/brianos/`, exceto onde indicado. O diretório mantém o nome upstream para que patches, imports e configurações existentes continuem funcionando; a marca visível e os comandos públicos são BrianOS.
+Short paths in the table are relative to `modules/brianos/` unless noted. The directory keeps the upstream name so patches, imports and existing settings keep working. Visible branding and public commands are BrianOS.
 
-O overlay Nix fornece o Hyprland modificado e o portal compatível. O módulo exportado configura o usuário indicado em `brianos.user`, sem fixar o monitor, resolução ou nome de usuário do desenvolvedor. Não importa módulos pessoais de rede, WireGuard, discos ou serviços privados.
+The Nix overlay provides the modified Hyprland and matched portal. The exported module configures the user set in `brianos.user` and does not fix a developer monitor, resolution or username. It does not import personal network, WireGuard, disk or private service modules.
 
-Os padrões de aparência ficam em `defaults/`, sanitizados. Não são exportados caches, históricos de clipboard, chamadas, recentes, fotos de perfil, contas, senhas ou a biblioteca pessoal de wallpapers. Assets de exemplo do upstream permanecem disponíveis.
+Appearance defaults are in `defaults/` and are sanitized. Caches, clipboard history, calls, recents, profile photos, accounts, passwords and the personal wallpaper library are not exported. Upstream example assets stay available.
 
-Ao atualizar a árvore vendorizada, preserve o inventário do Git upstream e use `git add -f upstream/brianos`: o `.gitignore` herdado ignora nomes como `dock/`, mesmo quando fazem parte das fontes rastreadas no upstream. Conferir esse inventário evita exportar uma shell incompleta.
+When you update the vendored tree, keep the upstream Git inventory and use `git add -f upstream/brianos`: the inherited `.gitignore` ignores names such as `dock/` even when they are tracked upstream. Check the inventory so you do not export an incomplete shell.
 
-Veja também a [revisão de distribuição](DISTRIBUTION-REVIEW.md) para conferir procedência, compatibilidade e empacotamento.
+See also the [distribution review](DISTRIBUTION-REVIEW.md) for source, compatibility and packaging checks.

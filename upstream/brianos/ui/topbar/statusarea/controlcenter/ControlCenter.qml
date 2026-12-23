@@ -571,6 +571,7 @@ Scope {
                     anchors.topMargin: 30
                     anchors.rightMargin: 10
                     transformOrigin: Item.TopRight
+                    transform: Translate { y: -10 * (1 - ccContent.showProgress) }
                     scale: 0.95 + 0.05 * showProgress
                     opacity: showProgress
 
@@ -605,10 +606,10 @@ Scope {
                             y: ccContent.gridY(slotCell.cy)
                             width: root.box
                             height: root.box
-                            radius: root.box / 2
-                            color: "#20ffffff"
+                            radius: 18
+                            color: "#18ffffff"
                             border.width: 1
-                            border.color: "#14ffffff"
+                            border.color: "#22ffffff"
                             opacity: slotCell.shown ? 1 : 0
                             visible: opacity > 0
                             Behavior on opacity {
@@ -633,10 +634,10 @@ Scope {
                         y: ccContent.gridY(dropPreview.cellY)
                         width: dropPreview.shape ? dropPreview.shape.w * root.box + (dropPreview.shape.w - 1) * root.boxMargin : root.box
                         height: dropPreview.shape ? dropPreview.shape.h * root.box + (dropPreview.shape.h - 1) * root.boxMargin : root.box
-                        radius: 32
-                        color: "#40ffffff"
+                        radius: 20
+                        color: "#38ffffff"
                         border.width: 2
-                        border.color: "#80ffffff"
+                        border.color: "#99ffffff"
                         opacity: dropPreview.target ? 1 : 0
                         visible: opacity > 0
                         Behavior on x {
@@ -679,18 +680,32 @@ Scope {
 
                     Rectangle {
                         id: editPill
+                        property bool hovered: editPillHover.hovered
                         y: ccContent.height + 10
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: _editControlsLabel.implicitWidth + 28
-                        height: 28
-                        radius: 14
+                        width: _editControlsLabel.implicitWidth + 36
+                        height: 30
+                        radius: 15
                         color: "#40000000"
                         border.width: 1
                         border.color: "#30ffffff"
                         opacity: ControlCatalog.galleryOpen ? 0 : 1
                         enabled: !ControlCatalog.galleryOpen
+                        scale: editPill.hovered ? 1.04 : 1
                         Behavior on opacity {
                             NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
+                        }
+                        Behavior on scale {
+                            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                        }
+
+                        HoverHandler { id: editPillHover }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: Qt.rgba(1, 1, 1, 0.12)
+                            opacity: editPill.hovered ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         }
 
                         Text {
@@ -746,7 +761,7 @@ Scope {
 
                         opacity: (boxbutton.hideCause || boxbutton.hiddenByUser || !boxbutton.appeared) ? 0 : 1
                         visible: opacity > 0
-                        scale: boxbutton.dragging ? 1.06 : (boxbutton.scaleCause ? 1.25 : (boxbutton.isPressed ? 0.97 : 1.0))
+                        scale: boxbutton.dragging ? 1.06 : (boxbutton.scaleCause ? 1.25 : (boxbutton.isPressed ? 0.96 : (boxbutton.hoverFx && !boxbutton.editing && tileHoverHandler.hovered ? 1.02 : 1.0)))
         z: boxbutton.dragging ? 100 : 0
         property bool dragging: false
         property real dragDX: 0
@@ -785,9 +800,9 @@ Scope {
                         }
                         Behavior on scale {
                             NumberAnimation {
-                                duration: (boxbutton.dragging || boxbutton.scaleCause) ? ShellMotion.spatial() : 200
-                                easing.type: (boxbutton.dragging || boxbutton.scaleCause) ? Easing.BezierSpline : Easing.OutBack
-                                easing.overshoot: 2.4
+                                duration: (boxbutton.dragging || boxbutton.scaleCause) ? ShellMotion.spatial() : (boxbutton.isPressed ? 110 : 190)
+                                easing.type: (boxbutton.dragging || boxbutton.scaleCause) ? Easing.BezierSpline : (boxbutton.hoverFx && !boxbutton.isPressed ? Easing.OutCubic : Easing.OutBack)
+                                easing.overshoot: 1.8
                                 easing.bezierCurve: ShellMotion.spatialCurve
                             }
                         }
@@ -808,11 +823,15 @@ Scope {
                             anchors.fill: parent
                             radius: boxbutton.radius
                             readonly property bool lit: boxbutton.hoverFx && !boxbutton.editing && tileHoverHandler.hovered
-                            color: (boxbutton.hoverFx && !boxbutton.editing && tileHoverHandler.hovered) ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0)
-                            border.width: lit ? 1 : 0
-                            border.color: Qt.rgba(1, 1, 1, 0.12)
-                            Behavior on color { ColorAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                            Behavior on border.width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                            opacity: lit ? 1 : 0
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.20) }
+                                GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.08) }
+                                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.03) }
+                            }
+                            border.width: 1
+                            border.color: Qt.rgba(1, 1, 1, 0.22)
+                            Behavior on opacity { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
                         }
 
                         Rectangle {
@@ -823,11 +842,14 @@ Scope {
                             width: 22
                             height: 22
                             radius: 11
-                            color: Theme.popup("#e0303034")
+                            color: removeHover.hovered ? "#e0453538" : Theme.popup("#e0303034")
                             border.width: 1
-                            border.color: "#50ffffff"
+                            border.color: removeHover.hovered ? "#80ffffff" : "#50ffffff"
                             visible: boxbutton.editing
-                            scale: removeArea.pressed ? 0.9 : 1
+                            scale: removeArea.pressed ? 0.88 : (removeHover.hovered ? 1.12 : 1)
+                            Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                            Behavior on color { ColorAnimation { duration: 140 } }
+                            HoverHandler { id: removeHover }
 
                             Rectangle {
                                 anchors.centerIn: parent
@@ -896,15 +918,17 @@ Scope {
 
                     component CFFlatSlider: Item {
                         id: flatSlider
-                        height: 16
+                        height: 18
                         property real value: 0
-                        property real trackHeight: 4
+                        property real trackHeight: _fsArea.containsMouse || _fsArea.pressed ? 5 : 4
                         property color fillColor: "#fff"
-                        property color trackColor: Qt.rgba(1,1,1,0.25)
+                        property color trackColor: Qt.rgba(1,1,1,0.24)
                         signal moved(real value)
 
                         property bool _active: _fsArea.pressed
+                        property bool _hovered: _fsArea.containsMouse
 
+                        Behavior on trackHeight { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         Rectangle {
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -912,6 +936,8 @@ Scope {
                             height: flatSlider.trackHeight
                             radius: height/2
                             color: flatSlider.trackColor
+                            border.width: 1
+                            border.color: Qt.rgba(1,1,1,0.10)
                         }
                         Rectangle {
                             anchors.left: parent.left
@@ -920,22 +946,29 @@ Scope {
                             height: flatSlider.trackHeight
                             radius: height/2
                             color: flatSlider.fillColor
+                            Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         }
                         Rectangle {
                             id: _fsThumb
-                            width: 12
-                            height: 12
-                            radius: 6
+                            width: flatSlider._active ? 14 : 12
+                            height: width
+                            radius: width / 2
                             color: Theme.ink(parent, false)
-                            visible: flatSlider._active
+                            border.width: 1
+                            border.color: Qt.rgba(0,0,0,0.12)
+                            visible: flatSlider._active || flatSlider._hovered
+                            opacity: flatSlider._active ? 1 : 0.92
                             anchors.verticalCenter: parent.verticalCenter
                             x: Math.min(Math.max(flatSlider.value * parent.width - width/2, 0), parent.width - width)
+                            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
                         MouseArea {
                             id: _fsArea
                             anchors.fill: parent
                             anchors.topMargin: -8
                             anchors.bottomMargin: -8
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onPressed: function(e) {
                                 var v = Math.min(Math.max(e.x / width, 0), 1)
                                 flatSlider.value = v

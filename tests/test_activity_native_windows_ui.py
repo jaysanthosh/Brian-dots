@@ -37,7 +37,7 @@ def main():
     args = parser.parse_args()
     out = args.output.resolve(); out.mkdir(parents=True, exist_ok=True)
     compat = out/'parent.so'
-    subprocess.run(['cc', '-shared', '-fPIC', str(ROOT/'tools/presentation/studio/parent-compat.c'),
+    subprocess.run(['cc', '-shared', '-fPIC', str(ROOT/'tools/testing/parent-compat.c'),
                     '-ldl', '-o', str(compat)], check=True)
     reports = []
     # Hyprland's signature consumes most of sockaddr_un's 108-byte budget.
