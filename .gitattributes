@@ -27,6 +27,7 @@ modules/brianos/gaming/cloud/opennow-quickgaming.patch -whitespace
 *.service text eol=lf
 *.conf text eol=lf
 *.in text eol=lf
+Cargo.lock text eol=lf
 *.patch -text
 *.diff -text
 *.png binary
