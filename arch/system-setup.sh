@@ -1,15 +1,28 @@
 #!/usr/bin/env bash
-# Explicit host setup only. Never run this on the developer's NixOS host.
+# BrianOS host setup for Arch Linux and Arch-based systems.
+# Run as root with sudo. Safe to run again. Never run this on the developer's NixOS host.
 set -euo pipefail
 if [[ $EUID != 0 ]]; then echo 'Use sudo bash arch/system-setup.sh' >&2; exit 1; fi
+# shellcheck disable=SC1091
 source /etc/os-release
 if [[ " ${ID:-} ${ID_LIKE:-} " != *' arch '* ]]; then echo 'Arch/Arch-derived system required' >&2; exit 1; fi
+
+# The host packages and the Nix store need room on the root filesystem.
+free_mib=$(( $(df -Pk / | awk 'NR==2 {print $4}') / 1024 ))
+if (( free_mib < 8192 )); then
+  echo "BrianOS needs at least 8 GiB free on /. Only ${free_mib} MiB is free." >&2
+  echo 'Free space or enlarge the disk, then run the installer again.' >&2
+  exit 1
+fi
+
 # Full upgrade: never create a pacman partial upgrade. Keep normal pacman prompts
 # when a terminal is attached; accept the defaults when the input is not a terminal.
 pacman_args=(-Syu --needed)
 if [[ ! -t 0 ]]; then pacman_args+=(--noconfirm); fi
 pacman "${pacman_args[@]}" nix python dbus avahi polkit gnome-keyring pipewire pipewire-pulse wireplumber \
-  xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower bluez bluez-utils networkmanager dnsmasq iw ddcutil brightnessctl
+  xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower \
+  bluez bluez-utils networkmanager dnsmasq iw ddcutil brightnessctl zstd
+
 # Allow only the active local seat to create virtual Moonlight controllers.
 printf '%s\n' 'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"' | install -Dm644 /dev/stdin /etc/udev/rules.d/70-quickgaming-input.rules
 printf '%s\n' uinput | install -Dm644 /dev/stdin /etc/modules-load.d/quickgaming-input.conf
@@ -19,21 +32,48 @@ if modprobe uinput; then
 else
   echo 'QuickGaming TV requires kernel uinput support for controllers.' >&2
 fi
+
 # The Arch nix package creates the daemon socket, not /nix/store. Nix clients
 # fail with `error: opening file "/nix/store": No such file or directory`
 # until the store directory exists. Create it as root, start the daemon and
 # initialize the store database before the first client opens it.
 install -d -m 0755 /nix
 install -d -m 1775 /nix/store
+install -d -m 1777 /var/tmp
 if command -v nix-store >/dev/null 2>&1; then
   nix-store --init || echo 'Nix store initialization did not finish. Run arch/system-setup.sh again.' >&2
 fi
+
+# Sandboxed Nix builds can fail on Arch with mount or compiler errors because
+# the distribution does not always allow the private mount namespace. Disable
+# the sandbox only when the administrator has not chosen a value yet.
+if [[ -f /etc/nix/nix.conf ]]; then
+  if ! grep -qE '^[[:space:]]*sandbox[[:space:]]*=' /etc/nix/nix.conf; then
+    if [[ -s /etc/nix/nix.conf && -n $(tail -c 1 /etc/nix/nix.conf) ]]; then echo >>/etc/nix/nix.conf; fi
+    printf '%s\n' 'sandbox = false' >>/etc/nix/nix.conf
+  fi
+else
+  install -d -m 0755 /etc/nix
+  printf '%s\n' 'sandbox = false' >/etc/nix/nix.conf
+fi
+
+# Build temporary files on disk, not on the small /tmp tmpfs. Large builds such
+# as the compositor and Finder can fill /tmp on a machine with little memory.
+tmp_changed=0
+if [[ ! -f /etc/systemd/system/nix-daemon.service.d/brianos-tmp.conf ]]; then
+  printf '%s\n' '[Service]' 'Environment=TMPDIR=/var/tmp' | install -Dm644 /dev/stdin /etc/systemd/system/nix-daemon.service.d/brianos-tmp.conf
+  tmp_changed=1
+fi
+systemctl daemon-reload
 systemctl enable --now nix-daemon.service nix-daemon.socket avahi-daemon.socket
+if (( tmp_changed )); then systemctl try-restart nix-daemon.service; fi
+
 # Allow the installing user to reach the Nix daemon socket on packages that
 # restrict it to the nix-users group. The change applies at the next login.
 if [[ -n ${SUDO_USER:-} && $SUDO_USER != root ]] && getent group nix-users >/dev/null && id "$SUDO_USER" >/dev/null 2>&1; then
   usermod -aG nix-users "$SUDO_USER" || true
 fi
+
 # Prebuilt BrianOS bundles: the daemon only substitutes from caches root trusts.
 cache_content='extra-substituters = https://brianos.cachix.org
 extra-trusted-public-keys = brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
@@ -48,6 +88,7 @@ if ! grep -qxF '!include brianos.conf' /etc/nix/nix.conf 2>/dev/null; then
   cache_changed=1
 fi
 if (( cache_changed )); then systemctl try-restart nix-daemon.service; fi
+
 python3 "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/pam_setup.py"
 printf '%s\n' 'Host prerequisites installed. Run arch/install.sh doctor and install as your regular user.' \
   'Existing display manager, network configuration and GPU driver were not replaced.' \

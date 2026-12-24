@@ -5,6 +5,8 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**.md'
+  schedule:
+    - cron: '0 4 * * 0'
   workflow_dispatch:
 permissions:
   contents: read
@@ -241,3 +243,71 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release edit "arch-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
+  prebuilt:
+    # Without a Cachix credential, publish the compiled desktop directly as a GitHub release.
+    # The installer downloads these files and imports them into the Nix store, with no compile.
+    needs: [credential]
+    if: >-
+      github.repository == 'jaysanthosh/Brian-dots' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'push' && needs.credential.outputs.upload != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /opt/az
+          sudo docker image prune -af
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Build the desktop
+        run: nix build --no-write-lock-file --no-link -L .#arch .#arch-mesa .#installer-setup
+      - name: Export prebuilt binaries
+        run: |
+          set -euo pipefail
+          mkdir release
+          CACHE_OUTPUTS=1 installer/render.sh > release/install.sh
+          bash -n release/install.sh
+          nix eval --json --no-write-lock-file .#archOutputs > release/outputs.json
+          cat release/outputs.json
+          bundle=$(python3 -c 'import json; print(json.load(open("release/outputs.json"))["bundle"])')
+          mesa=$(python3 -c 'import json; print(json.load(open("release/outputs.json"))["arch-mesa"])')
+          setup=$(python3 -c 'import json; print(json.load(open("release/outputs.json"))["installer-setup"])')
+          nix path-info -r "$bundle" "$mesa" "$setup" | sort -u > paths.txt
+          wc -l paths.txt
+          nix path-info --json -r "$bundle" "$mesa" "$setup" > info.json
+          python3 -c 'import json; print(sum(p["narSize"] for p in json.load(open("info.json"))))' > store.size
+          cat store.size
+          nix-store --export $(cat paths.txt) | zstd -T0 -3 > store.tar.zst
+          sha256sum store.tar.zst | awk '{print $1}' > store.sha256
+          split -b 1800M -d -a 2 store.tar.zst release/store.tar.zst.part-
+          rm store.tar.zst
+          python3 - <<'PY'
+          import glob, json, os
+          parts = sorted(os.path.basename(path) for path in glob.glob('release/store.tar.zst.part-*'))
+          data = {'sha256': open('store.sha256').read().strip(),
+                  'size': int(open('store.size').read().strip()), 'parts': parts}
+          json.dump(data, open('release/store-parts.json', 'w'), indent=2)
+          PY
+          ls -lh release
+          df -h /
+      - name: Publish the prebuilt release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="arch-$GITHUB_SHA"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+              --title "BrianOS prebuilt desktop · $GITHUB_SHA" \
+              --notes "Prebuilt BrianOS desktop for Arch. The installer downloads these files and needs no local compile. Discord is not included."
+          fi

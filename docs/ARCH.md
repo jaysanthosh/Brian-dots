@@ -16,7 +16,7 @@ The installer does not close or replace your current graphical session. Graphica
 
 ## 1. Prepare the host
 
-You need Arch or an Arch-based system with systemd, x86_64, sudo, internet and free space in the Nix store. Keep your current GPU driver. Allow tens of GB for a local build. Do not load the bundled Hyprland plugins into a different Hyprland version.
+You need Arch or an Arch-based system with systemd, x86_64, sudo, internet and at least 8 GiB free on `/`. Keep your current GPU driver. A local build (used only when no prebuilt release exists) needs about 25 GiB free. Do not load the bundled Hyprland plugins into a different Hyprland version.
 
 ```sh
 git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
@@ -25,10 +25,13 @@ sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
 
 `system-setup.sh`:
 
+- checks that at least 8 GiB is free on `/`;
 - runs a full `pacman -Syu --needed` with normal prompts;
 - installs Nix, Python, PipeWire, portals, NetworkManager, BlueZ, brightness and audio helpers;
 - enables the Nix daemon service and socket and Avahi;
 - creates `/nix/store` and initializes the Nix store, because the Arch `nix` package does not create that folder;
+- sets `sandbox = false` when `/etc/nix/nix.conf` has no sandbox value yet, so Arch hosts do not fail inside the build sandbox;
+- keeps Nix build temporary files on disk at `/var/tmp` through a `nix-daemon.service` drop-in, so large builds do not fill the `/tmp` tmpfs;
 - adds `!include brianos.conf` to `/etc/nix/nix.conf` so the daemon trusts the BrianOS Cachix cache;
 - creates private PAM policies for the lock screen with absolute Arch module paths;
 - keeps your display manager, network and GPU driver unchanged.
@@ -64,6 +67,16 @@ bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
 ```
 
 If the Nix daemon does not run, enable it with `sudo systemctl enable --now nix-daemon.service`.
+
+### Nix says the disk is full or `the compiler is not able to compile a simple test program`
+
+When the disk fills during a local build, the compiler and the Nix evaluation cache fail with confusing messages. Free space on `/`, delete `~/.cache/nix`, then run the installer again. A prebuilt release needs no local compile and about 8 GiB free. A local build needs about 25 GiB free.
+
+```sh
+rm -rf ~/.cache/nix
+df -h /
+bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
+```
 
 ## 2. Check and install as your normal user
 

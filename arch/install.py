@@ -1,10 +1,21 @@
 #!/usr/bin/env python3
 """Arch activation: an isolated, backed-up user installation of the pinned Nix bundle."""
 import contextlib, fcntl, argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys, tempfile
+import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 NIX = ['nix', '--extra-experimental-features', 'nix-command flakes']
+# The eval cache can keep a corrupt SQLite file after a full disk. Builds do not need it.
+NIX_BUILD = NIX + ['--option', 'eval-cache', 'false']
+STORE = Path('/nix/store')
+RELEASE_LATEST = 'https://github.com/jaysanthosh/Brian-dots/releases/latest/download/'
+RELEASE_TAG = 'https://github.com/jaysanthosh/Brian-dots/releases/download/arch-'
+LOCAL_BUILD_SPACE = 25 * 1024**3
+
+
+class DiskSpaceError(ValueError):
+    pass
 
 GRAPHICAL_TARGET = ('[Unit]\nDescription=BrianOS graphical session\n'
                     'BindsTo=graphical-session.target\nAfter=graphical-session.target\nWants=brianos-update.timer\n')
@@ -38,6 +49,151 @@ def ensure_nix_ready():
             return False
     return True
 
+def free_bytes(path):
+    path = Path(path)
+    while not path.exists() and path != path.parent:
+        path = path.parent
+    return shutil.disk_usage(path).free
+
+
+def human_size(size):
+    size = float(size)
+    for unit in ('B', 'KiB', 'MiB', 'GiB', 'TiB'):
+        if size < 1024 or unit == 'TiB':
+            return f'{int(size)} B' if unit == 'B' else f'{size:.1f} {unit}'
+        size /= 1024
+
+
+def require_space(path, needed, reason):
+    free = free_bytes(path)
+    if free < needed:
+        print(f'BrianOS: not enough disk space. {human_size(free)} is free on {path}, but {human_size(needed)} is needed for {reason}.', file=sys.stderr)
+        print('BrianOS: free space or enlarge the disk, then run the installer again.', file=sys.stderr)
+        raise DiskSpaceError('Not enough free disk space.')
+
+
+def make_space(path, needed, reason):
+    """Remove unused Nix store paths once when free space is low, then check again."""
+    if free_bytes(path) < needed and STORE.is_dir() and shutil.which('nix-store'):
+        print('BrianOS: low disk space. Removing unused Nix store paths with sudo.', file=sys.stderr, flush=True)
+        subprocess.run(['sudo', 'nix-store', '--gc'], check=False)
+    require_space(path, needed, reason)
+
+
+def fetch_json(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'BrianOS-Installer'})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        body = response.read(1024 * 1024)
+    return json.loads(body)
+
+
+def prebuilt_meta():
+    """Read the newest published prebuilt desktop: exact revision first, then latest."""
+    bases = []
+    try:
+        result = subprocess.run(['git', '-C', str(REPO), 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=15)
+        commit = result.stdout.strip()
+        if result.returncode == 0 and re.fullmatch('[0-9a-f]{40}', commit):
+            bases.append(RELEASE_TAG + commit + '/')
+    except (OSError, subprocess.SubprocessError):
+        pass
+    bases.append(RELEASE_LATEST)
+    for base in bases:
+        try:
+            outputs = fetch_json(base + 'outputs.json')
+            parts = fetch_json(base + 'store-parts.json')
+        except Exception:
+            continue
+        bundle, graphics = outputs.get('bundle'), outputs.get('arch-mesa')
+        if not (isinstance(bundle, str) and re.fullmatch(r'/nix/store/[a-z0-9]{32}-brianos-arch-bundle', bundle)):
+            continue
+        if not (isinstance(graphics, str) and re.fullmatch(r'/nix/store/[a-z0-9]{32}-nixGL[A-Za-z]+', graphics)):
+            continue
+        names, digest, size = parts.get('parts'), parts.get('sha256'), parts.get('size')
+        if not (isinstance(names, list) and 0 < len(names) <= 64
+                and all(isinstance(name, str) and re.fullmatch(r'store[.]tar[.]zst[.]part-[0-9]{2}', name) for name in names)
+                and isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest)
+                and isinstance(size, int) and 0 < size < 64 * 1024**3):
+            continue
+        return {'base': base, 'bundle': bundle, 'graphics': graphics, 'parts': names, 'sha256': digest, 'size': size}
+    return None
+
+
+def download_prebuilt(meta):
+    store = STORE if STORE.is_dir() else Path('/')
+    if Path(meta['bundle']).is_dir() and Path(meta['graphics']).is_dir():
+        print('BrianOS: the prebuilt desktop is already in the Nix store.', file=sys.stderr)
+        return
+    make_space(store, meta['size'] + 512 * 1024**2, 'the prebuilt desktop')
+    cache = Path.home() / '.cache' / 'brianos'
+    cache.mkdir(parents=True, exist_ok=True)
+    require_space(cache, meta['size'] // 2 + 256 * 1024**2, 'the download folder')
+    paths, digest = [], hashlib.sha256()
+    count = len(meta['parts'])
+    try:
+        for index, name in enumerate(meta['parts'], 1):
+            destination = cache / name
+            print(f'BrianOS: downloading the prebuilt desktop, part {index} of {count}', file=sys.stderr, flush=True)
+            request = urllib.request.Request(meta['base'] + name, headers={'User-Agent': 'BrianOS-Installer'})
+            with urllib.request.urlopen(request, timeout=60) as response, destination.open('wb') as stream:
+                length = int(response.headers.get('Content-Length') or 0)
+                done, point = 0, -1
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    stream.write(chunk)
+                    digest.update(chunk)
+                    done += len(chunk)
+                    if length and sys.stderr.isatty():
+                        percent = done * 100 // length
+                        if percent >= point + 10:
+                            point = percent
+                            print(f'\r       part {index}/{count}: {percent:3d}% · {human_size(done)} / {human_size(length)}', end='', file=sys.stderr, flush=True)
+                if length and sys.stderr.isatty():
+                    print('', file=sys.stderr, flush=True)
+            paths.append(destination)
+        if digest.hexdigest() != meta['sha256']:
+            raise ValueError('The prebuilt desktop download is damaged. Check your connection and run the installer again.')
+        print('BrianOS: unpacking the prebuilt desktop into the Nix store with sudo.', file=sys.stderr, flush=True)
+        zstd = shutil.which('zstd') or 'zstd'
+        decompress = subprocess.Popen([zstd, '-dc', *(str(path) for path in paths)], stdout=subprocess.PIPE)
+        importer = subprocess.Popen(['sudo', 'nix-store', '--import'], stdin=decompress.stdout)
+        decompress.stdout.close()
+        imported = importer.wait()
+        decompressed = decompress.wait()
+        if imported or decompressed:
+            raise ValueError('Could not add the prebuilt desktop to /nix/store. Run the installer again.')
+        if not (Path(meta['bundle']).is_dir() and Path(meta['graphics']).is_dir()):
+            raise ValueError('The prebuilt desktop is incomplete after unpacking. Run the installer again.')
+    finally:
+        for path in paths:
+            path.unlink(missing_ok=True)
+
+
+def use_prebuilt():
+    """Download the prebuilt desktop when a release exists. Return None to build locally."""
+    try:
+        meta = prebuilt_meta()
+    except Exception:
+        meta = None
+    if not meta:
+        return None
+    print('BrianOS: a prebuilt desktop release is available. No local build is needed.', file=sys.stderr, flush=True)
+    for attempt in (1, 2):
+        try:
+            download_prebuilt(meta)
+            return meta
+        except DiskSpaceError:
+            raise
+        except Exception as error:
+            print(f'BrianOS: prebuilt download failed ({error}).', file=sys.stderr, flush=True)
+            if attempt == 1:
+                print('BrianOS: trying the download again.', file=sys.stderr, flush=True)
+    print('BrianOS: falling back to a local Nix build.', file=sys.stderr, flush=True)
+    return None
+
+
 def doctor(home, require_arch=True):
     osinfo = read_os()
     arch = 'arch' in (osinfo.get('ID', '')+' '+osinfo.get('ID_LIKE', '')).replace('"', '').split()
@@ -48,7 +204,8 @@ def doctor(home, require_arch=True):
               'dbus_session': bool(os.environ.get('DBUS_SESSION_BUS_ADDRESS')),
               'pam_lock': Path('/etc/pam.d/brianos-lock').is_file(),
               'system_portal': bool(shutil.which('xdg-desktop-portal') or Path('/usr/lib/xdg-desktop-portal').exists()),
-              'pipewire_session': bool(os.environ.get('XDG_RUNTIME_DIR') and Path(os.environ['XDG_RUNTIME_DIR'],'pipewire-0').exists())}
+              'pipewire_session': bool(os.environ.get('XDG_RUNTIME_DIR') and Path(os.environ['XDG_RUNTIME_DIR'],'pipewire-0').exists()),
+              'disk_free_gib': round(free_bytes('/') / 1024**3, 1)}
     checks['services']={name:service_active(name) for name in ['NetworkManager','bluetooth','upower']}
     fatal = ['x86_64','nix','python3','nix_store','nix_daemon'] + (['arch_linux'] if require_arch else [])
     missing = [k for k in fatal if not checks[k]]
@@ -407,11 +564,20 @@ def main(argv=None):
 
 def build_and_activate(activation, generation, args):
     bundle=args.bundle
-    if not bundle:
-        bundle=generation/'bundle'
-        subprocess.run(NIX+['build',str(REPO)+'#arch','--out-link',str(bundle)],check=True)
     graphics=None
-    if args.graphics!='none':
+    if not bundle:
+        meta=use_prebuilt()
+        if meta:
+            if args.graphics!='none':
+                graphics=Path(meta['graphics'])
+            activation.activate(Path(meta['bundle']),graphics)
+            with contextlib.suppress(OSError):
+                generation.rmdir()
+            return 0
+        make_space(STORE if STORE.is_dir() else '/',LOCAL_BUILD_SPACE,'building BrianOS from source')
+        bundle=generation/'bundle'
+        subprocess.run(NIX_BUILD+['build',str(REPO)+'#arch','--out-link',str(bundle)],check=True)
+    if args.graphics!='none' and graphics is None:
         graphics=generation/'graphics'
         # The same wrapper serves Mesa and the host's NVIDIA driver.
         command=NIX+['build',str(REPO)+'#arch-mesa','--out-link',str(graphics)]
@@ -423,6 +589,7 @@ if __name__=='__main__':
     except subprocess.CalledProcessError as e:
         print('BrianOS install: Nix build failed with exit status '+str(e.returncode)+'.',file=sys.stderr)
         print('BrianOS install: Read the Nix error above. Check systemctl status nix-daemon.service, free space in /nix/store and your connection.',file=sys.stderr)
+        print('BrianOS install: If the message says the disk is full or no space is left, free space on / and ~/.cache/nix. A local build needs about 25 GiB free.',file=sys.stderr)
         print('BrianOS install: If /nix/store is missing or the daemon is stopped, run: sudo bash '+shlex.quote(str(REPO/'arch/system-setup.sh')),file=sys.stderr)
         sys.exit(1)
     except (OSError,ValueError) as e:print('BrianOS install: '+str(e),file=sys.stderr);sys.exit(1)

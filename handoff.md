@@ -188,13 +188,31 @@ Changes:
   - The Nix build failure message now points to `nix-daemon.service` and shows the absolute host setup command.
 - `docs/ARCH.md`, `docs/ONE-COMMAND.md`, `arch/README.md`, `tools/build_readme.py` and the generated `README.md` explain the store error and the fix command.
 
+### Phase 13: Disk-safe installer and prebuilt release download
+
+The next Arch VM test ran the one-line installer. Nix built Quickshell from source because the `brianos` Cachix cache is not active (it returns HTTP 401). The build downloaded about 6 GiB and copied about 20.6 GiB into the Nix store. The VM disk filled. The compiler reported `the C compiler is not able to compile a simple test program`, and the Nix evaluation cache failed with `database or disk is full` and `Cannot rollback - no transaction is active` in `~/.cache/nix/eval-cache-v6`.
+
+Changes:
+
+- `install.sh` was rewritten with the same options and pipe-safe stdin handling. It now checks for 8 GiB free on `/` before any download, explains the prebuilt download and the larger local-build requirement, and prints the total install time.
+- `arch/system-setup.sh` checks disk space first, installs `zstd`, creates `/nix/store`, sets `sandbox = false` in `/etc/nix/nix.conf` only when no sandbox value exists, and adds a `nix-daemon.service` drop-in with `TMPDIR=/var/tmp` so build files do not fill the `/tmp` tmpfs. It restarts the daemon when these settings change.
+- `arch/install.py`:
+  - `NIX_BUILD` adds `--option eval-cache false` so a damaged evaluation cache cannot break the build.
+  - New prebuilt path: `prebuilt_meta()` reads `outputs.json` and `store-parts.json` from the release for the current commit first and from the latest release second. `download_prebuilt()` checks the SHA-256, shows progress, sends the parts through `zstd -dc` into `sudo nix-store --import`, cleans the parts, and retries once. `use_prebuilt()` falls back to a local Nix build when no valid release exists.
+  - `build_and_activate()` activates the prebuilt store paths directly and skips all Nix builds. The local build path needs 25 GiB free and runs `nix-store --gc` once when space is low.
+  - `doctor` reports `disk_free_gib`. The Nix failure message now explains the disk-full and eval-cache errors.
+- `.github/workflows/arch-cache.yml` now also runs on a weekly schedule and on `workflow_dispatch`. A new `prebuilt` job runs when the Cachix credential is missing and the event is not a push. It builds `.#arch`, `.#arch-mesa` and `.#installer-setup`, exports the full closure with `nix-store --export | zstd`, splits it into 1800 MiB parts, writes `store-parts.json` with the SHA-256, size and part names, and publishes the release `arch-<sha>` as latest with `install.sh` and `outputs.json`. Cachix stays the first path when `CACHIX_AUTH_TOKEN` is set.
+- Docs updated: `tools/build_readme.py` and the generated `README.md`, `docs/ONE-COMMAND.md`, `docs/ARCH.md` and `arch/README.md`.
+- Local checks passed: `bash -n install.sh arch/system-setup.sh arch/install.sh`, `py_compile arch/install.py`, mocked tests of `prebuilt_meta`, `download_prebuilt`, `build_and_activate` and disk checks, `tests/test_contributors.py`, `tests/test_distribution_notices.py`. Linux-only `fcntl` tests run only in GitHub Actions.
+- The prebuilt release workflow was dispatched after the push. The first prebuilt release needs the CI build to finish before the fast download path exists; until then the installer falls back to a local build and stops with the disk message on small disks.
+
 ## Current state
 
 - Repository: `jaysanthosh/Brian-dots`
 - Default branch: `main`
 - Latest collaborator commit before the latest polish: `e649944`
 - Latest polish before the installer fix: `8e82680`
-- Installer fix: Phase 11 (pipe-safe one-line installer, clearer `install.py` errors, absolute manual paths) and Phase 12 (create `/nix/store`, start and initialize Nix before the build)
+- Installer fixes: Phase 11 (pipe-safe one-line installer, clearer `install.py` errors, absolute manual paths), Phase 12 (create `/nix/store`, start and initialize Nix before the build) and Phase 13 (disk checks, Arch-safe Nix settings, prebuilt release download path, CI prebuilt release job)
 - Only the three user screenshots remain in the README.
 - No Quickintosh presentation assets remain.
 - No copied website or site remains.
@@ -213,4 +231,4 @@ Changes:
   - `python3 tests/test_distribution_notices.py`
 - A real Arch install and a real QML render have not been done from this machine because the current environment is Windows.
 - GitHub Actions is the real verification path for Linux-only tests.
-- The Cachix binary cache still needs to be created for prebuilt binaries.
+- The Cachix binary cache still needs to be created. The CI `prebuilt` job now publishes a prebuilt GitHub release without Cachix; run it from Actions with `workflow_dispatch` (or wait for the weekly schedule) and check that release `arch-<sha>` has the `store.tar.zst.part-*` files and `store-parts.json`.

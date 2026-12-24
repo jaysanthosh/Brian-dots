@@ -8,10 +8,10 @@ Run the command in a terminal as your normal user. Type **1** to install or **0*
 
 ## What happens
 
-1. The installer checks for x86_64 Linux, systemd, sudo and an Arch-based system.
+1. The installer checks for x86_64 Linux, systemd, sudo, an Arch-based system and free disk space. It needs at least 8 GiB free on `/`.
 2. It downloads the BrianOS source to `~/.local/share/brianos/source`.
-3. It runs `arch/system-setup.sh` with sudo. This does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
-4. It runs `arch/install.sh doctor` and `arch/install.sh install`. Prebuilt Nix binaries are tried first. If they are missing, Nix builds from source.
+3. It runs `arch/system-setup.sh` with sudo. This does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, sets safe Nix defaults for Arch (sandbox off, build files on disk) and prepares PAM. Normal pacman prompts stay interactive.
+4. It runs `arch/install.sh doctor` and `arch/install.sh install`. The installer downloads the prebuilt desktop release when one exists and imports it into `/nix/store`. Nothing compiles. Without a prebuilt release, Nix builds from source and needs about 25 GiB free.
 5. It adds the **BrianOS** session to your display manager.
 
 Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. You can also start `start-brianos` from a TTY.
@@ -22,9 +22,11 @@ Leave your current desktop first. Log out or restart, then pick **BrianOS** in t
 
 ## Prebuilt binaries
 
-The `Binary cache` workflow publishes builds to the Cachix cache `brianos` (`https://brianos.cachix.org`) and writes a per-revision release with the pinned store paths. Discord is never uploaded. The installer uses the pinned paths when they exist and falls back to a local build otherwise. Sources and build inputs are fixed by `flake.lock`.
+The `Binary cache` workflow builds the desktop and publishes a GitHub release for the revision. The release holds `outputs.json`, the installer and compressed parts of the Nix store closure (`store.tar.zst.part-*` plus `store-parts.json` with the SHA-256 and size). The installer checks the SHA-256, imports the parts with `nix-store --import` and links the exact store paths. No compile runs on your machine.
 
-To publish cached builds, create the Cachix cache `brianos` and set the `CACHIX_AUTH_TOKEN` secret in the `arch-release` environment or in the repository.
+Workflow triggers: every push to `main` tries the Cachix cache when `CACHIX_AUTH_TOKEN` is set; a weekly schedule and manual `workflow_dispatch` build the prebuilt release. Discord is never uploaded. Sources and build inputs are fixed by `flake.lock`.
+
+To publish cached builds through Cachix as well, create the Cachix cache `brianos` and set the `CACHIX_AUTH_TOKEN` secret in the `arch-release` environment or in the repository.
 
 ## Updates
 
@@ -40,7 +42,13 @@ If login returns to the TTY, find the first Hyprland error in the log. To record
 
 Read the file before sharing only the error part. Keep personal data out of logs.
 
-If a step stops, read the last error line, fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` shows which requirement is missing. If Nix reports `opening file "/nix/store": No such file or directory`, run `sudo bash ~/.local/share/brianos/source/arch/system-setup.sh` again, then run the installer again. A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
+If a step stops, read the last error line, fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` shows which requirement is missing.
+
+- If Nix reports `opening file "/nix/store": No such file or directory`, run `sudo bash ~/.local/share/brianos/source/arch/system-setup.sh` again, then run the installer again.
+- If the disk is full, or Nix reports `database or disk is full`, `No space left on device` or `the compiler is not able to compile a simple test program`, free space on `/` and delete `~/.cache/nix`. A prebuilt desktop needs about 8 GiB free. A local build needs about 25 GiB.
+- If a sandbox or mount error appears during a build, run `system-setup.sh` again. It sets `sandbox = false` for Arch hosts and moves build temporary files to `/var/tmp`.
+
+A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
 
 ## Uninstall
 

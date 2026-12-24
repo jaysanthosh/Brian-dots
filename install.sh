@@ -17,6 +17,7 @@ SOURCE=${BRIANOS_SOURCE:-$HOME/.local/share/brianos/source}
 GRAPHICS=mesa
 MODE=install
 ASSUME_YES=0
+STARTED=$SECONDS
 
 accent='' bold='' green='' red='' reset=''
 if [[ -t 2 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
@@ -84,6 +85,14 @@ fi
 
 command -v sudo >/dev/null || fail 'Install sudo first: sudo pacman -S sudo'
 command -v flock >/dev/null || fail 'Install util-linux first: sudo pacman -S util-linux'
+command -v df >/dev/null || fail 'The df command is missing. Install coreutils first.'
+
+# The desktop lives in the Nix store on the root filesystem. Stop before any
+# download when the disk cannot hold it, so pacman and Nix do not fill the disk.
+free_mib=$(( $(df -Pk / | awk 'NR==2 {print $4}') / 1024 ))
+if (( free_mib < 8192 )); then
+    fail "Not enough free disk space on /. BrianOS needs at least 8 GiB free, and only ${free_mib} MiB is free. Free space or enlarge the disk, then run the installer again."
+fi
 
 printf '\n  %s◆%s  %sBrianOS%s  ·  installer for Arch Linux\n\n' "$accent" "$reset" "$bold" "$reset" >&2
 
@@ -107,8 +116,8 @@ if [[ $MODE == uninstall ]]; then
 fi
 
 say 'BrianOS installs a separate desktop session. Your current desktop and Hyprland files are kept.'
-note 'Requirements: Arch x86_64, systemd, sudo, internet and free space in the Nix store.'
-note 'The first build compiles the desktop locally and can take a long time.'
+note 'Requirements: Arch x86_64, systemd, sudo, internet and at least 8 GiB free on /.'
+note 'A prebuilt desktop is downloaded when a release is available. Without it, Nix compiles from source and needs about 25 GiB free.'
 
 if (( ! ASSUME_YES )); then
     printf '\n  %s1%s    %s\n  %s0%s    %s\n\n' "$accent" "$reset" 'Install BrianOS' "$accent" "$reset" 'Cancel' >&2
@@ -154,13 +163,13 @@ sed -i 's/\r$//' "$SOURCE/install.sh" "$SOURCE/arch/session.nix" 2>/dev/null || 
 sudo bash "$SOURCE/arch/system-setup.sh" ||
     fail 'Host setup failed. Read the pacman or PAM message above, fix the problem and run the installer again.'
 
-say 'Step 2 of 3 · Check and build the desktop'
-note 'Prebuilt binaries are tried first. If they are missing, the first build can take a long time.'
+say 'Step 2 of 3 · Check and install the desktop'
+note 'The installer downloads a prebuilt desktop first. It builds only when no prebuilt copy exists.'
 note 'Keep the terminal open. You can run this installer again to continue if a step stops.'
 bash "$SOURCE/arch/install.sh" doctor ||
     fail 'The BrianOS check failed. Fix the missing item above and run the installer again.'
 bash "$SOURCE/arch/install.sh" install --graphics "$GRAPHICS" ||
-    fail 'The BrianOS build or activation failed. Read the message above, then run the installer again.'
+    fail 'The BrianOS install or activation failed. Read the message above, then run the installer again.'
 
 [[ -f $HOME/.local/state/brianos-arch/installation.json ]] ||
     fail 'The installation record is missing. Read the message above and run the installer again.'
@@ -185,7 +194,7 @@ else
     esac
 fi
 
-printf '\n  %s✓%s  %sBrianOS installed%s\n' "$green" "$reset" "$bold" "$reset" >&2
+printf '\n  %s✓%s  %sBrianOS installed%s in %ds\n' "$green" "$reset" "$bold" "$reset" "$(( SECONDS - STARTED ))" >&2
 note 'Log out or restart, then choose BrianOS in the session menu.'
 note 'Open Settings → About to see your BrianOS system information.'
 note 'Commands are in ~/.local/bin. Add that folder to PATH to use short command names.'

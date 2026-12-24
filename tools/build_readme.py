@@ -87,14 +87,14 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 Type **1** to install. The installer:
 
 1. Checks your system and downloads the BrianOS source to `~/.local/share/brianos/source`.
-2. Runs `arch/system-setup.sh` with sudo. It does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
-3. Runs `arch/install.sh doctor` and `arch/install.sh install`. Prebuilt binaries are used first when the cache has them. If not, Nix builds from source.
+2. Runs `arch/system-setup.sh` with sudo. It does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, sets Arch-safe Nix defaults (sandbox off and build files on disk) and prepares PAM. Normal pacman prompts stay interactive.
+3. Runs `arch/install.sh doctor` and `arch/install.sh install`. The installer downloads the prebuilt desktop release when one exists, so nothing compiles. Without a prebuilt release, Nix builds from source.
 4. Adds the **BrianOS** entry to your display manager.
 
 Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. Open **Settings → About** to see the BrianOS system card.
 
 > [!NOTE]
-> The first build can take a long time. Keep the terminal open. If a pacman prompt asks about a package conflict, read it, solve it, then run the installer again.
+> A prebuilt desktop needs about 8 GiB free on `/` and installs in minutes. A local build needs about 25 GiB free and can take hours. The installer checks free disk space first and stops with a clear message when space is low. If a pacman prompt asks about a package conflict, read it, solve it, then run the installer again.
 
 ### Installer options
 
@@ -253,7 +253,7 @@ BrianOS is a fully renamed and improved build of the desktop:
 - **Better Control Center**: lighter glass, clearer hover feedback, a glassy Edit Controls pill, better sliders, animated rows and a cleaner editor.
 - **Smoother island motion**: width, height and page transitions use smoother `OutQuint` curves with the same accessibility reduce-motion behavior.
 - **One-command Arch installer**: simple `install.sh` with install, update, `--yes`, `--graphics` and `--uninstall`. It prepares the host, builds or downloads the Nix bundle and registers the login session.
-- **Prebuilt binaries**: CI publishes builds to the **brianos** Cachix cache and pins the exact Nix store paths in a per-revision release. The installer uses those binaries first and falls back to a local build if they are missing.
+- **Prebuilt binaries**: CI builds the desktop and publishes a release with the exact Nix store paths in compressed parts. The installer downloads the parts, checks their SHA-256 and imports them into `/nix/store`. When the Cachix credential is ready, CI also pushes the same paths to the **brianos** cache. A local build is the last fallback.
 - **Bug fixes**: fixed the no-op branding script, removed a broken external App Store cache URL, fixed renamed links, protected scripts from Windows line endings and tightened the installer checks.
 
 ## Repository layout
@@ -293,7 +293,7 @@ BrianOS is a fully renamed and improved build of the desktop:
 
 - Arch Linux, CachyOS, EndeavourOS, Manjaro or another Arch-based system.
 - x86_64 with systemd. Not for immutable systems such as Bazzite or Silverblue.
-- `sudo`, internet, and free space in the Nix store.
+- `sudo`, internet, and at least 8 GiB free on `/` for the prebuilt desktop (about 25 GiB for a local build).
 - Your normal Arch GPU driver. Intel, AMD and NVIDIA are supported. Hybrid graphics are experimental.
 - A home folder path without spaces, for the included scripts and shortcuts.
 
@@ -305,6 +305,8 @@ BrianOS is a fully renamed and improved build of the desktop:
 - **Installer failed**: read the last error line. Fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` lists missing requirements.
 - **`register-session` says Install first**: the desktop is not installed yet for your account. Run the full installer, or run the manual `install` command first, then run `register-session` again.
 - **Nix says `opening file "/nix/store": No such file or directory`**: run `sudo bash ~/.local/share/brianos/source/arch/system-setup.sh` again. It creates the store and starts the Nix daemon, then run the installer again.
+- **The installer stops with a disk space message**: free space on `/` or enlarge the disk. A prebuilt desktop needs about 8 GiB free. A local build needs about 25 GiB.
+- **Nix says `database or disk is full`, `No space left on device` or `the compiler is not able to compile a simple test program`**: the disk filled during the build. Delete `~/.cache/nix`, free space on `/`, then run the installer again. A prebuilt release avoids the local build.
 - **Need details**: read [Troubleshooting](docs/TROUBLESHOOTING.md) and [Arch guide](docs/ARCH.md).
 
 ## Quick answers
