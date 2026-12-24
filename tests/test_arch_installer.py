@@ -118,6 +118,35 @@ class Install(unittest.TestCase):
    self.assertNotIn('HYPRLAND_INSTANCE_SIGNATURE',stop.kwargs['env'])
    self.assertIn('status 42',str(err.write.call_args_list))
    self.assertEqual(run.call_args_list[-1].args[0][-1],'brianos-graphical-session.target')
+ def test_missing_prebuilt_does_not_compile_by_default(self):
+  with patch.object(mod,'use_prebuilt',return_value=None), patch.object(mod.subprocess,'run') as run:
+   args=unittest.mock.Mock(bundle=None,graphics='mesa',build=False)
+   with self.assertRaisesRegex(ValueError,'prebuilt'):
+    mod.build_and_activate(unittest.mock.Mock(),self.base,args)
+   run.assert_not_called()
+ def test_prebuilt_release_activates_without_build(self):
+  gpu=self.base/'gpu';gpu.mkdir()
+  meta={'bundle':str(self.bundle),'graphics':str(gpu)}
+  a=mod.Activation(self.home,'arch')
+  generation=a.root/'builds'/a.stamp;generation.mkdir(parents=True)
+  args=unittest.mock.Mock(bundle=None,graphics='mesa',build=False)
+  with patch.object(mod,'use_prebuilt',return_value=meta), patch.object(mod,'register_store_roots',return_value=True) as roots, patch.object(mod.subprocess,'run') as run:
+   mod.build_and_activate(a,generation,args)
+  run.assert_not_called()
+  roots.assert_called_once_with(str(self.bundle),gpu)
+  self.assertEqual(a.data['bundle'],str(a.root/'generations'/a.stamp/'bundle'))
+  self.assertTrue((a.root/'generations'/a.stamp/'graphics').is_symlink())
+  self.assertFalse(generation.exists())
+ def test_prebuilt_metadata_is_validated(self):
+  bundle='/nix/store/'+'a'*32+'-brianos-arch-bundle'
+  mesa='/nix/store/'+'b'*32+'-nixGLIntel'
+  parts={'parts':['store.tar.zst.part-00'],'sha256':'c'*64,'size':1024}
+  with patch.object(mod,'fetch_json',side_effect=[{'bundle':bundle,'arch-mesa':mesa},parts]), patch.object(mod.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'d'*40)):
+   meta=mod.prebuilt_meta()
+  self.assertEqual((meta['bundle'],meta['graphics']), (bundle,mesa))
+  for bad in ({'bundle':'/nix/store/short','arch-mesa':mesa},{'bundle':bundle,'arch-mesa':mesa}):
+   with patch.object(mod,'fetch_json',side_effect=[bad,{'parts':['../evil'],'sha256':'c'*64,'size':1}]), patch.object(mod.subprocess,'run',return_value=subprocess.CompletedProcess([],1,'')):
+    self.assertIsNone(mod.prebuilt_meta())
  def test_every_graphics_choice_builds_the_same_pure_wrapper(self):
   for choice in ('mesa','nvidia'):
    with patch.object(mod.subprocess,'run') as run:

@@ -8,29 +8,33 @@ Run the command in a terminal as your normal user. Type **1** to install or **0*
 
 ## What happens
 
-1. The installer checks for x86_64 Linux, systemd, sudo, an Arch-based system and free disk space. It needs at least 8 GiB free on `/`.
+1. The installer checks for x86_64 Linux, systemd, sudo, an Arch-based system and at least 8 GiB free on `/`.
 2. It downloads the BrianOS source to `~/.local/share/brianos/source`.
-3. It runs `arch/system-setup.sh` with sudo. This does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, sets safe Nix defaults for Arch (sandbox off, build files on disk) and prepares PAM. Normal pacman prompts stay interactive.
-4. It runs `arch/install.sh doctor` and `arch/install.sh install`. The installer downloads the prebuilt desktop release when one exists and imports it into `/nix/store`. Nothing compiles. Without a prebuilt release, Nix builds from source and needs about 25 GiB free.
-5. It adds the **BrianOS** session to your display manager.
+3. It runs `arch/install.sh install`. That command prepares the host with sudo when needed: pacman installs Nix, Python, zstd and the host services, creates `/nix/store`, starts the Nix daemon and prepares PAM.
+4. It downloads the prebuilt desktop release from GitHub, checks its SHA-256, imports it into `/nix/store` and copies the BrianOS configuration and scripts to your home folder. Nothing compiles.
+5. It adds the **BrianOS** entry to your display manager and offers a restart.
 
-Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. You can also start `start-brianos` from a TTY.
+Pick **BrianOS** in the session menu after the restart or after you log out. You can also start `start-brianos` from a TTY.
+
+## Speed and disk space
+
+The installer does not compile the desktop. It only downloads the prebuilt release, imports it and copies the configuration. The download size depends on the release and your connection speed.
+
+The installer checks free disk space before it downloads anything. It needs about 8 GiB free on `/`. If the disk is full, free space or enlarge the disk, then run the same command again.
 
 ## Arch, CachyOS and EndeavourOS
 
-`arch/system-setup.sh` keeps your existing GPU driver, display manager and network configuration. Resolve any pacman package conflict before you run the installer again. NVIDIA works through a wrapper around the host driver. Hybrid graphics are experimental.
+`arch/system-setup.sh` keeps your existing GPU driver, display manager and network configuration. It installs only the packages BrianOS needs. If pacman reports a stale database or a conflict, the script runs a full upgrade with the normal prompts. NVIDIA works through a wrapper around the host driver. Hybrid graphics are experimental.
 
 ## Prebuilt binaries
 
-The `Binary cache` workflow builds the desktop and publishes a GitHub release for the revision. The release holds `outputs.json`, the installer and compressed parts of the Nix store closure (`store.tar.zst.part-*` plus `store-parts.json` with the SHA-256 and size). The installer checks the SHA-256, imports the parts with `nix-store --import` and links the exact store paths. No compile runs on your machine.
+The `Binary cache` workflow builds the desktop and publishes a GitHub release for the revision. The release holds `outputs.json`, the installer and compressed parts of the Nix store closure (`store.tar.zst.part-*` plus `store-parts.json` with the SHA-256 and size). The installer checks the SHA-256, imports the parts with `nix-store --import` and pins the store paths as Nix garbage-collection roots. The updater uses the same release files.
 
-Workflow triggers: every push to `main` tries the Cachix cache when `CACHIX_AUTH_TOKEN` is set; a weekly schedule and manual `workflow_dispatch` build the prebuilt release. Discord is never uploaded. Sources and build inputs are fixed by `flake.lock`.
-
-To publish cached builds through Cachix as well, create the Cachix cache `brianos` and set the `CACHIX_AUTH_TOKEN` secret in the `arch-release` environment or in the repository.
+Workflow triggers: every push to `main` and a manual `workflow_dispatch` publish the prebuilt release when `CACHIX_AUTH_TOKEN` is not set. With a token, the same workflow uploads to the Cachix cache instead. Discord is never uploaded. Sources and build inputs are fixed by `flake.lock`.
 
 ## Updates
 
-Run the same install command again. BrianOS keeps finished changes and rolls back a failed update. You can also update from **Settings → System Updates**. See [Updates](UPDATES.md).
+Run the same install command again, or update from **Settings → System Updates**. The updater downloads the prebuilt release when one exists for the revision. See [Updates](UPDATES.md).
 
 ## Recovery
 
@@ -44,9 +48,9 @@ Read the file before sharing only the error part. Keep personal data out of logs
 
 If a step stops, read the last error line, fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` shows which requirement is missing.
 
-- If Nix reports `opening file "/nix/store": No such file or directory`, run `sudo bash ~/.local/share/brianos/source/arch/system-setup.sh` again, then run the installer again.
-- If the disk is full, or Nix reports `database or disk is full`, `No space left on device` or `the compiler is not able to compile a simple test program`, free space on `/` and delete `~/.cache/nix`. A prebuilt desktop needs about 8 GiB free. A local build needs about 25 GiB.
-- If a sandbox or mount error appears during a build, run `system-setup.sh` again. It sets `sandbox = false` for Arch hosts and moves build temporary files to `/var/tmp`.
+- If Nix reports `opening file "/nix/store": No such file or directory`, run `bash ~/.local/share/brianos/source/arch/install.sh install` again. It runs host setup when `/nix/store` is missing.
+- If the disk is full or the download fails, free space on `/` and run the installer again.
+- If no prebuilt release exists for the current revision, the installer stops with a clear message instead of compiling. Wait for the release job or pick another time.
 
 A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
 
@@ -58,7 +62,7 @@ Leave the BrianOS session first, then run:
 curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
 ```
 
-The uninstaller removes BrianOS, the packages and settings it added, and restores your previous login.
+The uninstaller removes the BrianOS login entry and restores the files the installer backed up.
 
 ## Integrations
 

@@ -206,6 +206,28 @@ Changes:
 - Local checks passed: `bash -n install.sh arch/system-setup.sh arch/install.sh`, `py_compile arch/install.py`, mocked tests of `prebuilt_meta`, `download_prebuilt`, `build_and_activate` and disk checks, `tests/test_contributors.py`, `tests/test_distribution_notices.py`. Linux-only `fcntl` tests run only in GitHub Actions.
 - The prebuilt release workflow was dispatched after the push. The first prebuilt release needs the CI build to finish before the fast download path exists; until then the installer falls back to a local build and stops with the disk message on small disks.
 
+### Phase 14: One-command install flow, no compile by default, App Store source fix
+
+The first `prebuilt` CI job (`51538530231`) failed at `brianos-bazaar`: the App Store package set `version = "0.10.1"` but kept the older Bazaar source from the locked nixpkgs (0.9.9), so `tahoe/adapt.py` stopped at the `margin-start: 4;` anchor in `bz-install-controls.blp`.
+
+Changes:
+
+- `modules/brianos/app-store/default.nix` pins the real Bazaar 0.10.1 release archive from GNOME GitLab with `pkgs.fetchurl` and a fixed SHA-256 (`sha256-/0HvidvwC8ik0QswcOtRW4iA8VetgwNa6jR9hArdups=`). The archive was checked locally: `brand.py` and `tahoe/adapt.py` apply without errors and the substituted files exist. `docs/APP-STORE.md` describes the pinned archive.
+- `arch/install.py` is now a single complete install command:
+  - `ensure_host_setup()` runs `arch/system-setup.sh` with sudo when a host package (nix-store, zstd, pipewire, xdg-desktop-portal), `/nix/store` or the PAM policy is missing.
+  - `register_store_roots()` pins the prebuilt bundle and graphics paths with `nix-store --add-root /nix/var/nix/gcroots/brianos/...` so Nix garbage collection keeps them.
+  - `register_session()` is shared by `install` and `register-session`; `install` adds the display manager entry itself unless `--no-register` is given.
+  - `download_prebuilt()` checks free space once against the uncompressed size, verifies SHA-256 while downloading, then streams the parts through `zstd -dc` into `sudo nix-store --import` and deletes each part as it is sent, so the peak disk use is the uncompressed store size.
+  - `build_and_activate()` uses the prebuilt release and never compiles by default. With no release it stops with a clear message. `--build` enables the old source build (25 GiB, hours).
+  - `doctor()` treats `nix-store` and `/nix/store` as fatal instead of the Nix daemon, because the prebuilt import needs no daemon. `ensure_nix_ready()` only creates `/nix/store`.
+- `install.sh` (one-line) is simpler: uninstall works even when the old checkout is gone, the install path delegates everything to `bash arch/install.sh install`, prints progress step names, and asks to restart at the end (never with `--yes`). Disk check lowered to 8 GiB and runs before downloads.
+- `arch/install.sh` runs `system-setup.sh` first when `python3` is missing.
+- `arch/system-setup.sh` installs only the needed packages with `pacman -S --needed` and falls back to `pacman -Syu --needed` when the database is stale or a conflict needs attention. Everything else (disk check, `/nix/store`, `sandbox = false`, `/var/tmp` drop-in, cache include, PAM) is kept.
+- `arch/update.py` now uses the prebuilt release parts (`prebuilt_release()`, `ensure_prebuilt()`) when the pinned Cachix substitution is unavailable and no optional app is selected. It verifies SHA-256, imports the parts, pins GC roots and links the closure. Source evaluation stays as a last fallback.
+- `.github/workflows/arch-cache.yml` `prebuilt` job now runs on push to `main` as well, so every pushed revision gets a release when no Cachix token exists.
+- Docs updated: `tools/build_readme.py` and regenerated `README.md`, `docs/ONE-COMMAND.md`, `docs/ARCH.md`, `arch/README.md`.
+- New tests in `tests/test_arch_installer.py`: `test_missing_prebuilt_does_not_compile_by_default`, `test_prebuilt_release_activates_without_build`, `test_prebuilt_metadata_is_validated`.
+
 ## Current state
 
 - Repository: `jaysanthosh/Brian-dots`
@@ -231,4 +253,5 @@ Changes:
   - `python3 tests/test_distribution_notices.py`
 - A real Arch install and a real QML render have not been done from this machine because the current environment is Windows.
 - GitHub Actions is the real verification path for Linux-only tests.
-- The Cachix binary cache still needs to be created. The CI `prebuilt` job now publishes a prebuilt GitHub release without Cachix; run it from Actions with `workflow_dispatch` (or wait for the weekly schedule) and check that release `arch-<sha>` has the `store.tar.zst.part-*` files and `store-parts.json`.
+- The Cachix binary cache still needs to be created. The CI `prebuilt` job publishes a prebuilt GitHub release without Cachix on every push to `main`, on the weekly schedule and on `workflow_dispatch`. Check that release `arch-<sha>` has the `store.tar.zst.part-*` files and `store-parts.json` before telling a user to install.
+- The prebuilt download/import path has been tested only with mocks on Windows. A real Arch VM install is still the final check.

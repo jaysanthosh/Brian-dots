@@ -6,101 +6,91 @@ Read the [install guide](ONE-COMMAND.md) first. The recommended command runs as 
 curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
-The steps below are for manual installation and recovery. Do not mix them with the one-command installer.
+## How the Arch install works
 
-## How the Arch build works
+Arch support uses **pacman for host services and the pinned Nix desktop bundle**. Arch stays Arch. You do not reinstall the system or run `nixos-rebuild`. This is not a native PKGBUILD or AUR package. Nix keeps the patched Hyprland, plugins, portal, Quickshell/Qt and all integrations together in one pinned bundle.
 
-Arch support uses **pacman for host services and Nix for the desktop**. Arch stays Arch. You do not reinstall the system or run `nixos-rebuild`. This is not a native PKGBUILD or AUR package. Nix keeps the patched Hyprland, plugins, portal, Quickshell/Qt and all integrations together in one pinned bundle.
+The desktop is published as a prebuilt GitHub release. The installer downloads the release, imports it into `/nix/store`, copies the BrianOS configuration to your home folder and adds the login entry. Nothing compiles on your machine.
 
-The installer does not close or replace your current graphical session. Graphical checks on your own hardware are still the final test. NVIDIA and hybrid graphics are supported through a wrapper around the host driver.
+The installer does not close or replace your current graphical session. NVIDIA and hybrid graphics are supported through a wrapper around the host driver.
 
-## 1. Prepare the host
+## 1. Manual install
 
-You need Arch or an Arch-based system with systemd, x86_64, sudo, internet and at least 8 GiB free on `/`. Keep your current GPU driver. A local build (used only when no prebuilt release exists) needs about 25 GiB free. Do not load the bundled Hyprland plugins into a different Hyprland version.
+You need Arch or an Arch-based system with systemd, x86_64, internet and at least 8 GiB free on `/`. Keep your current GPU driver. Do not load the bundled Hyprland plugins into a different Hyprland version.
 
 ```sh
 git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
-sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
+bash ~/.local/share/brianos/source/arch/install.sh install
 ```
+
+That single command:
+
+1. Runs `arch/system-setup.sh` with sudo when a host package, `/nix/store` or a PAM file is missing.
+2. Downloads the prebuilt desktop release for the source revision (or the latest release) and checks its SHA-256.
+3. Imports the release into `/nix/store`, pins the store paths as Nix garbage-collection roots and activates the desktop for your account.
+4. Adds the **BrianOS** entry to your display manager.
+
+Then restart or log out and choose **BrianOS** in the session menu.
 
 `system-setup.sh`:
 
 - checks that at least 8 GiB is free on `/`;
-- runs a full `pacman -Syu --needed` with normal prompts;
-- installs Nix, Python, PipeWire, portals, NetworkManager, BlueZ, brightness and audio helpers;
+- installs only the packages BrianOS needs with `pacman -S --needed` (normal prompts stay interactive);
+- falls back to `pacman -Syu --needed` when the package database is stale or a conflict needs attention;
 - enables the Nix daemon service and socket and Avahi;
 - creates `/nix/store` and initializes the Nix store, because the Arch `nix` package does not create that folder;
-- sets `sandbox = false` when `/etc/nix/nix.conf` has no sandbox value yet, so Arch hosts do not fail inside the build sandbox;
-- keeps Nix build temporary files on disk at `/var/tmp` through a `nix-daemon.service` drop-in, so large builds do not fill the `/tmp` tmpfs;
-- adds `!include brianos.conf` to `/etc/nix/nix.conf` so the daemon trusts the BrianOS Cachix cache;
+- sets `sandbox = false` when `/etc/nix/nix.conf` has no sandbox value yet;
+- keeps Nix build temporary files on disk at `/var/tmp` through a `nix-daemon.service` drop-in;
+- adds `!include brianos.conf` to `/etc/nix/nix.conf` for the BrianOS binary cache;
 - creates private PAM policies for the lock screen with absolute Arch module paths;
 - keeps your display manager, network and GPU driver unchanged.
 
-Pacman may ask normal questions, for example when it replaces PulseAudio with PipeWire. Read each prompt. The installer never runs `--noconfirm` and never forces package removals.
+Each step is safe to run again. `arch/install.sh doctor` shows missing requirements. `arch/install.sh register-session` adds only the login entry again.
 
-Open a new login shell if `nix` is not yet in `PATH`. If the Nix daemon denies access, follow the ArchWiki Nix build-users/daemon setup.
+### Options
+
+`arch/install.sh install` accepts:
+
+- `--graphics mesa` (default) or `--graphics nvidia`: the same pure wrapper around the host Mesa or NVIDIA driver.
+- `--graphics none`: skip the graphics wrapper.
+- `--no-register`: do not add the display manager entry.
+- `--build`: compile from source when no prebuilt release exists. This needs about 25 GiB free and can take hours. It is off by default so an install never fills the disk with a source build.
+
+### No prebuilt release is available
+
+The installer stops with a clear message instead of compiling. Check that the `Binary cache` workflow finished and published the release `arch-<revision>`, then run the installer again. For development only, `bash ~/.local/share/brianos/source/arch/install.sh install --build` compiles from source.
 
 ### Lock screen password is rejected
 
 Arch authentication uses `/usr/bin/python3` and `/usr/lib/libpam.so.0` from Arch. The password goes over stdin, never in arguments, files or logs. The check does not run as root and has no password bypass. NixOS keeps its native PAM path through Quickshell.
 
-Before you lock the screen on an existing install:
+Before you lock the screen on an existing install, check that a TTY works, then run:
 
 ```sh
-git -C ~/.local/share/brianos/source pull --ff-only
-sudo /usr/bin/python3 ~/.local/share/brianos/source/arch/pam_setup.py
-bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
 ~/.local/bin/brianos-doctor
 ~/.local/bin/brianos-auth-check
 ```
 
-The last command asks for your password in the terminal and checks PAM without locking the screen. Do not repeat attempts after a failure. Read `journalctl -b` and `faillock --user "$USER"`. The installer does not clear lockout limits or change `unix_chkpwd` permissions. Fingerprint detection is separate from the password stack. Policies with multiple challenges or MFA need their own integration and fail closed.
+The last command asks for your password in the terminal and checks PAM without locking the screen. Do not repeat attempts after a failure. Read `journalctl -b` and `faillock --user "$USER"`. The installer does not clear lockout limits or change `unix_chkpwd` permissions. Policies with multiple challenges or MFA need their own integration and fail closed.
 
-### Nix says `opening file "/nix/store": No such file or directory`
+### Disk full or Nix errors
 
-The Arch `nix` package does not create `/nix/store`. Run host setup again and then run the install step. The installer also creates the folder when it is missing.
-
-```sh
-sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
-bash ~/.local/share/brianos/source/arch/install.sh doctor
-bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
-```
-
-If the Nix daemon does not run, enable it with `sudo systemctl enable --now nix-daemon.service`.
-
-### Nix says the disk is full or `the compiler is not able to compile a simple test program`
-
-When the disk fills during a local build, the compiler and the Nix evaluation cache fail with confusing messages. Free space on `/`, delete `~/.cache/nix`, then run the installer again. A prebuilt release needs no local compile and about 8 GiB free. A local build needs about 25 GiB free.
+The prebuilt installer checks free space before it downloads. If an old source build filled the disk, free space on `/`, delete `~/.cache/nix` and the old download parts in `~/.cache/brianos`, then run the installer again.
 
 ```sh
-rm -rf ~/.cache/nix
+rm -rf ~/.cache/nix ~/.cache/brianos
 df -h /
-bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
+bash ~/.local/share/brianos/source/arch/install.sh install
 ```
 
-## 2. Check and install as your normal user
+`arch/install.sh doctor` reports the free disk space. A prebuilt install needs about 8 GiB free. A source build needs about 25 GiB.
 
-```sh
-bash ~/.local/share/brianos/source/arch/install.sh doctor
-bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
-```
-
-`--graphics mesa` is the default. `--graphics nvidia` builds the same wrapper around the host driver. The wrapper finds the `nvidia-utils` libraries that match the loaded kernel module at every login. Nothing from NVIDIA is downloaded, compiled or uploaded to the cache. After a driver update through pacman, restart the computer. Until then, the wrapper reports this and uses Mesa only.
-
-`--graphics none` is only for machines where Nix graphics integration is already configured. Do not use it as a blind fix for a driver failure.
-
-To check the GPU without opening a session:
-
-```sh
-gpu=$(python3 -c 'import json,os; print(os.path.realpath(json.load(open(os.path.expanduser("~/.local/state/brianos-arch/installation.json")))["graphics"]))')
-"$gpu/bin/nixGL" python3 ~/.local/share/brianos/source/arch/gpu_check.py "$gpu/lib/libgbm.so.1"
-```
-
-An NVIDIA card with the proprietary driver should show `nvidia -> NVIDIA`. The installer and updater run this check and stop if it fails.
+## 2. What activation does
 
 The installer:
 
-- builds or downloads `.#arch` and the graphics wrapper;
+- imports the prebuilt `.#arch` bundle and the graphics wrapper into `/nix/store`;
+- pins both store paths with `nix-store --add-root` so Nix garbage collection cannot remove them;
 - keeps `~/.config/hypr` and your current scripts;
 - writes its own configuration to `~/.config/brianos/hypr` and scripts to `~/.local/share/brianos/scripts`;
 - installs commands in `~/.local/bin` and backs up existing commands with the same name;
@@ -119,14 +109,11 @@ The full source is in [`modules/hyprland-lua/hyprland.lua`](../modules/hyprland-
 
 Included shortcuts: `Super+S` (scratchpad), `Super+W` (public scratchpad), `Super+A` (left special), `Super+D` (right special). `Super+Alt+S/W/A/D` moves a window to that special workspace. The shared dispatcher keeps the open/close direction correct when you switch between them.
 
-To add a display manager entry:
+The manual install already adds the display manager entry. To add it again:
 
 ```sh
 bash ~/.local/share/brianos/source/arch/install.sh register-session
 ```
-
-Run `register-session` only after `install` has finished. It copies the login entry after the desktop is installed for your account.
-
 
 This asks for sudo only to copy a session file to `/usr/share/wayland-sessions/brianos-UID.desktop`. Your current session entry stays. Log out when convenient and pick **BrianOS**. Do not load this Lua configuration in your current Arch Hyprland session.
 
@@ -181,10 +168,10 @@ Update without replacing your current session automatically:
 
 ```sh
 git -C ~/.local/share/brianos/source pull --ff-only
-bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
+bash ~/.local/share/brianos/source/arch/install.sh install
 ```
 
-Log in again to use a new compositor generation. Do not reload a new plugin into an old compositor. After an NVIDIA driver update, restart the computer. The graphics wrapper does not need a rebuild.
+The updater and the installer use the prebuilt release when one exists for the revision. Log in again to use a new compositor generation. Do not reload a new plugin into an old compositor. After an NVIDIA driver update, restart the computer. The graphics wrapper does not need a rebuild.
 
 To remove BrianOS, leave the BrianOS session and use another desktop or a TTY:
 

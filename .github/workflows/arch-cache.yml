@@ -249,7 +249,7 @@ jobs:
     needs: [credential]
     if: >-
       github.repository == 'jaysanthosh/Brian-dots' && github.ref == 'refs/heads/main' &&
-      github.event_name != 'push' && needs.credential.outputs.upload != 'true'
+      needs.credential.outputs.upload != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     permissions:

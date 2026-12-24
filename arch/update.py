@@ -4,6 +4,7 @@ import argparse
 from contextlib import contextmanager, suppress
 import datetime
 import fcntl
+import hashlib
 import importlib.util
 import json
 import os
@@ -14,6 +15,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 
@@ -160,6 +162,94 @@ def pinned_outputs(target):
         if isinstance(value, str) and re.fullmatch(r"/nix/store/[a-z0-9]{32}-" + name + r"-[0-9]+(?:[.][0-9]+)+", value):
             result[key] = value
     return result
+
+
+def prebuilt_release(target):
+    """Read the prebuilt desktop parts published for one revision."""
+    base = RELEASES + revision(target) + '/'
+    data = {}
+    for name in ('outputs.json', 'store-parts.json'):
+        request = urllib.request.Request(base + name, headers={'Accept': 'application/json', 'User-Agent': 'BrianOS-Updater'})
+        try:
+            with urllib.request.urlopen(request, timeout=8) as response:
+                body = response.read(65537)
+        except Exception:
+            return None
+        if len(body) > 65536:
+            return None
+        try:
+            data[name] = json.loads(body)
+        except ValueError:
+            return None
+    outputs, parts = data['outputs.json'], data['store-parts.json']
+    if not isinstance(outputs, dict) or not isinstance(parts, dict):
+        return None
+    bundle, graphics = outputs.get('bundle'), outputs.get('arch-mesa')
+    patterns = {'bundle': '/nix/store/[a-z0-9]{32}-brianos-arch-bundle', 'arch-mesa': '/nix/store/[a-z0-9]{32}-nixGL[A-Za-z]+'}
+    if not all(isinstance(value, str) and re.fullmatch(patterns[key], value)
+               for key, value in (('bundle', bundle), ('arch-mesa', graphics))):
+        return None
+    names, digest, size = parts.get('parts'), parts.get('sha256'), parts.get('size')
+    if not (isinstance(names, list) and 0 < len(names) <= 64
+            and all(isinstance(name, str) and re.fullmatch(r'store[.]tar[.]zst[.]part-[0-9]{2}', name) for name in names)
+            and isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest)
+            and isinstance(size, int) and 0 < size < 64 * 1024**3):
+        return None
+    return {'base': base, 'bundle': bundle, 'graphics': graphics, 'parts': names, 'sha256': digest, 'size': size}
+
+
+def ensure_prebuilt(release):
+    """Import the prebuilt desktop parts into the Nix store. Nothing compiles."""
+    if Path(release['bundle']).is_dir() and Path(release['graphics']).is_dir():
+        return
+    store = STORE if STORE.is_dir() else Path('/')
+    if shutil.disk_usage(store).free < release['size'] + 512 * 1024**2:
+        raise RuntimeError('Low disk space for the prebuilt desktop. Free space on / and try again.')
+    cache = UPDATES / 'prebuilt-download'
+    cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+    paths, digest = [], hashlib.sha256()
+    try:
+        for name in release['parts']:
+            destination = cache / name
+            request = urllib.request.Request(release['base'] + name, headers={'User-Agent': 'BrianOS-Updater'})
+            with urllib.request.urlopen(request, timeout=120) as response, destination.open('wb') as stream:
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    stream.write(chunk)
+                    digest.update(chunk)
+            paths.append(destination)
+        if digest.hexdigest() != release['sha256']:
+            raise ValueError('The prebuilt desktop download is damaged.')
+        decompress = subprocess.Popen(['zstd', '-dc'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        importer = subprocess.Popen(['sudo', 'nix-store', '--import'], stdin=decompress.stdout)
+        decompress.stdout.close()
+        def feed():
+            try:
+                for path in paths:
+                    with path.open('rb') as stream:
+                        shutil.copyfileobj(stream, decompress.stdin, 4 * 1024 * 1024)
+                    path.unlink(missing_ok=True)
+            except (BrokenPipeError, OSError):
+                pass
+            finally:
+                with suppress(OSError):
+                    decompress.stdin.close()
+        feeder = threading.Thread(target=feed, daemon=True)
+        feeder.start()
+        imported = importer.wait()
+        decompressed = decompress.wait()
+        feeder.join()
+        if imported or decompressed:
+            raise ValueError('Could not add the prebuilt desktop to /nix/store.')
+        if not (Path(release['bundle']).is_dir() and Path(release['graphics']).is_dir()):
+            raise ValueError('The prebuilt desktop is incomplete after unpacking.')
+    finally:
+        for path in paths:
+            path.unlink(missing_ok=True)
+    run(['sudo', 'nix-store', '--add-root', '/nix/var/nix/gcroots/brianos/bundle', '--realise', release['bundle']], stdout=subprocess.DEVNULL)
+    run(['sudo', 'nix-store', '--add-root', '/nix/var/nix/gcroots/brianos/graphics', '--realise', release['graphics']], stdout=subprocess.DEVNULL)
 
 
 def cache_config():
@@ -413,6 +503,27 @@ def build_candidate(target, stage, selection, closure):
             else:
                 if not all((closure / key).resolve().parent == STORE for key in packages):
                     raise RuntimeError('Incomplete BrianOS build result.')
+        if not pinned and not data.get('ardia') and not data.get('discord'):
+            release = prebuilt_release(target)
+            if release:
+                phase('downloading', target=target, step='prebuilt')
+                mark(stream, 'Downloading the prebuilt desktop release')
+                remove(closure)
+                closure.mkdir(parents=True)
+                try:
+                    ensure_prebuilt(release)
+                except Exception as error:
+                    stream.write('Prebuilt download unavailable (' + str(error) + '). Building from source.\n')
+                    stream.flush()
+                    remove(closure)
+                else:
+                    (closure / 'bundle').symlink_to(release['bundle'])
+                    if data.get('graphics'):
+                        (closure / 'graphics').symlink_to(release['graphics'])
+                    pinned = {key: release[key] for key in ('bundle', 'graphics') if key == 'bundle' or data.get('graphics')}
+                    mark(stream, 'Prebuilt store paths ready')
+                    if not all((closure / key).resolve().parent == STORE for key in packages):
+                        raise RuntimeError('Incomplete BrianOS build result.')
         if not pinned:
             if closure.is_dir() and not closure.is_symlink():
                 shutil.rmtree(closure)

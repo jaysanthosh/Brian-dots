@@ -7,7 +7,7 @@ if [[ $EUID != 0 ]]; then echo 'Use sudo bash arch/system-setup.sh' >&2; exit 1;
 source /etc/os-release
 if [[ " ${ID:-} ${ID_LIKE:-} " != *' arch '* ]]; then echo 'Arch/Arch-derived system required' >&2; exit 1; fi
 
-# The host packages and the Nix store need room on the root filesystem.
+# The host packages and the prebuilt desktop need room on the root filesystem.
 free_mib=$(( $(df -Pk / | awk 'NR==2 {print $4}') / 1024 ))
 if (( free_mib < 8192 )); then
   echo "BrianOS needs at least 8 GiB free on /. Only ${free_mib} MiB is free." >&2
@@ -15,13 +15,25 @@ if (( free_mib < 8192 )); then
   exit 1
 fi
 
-# Full upgrade: never create a pacman partial upgrade. Keep normal pacman prompts
-# when a terminal is attached; accept the defaults when the input is not a terminal.
-pacman_args=(-Syu --needed)
-if [[ ! -t 0 ]]; then pacman_args+=(--noconfirm); fi
-pacman "${pacman_args[@]}" nix python dbus avahi polkit gnome-keyring pipewire pipewire-pulse wireplumber \
-  xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower \
-  bluez bluez-utils networkmanager dnsmasq iw ddcutil brightnessctl zstd
+# Install only the packages BrianOS needs. Normal prompts stay interactive
+# when a terminal is attached. Fall back to a full upgrade when the package
+# database is stale or pacman reports a conflict.
+packages=(
+  nix python zstd
+  dbus avahi polkit gnome-keyring
+  pipewire pipewire-pulse wireplumber
+  xdg-desktop-portal xdg-desktop-portal-gtk
+  gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower
+  bluez bluez-utils networkmanager dnsmasq iw ddcutil brightnessctl
+)
+pacman_args=(-S --needed)
+[[ -t 0 ]] || pacman_args+=(--noconfirm)
+if ! pacman "${pacman_args[@]}" "${packages[@]}"; then
+  echo 'Package database is stale or a conflict needs attention. Running a full upgrade.' >&2
+  upgrade_args=(-Syu --needed)
+  [[ -t 0 ]] || upgrade_args+=(--noconfirm)
+  pacman "${upgrade_args[@]}" "${packages[@]}"
+fi
 
 # Allow only the active local seat to create virtual Moonlight controllers.
 printf '%s\n' 'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"' | install -Dm644 /dev/stdin /etc/udev/rules.d/70-quickgaming-input.rules
@@ -35,8 +47,7 @@ fi
 
 # The Arch nix package creates the daemon socket, not /nix/store. Nix clients
 # fail with `error: opening file "/nix/store": No such file or directory`
-# until the store directory exists. Create it as root, start the daemon and
-# initialize the store database before the first client opens it.
+# until the store directory exists. Create it as root and initialize the store.
 install -d -m 0755 /nix
 install -d -m 1775 /nix/store
 install -d -m 1777 /var/tmp
@@ -74,9 +85,8 @@ if [[ -n ${SUDO_USER:-} && $SUDO_USER != root ]] && getent group nix-users >/dev
   usermod -aG nix-users "$SUDO_USER" || true
 fi
 
-# Prebuilt BrianOS bundles: the daemon only substitutes from caches root trusts.
-cache_content='extra-substituters = https://brianos.cachix.org
-extra-trusted-public-keys = brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
+# Prebuilt BrianOS store paths from the public cache.
+cache_content='extra-substituters = https://brianos.cachix.org\nextra-trusted-public-keys = brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
 cache_changed=0
 if [[ ! -f /etc/nix/brianos.conf || $(</etc/nix/brianos.conf) != "$cache_content" ]]; then
   printf '%s\n' "$cache_content" | install -Dm644 /dev/stdin /etc/nix/brianos.conf
@@ -90,6 +100,5 @@ fi
 if (( cache_changed )); then systemctl try-restart nix-daemon.service; fi
 
 python3 "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/pam_setup.py"
-printf '%s\n' 'Host prerequisites installed. Run arch/install.sh doctor and install as your regular user.' \
-  'Existing display manager, network configuration and GPU driver were not replaced.' \
-  'If Nix denies access, follow the ArchWiki Nix build-users/daemon setup and open a new login shell.'
+printf '%s\n' 'Host prerequisites installed. Run arch/install.sh install as your regular user.' \
+  'Existing display manager, network configuration and GPU driver were not replaced.'

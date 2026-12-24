@@ -34,7 +34,7 @@ BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. 
 | 🏝️ **Dynamic Island** | Music, calendar, weather, timers, calls, notifications and live activity in one pill. |
 | 🎛️ **Control Center** | Draggable glass tiles, quick toggles, sliders, Wi-Fi, Bluetooth, Focus and a clean editor. |
 | 🪟 **Daily apps** | Finder, Quick Look, Spotlight, Launchpad, Calculator, Activity Monitor, Capture, App Store and QuickGaming. |
-| ⚡ **One-command install** | Host checks, Nix setup, prebuilt cache, login session and readable failure messages. |
+| ⚡ **One-command install** | Host setup, prebuilt desktop download, login session and clear messages. Nothing compiles. |
 | 🛡️ **Safe updates** | Transactional updates with rollback, Settings integration and a separate desktop generation. |
 
 ## At a glance
@@ -44,7 +44,7 @@ BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. 
 | 🧱 **Base** | Arch Linux, CachyOS, EndeavourOS, Manjaro and other Arch-based systems |
 | 🖥️ **Session** | Hyprland compositor with a Quickshell desktop shell |
 | 🧊 **Look** | Liquid Glass windows, panels, menus, Dock and widgets |
-| ⚡ **Install** | One command. Host setup, Nix build or download, and the login session in one run |
+| ⚡ **Install** | One command. Host setup, prebuilt desktop download and the login session in one run |
 | 🔄 **Updates** | Transactional updater with rollback, or Settings → System Updates |
 | 📜 **License** | GPL-3.0 |
 
@@ -53,7 +53,7 @@ BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. 
 - **Feels finished.** The menu bar, Dock, widgets, lock screen, notifications, apps and Settings share one look and one set of habits.
 - **Keeps your system.** BrianOS installs as a separate session for your account. Your display manager, GPU driver, network setup and existing Hyprland files stay as they are.
 - **Safe updates.** Each install is a separate generation. A failed update rolls back, and the last good one stays installed.
-- **Fast when cached.** CI builds the desktop into a public binary cache. The installer downloads prebuilt binaries first and builds from source only when they are missing.
+- **Fast install.** CI publishes a prebuilt desktop release. The installer downloads it, imports it into the Nix store and adds the login entry. Nothing compiles on your machine.
 - **Easy to remove.** One command removes the session and restores the files the installer backed up.
 
 ## Is BrianOS for you?
@@ -77,14 +77,14 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 Type **1** to install. The installer:
 
 1. Checks your system and downloads the BrianOS source to `~/.local/share/brianos/source`.
-2. Runs `arch/system-setup.sh` with sudo. It does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, sets Arch-safe Nix defaults (sandbox off and build files on disk) and prepares PAM. Normal pacman prompts stay interactive.
-3. Runs `arch/install.sh doctor` and `arch/install.sh install`. The installer downloads the prebuilt desktop release when one exists, so nothing compiles. Without a prebuilt release, Nix builds from source.
-4. Adds the **BrianOS** entry to your display manager.
+2. Runs `arch/system-setup.sh` with sudo. It installs Nix, Python, zstd and the host services with pacman, creates `/nix/store`, starts the Nix daemon, sets Arch-safe Nix defaults and prepares PAM.
+3. Runs `arch/install.sh install`. It downloads the prebuilt desktop release, checks its SHA-256, imports it into the Nix store and copies the BrianOS configuration to your home folder. Nothing compiles.
+4. Adds the **BrianOS** entry to your display manager. You can restart right away.
 
-Leave your current desktop first. Log out or restart, then pick **BrianOS** in the session menu. Open **Settings → About** to see the BrianOS system card.
+After the restart, pick **BrianOS** in the session menu. Open **Settings → About** to see the BrianOS system card.
 
 > [!NOTE]
-> A prebuilt desktop needs about 8 GiB free on `/` and installs in minutes. A local build needs about 25 GiB free and can take hours. The installer checks free disk space first and stops with a clear message when space is low. If a pacman prompt asks about a package conflict, read it, solve it, then run the installer again.
+> The prebuilt desktop needs about 8 GiB free on `/`. The download size depends on the release. The installer checks free disk space first and stops with a clear message when space is low. It does not compile from source. `--build` on `arch/install.sh install` is only for development and needs about 25 GiB free and hours.
 
 ### Installer options
 
@@ -110,17 +110,14 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 
 ### Manual installation
 
-Use these steps for development or recovery. Do not mix them with a running one-command install. Run each command as your normal user, except `system-setup.sh` with sudo.
+Use these steps for development or recovery. Do not mix them with a running one-command install. Run the commands as your normal user, without sudo.
 
 ```bash
 git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
-sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
-bash ~/.local/share/brianos/source/arch/install.sh doctor
-bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
-bash ~/.local/share/brianos/source/arch/install.sh register-session
+bash ~/.local/share/brianos/source/arch/install.sh install
 ```
 
-When the clone already exists, update it with `git -C ~/.local/share/brianos/source pull --ff-only`. Each step is safe to run again. Run `register-session` only after `install` finishes.
+`install` runs host setup with sudo when a package or PAM file is missing, imports the prebuilt desktop, copies the BrianOS configuration and adds the login entry. When the clone already exists, update it with `git -C ~/.local/share/brianos/source pull --ff-only` and run the same command again. `arch/install.sh doctor` shows missing requirements. `arch/install.sh register-session` adds only the login entry again.
 
 ### Update
 

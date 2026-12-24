@@ -6,7 +6,13 @@ let
   store = storePkgs.bazaar.overrideAttrs (old: {
     pname = "brianos-bazaar";
     version = "0.10.1";
-    # Uses the pinned nixpkgs source for Bazaar (no external cache required).
+    # The nixpkgs locked for Hyprland may ship an older Bazaar source. Pin the
+    # 0.10.1 release archive so the patches always apply to the same layout.
+    src = pkgs.fetchurl {
+      url = "https://gitlab.gnome.org/World/bazaar/-/archive/v0.10.1/bazaar-v0.10.1.tar.gz";
+      hash = "sha256-/0HvidvwC8ik0QswcOtRW4iA8VetgwNa6jR9hArdups=";
+      curlOptsList = [ "-A" "Mozilla/5.0 BrianOS-build" ];
+    };
     postPatch = (old.postPatch or "") + ''
       ${pkgs.python3}/bin/python3 ${./brand.py} .
       ${pkgs.python3}/bin/python3 ${./tahoe}/adapt.py .

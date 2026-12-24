@@ -81,7 +81,7 @@ resolution, Dock defaults and stylesheet scope. With a C compiler, pkg-config,
 libadwaita and json-glib development files, it also checks the accent and contrast
 logic without opening a window.
 
-The Bazaar source is restored from a pinned BrianOS cache archive and checked
-against the original upstream source tree SHA-256. This avoids GNOME GitLab
-HTTP 406 failures without changing the source version or bypassing verification.
+The Bazaar 0.10.1 source archive is downloaded from the upstream GNOME GitLab
+release tag and checked against its pinned SHA-256 hash. The patches apply only
+to that exact version, so an older nixpkgs source cannot break the build.
 The App Store is part of the shared installer and updater runtime on both platforms.

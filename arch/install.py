@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Arch activation: an isolated, backed-up user installation of the pinned Nix bundle."""
-import contextlib, fcntl, argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys, tempfile
+import contextlib, fcntl, argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys, tempfile, threading
 import urllib.request
 from pathlib import Path
 
@@ -31,22 +31,64 @@ def service_active(name):
     return bool(shutil.which('systemctl')) and subprocess.run(['systemctl','is-active','--quiet',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
 
 def ensure_nix_ready():
-    """The Arch nix package does not create /nix/store. Create it before the first build."""
+    """The Arch nix package does not create /nix/store. Create it before the first import."""
     store = Path('/nix/store')
+    if store.is_dir() and os.access(store, os.R_OK | os.X_OK):
+        return True
+    print('BrianOS: /nix/store is missing. Creating the Nix store directory with sudo.', file=sys.stderr)
     def sudo(*args):
         return subprocess.run(['sudo',*args]).returncode == 0
-    if not store.is_dir() or not os.access(store, os.R_OK | os.X_OK):
-        print('BrianOS: /nix/store is missing. Creating the Nix store directory with sudo.', file=sys.stderr)
-        if not (sudo('install','-d','-m','0755','/nix') and sudo('install','-d','-m','1775','/nix/store')):
-            print('BrianOS: could not create /nix/store. Run this command and try again:', file=sys.stderr)
-            print('  sudo install -d -m 1775 /nix/store', file=sys.stderr)
+    if not (sudo('install','-d','-m','0755','/nix') and sudo('install','-d','-m','1775','/nix/store')):
+        print('BrianOS: could not create /nix/store. Run this command and try again:', file=sys.stderr)
+        print('  sudo install -d -m 1775 /nix/store', file=sys.stderr)
+        return False
+    return True
+
+
+def ensure_host_setup():
+    """Run system-setup.sh with sudo when host packages or PAM files are missing."""
+    setup = REPO / 'arch/system-setup.sh'
+    if not setup.is_file():
+        return True
+    missing = [tool for tool in ('nix-store', 'python3', 'zstd', 'pipewire', 'xdg-desktop-portal')
+               if not shutil.which(tool)]
+    if not Path('/etc/pam.d/brianos-lock').is_file():
+        missing.append('pam')
+    if not missing:
+        return True
+    print('BrianOS: host setup is needed (' + ', '.join(missing) + '). Running system-setup.sh with sudo.', file=sys.stderr, flush=True)
+    return subprocess.run(['sudo', 'bash', str(setup)]).returncode == 0
+
+
+def register_store_roots(bundle, graphics=None):
+    """Keep the prebuilt store paths as Nix garbage-collection roots."""
+    roots = '/nix/var/nix/gcroots/brianos'
+    commands = [['sudo', 'nix-store', '--add-root', roots + '/bundle', '--realise', str(bundle)]]
+    if graphics:
+        commands.append(['sudo', 'nix-store', '--add-root', roots + '/graphics', '--realise', str(graphics)])
+    for command in commands:
+        result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        if result.returncode != 0:
+            print('BrianOS: could not pin the desktop in the Nix store (' + (result.stderr or '').strip() + ').', file=sys.stderr)
             return False
-    if not (service_active('nix-daemon.service') or service_active('nix-daemon.socket')):
-        print('BrianOS: the Nix daemon is not running. Starting it with sudo.', file=sys.stderr)
-        if not sudo('systemctl','enable','--now','nix-daemon.service'):
-            print('BrianOS: could not start the Nix daemon. Run this command and try again:', file=sys.stderr)
-            print('  sudo systemctl enable --now nix-daemon.service', file=sys.stderr)
-            return False
+    return True
+
+
+def register_session(home):
+    """Copy the BrianOS login entry into the display manager session folder."""
+    source = home / '.local/share/wayland-sessions/brianos.desktop'
+    if not source.is_file():
+        print('BrianOS: the desktop is not installed for this user yet. Run install first:', file=sys.stderr)
+        print('  bash ' + shlex.quote(str(REPO / 'arch/install.sh')) + ' install', file=sys.stderr)
+        return False
+    target = '/usr/share/wayland-sessions/brianos-' + str(os.getuid()) + '.desktop'
+    try:
+        subprocess.run(['sudo', 'install', '-b', '-Dm644', str(source), target], check=True)
+    except subprocess.CalledProcessError:
+        print('BrianOS: could not add the login entry with sudo. Add it manually:', file=sys.stderr)
+        print('  sudo install -b -Dm644 ' + shlex.quote(str(source)) + ' ' + shlex.quote(target), file=sys.stderr)
+        return False
+    print('Login entry installed: ' + target + '; remove with sudo rm ' + shlex.quote(target))
     return True
 
 def free_bytes(path):
@@ -124,10 +166,13 @@ def download_prebuilt(meta):
     if Path(meta['bundle']).is_dir() and Path(meta['graphics']).is_dir():
         print('BrianOS: the prebuilt desktop is already in the Nix store.', file=sys.stderr)
         return
-    make_space(store, meta['size'] + 512 * 1024**2, 'the prebuilt desktop')
+    needed = meta['size'] + 512 * 1024**2
+    if free_bytes(store) < needed and STORE.is_dir() and shutil.which('nix-store'):
+        print('BrianOS: low disk space. Removing unused Nix store paths with sudo.', file=sys.stderr, flush=True)
+        subprocess.run(['sudo', 'nix-store', '--gc'], check=False)
+    require_space(store, needed, 'the prebuilt desktop')
     cache = Path.home() / '.cache' / 'brianos'
     cache.mkdir(parents=True, exist_ok=True)
-    require_space(cache, meta['size'] // 2 + 256 * 1024**2, 'the download folder')
     paths, digest = [], hashlib.sha256()
     count = len(meta['parts'])
     try:
@@ -157,11 +202,25 @@ def download_prebuilt(meta):
             raise ValueError('The prebuilt desktop download is damaged. Check your connection and run the installer again.')
         print('BrianOS: unpacking the prebuilt desktop into the Nix store with sudo.', file=sys.stderr, flush=True)
         zstd = shutil.which('zstd') or 'zstd'
-        decompress = subprocess.Popen([zstd, '-dc', *(str(path) for path in paths)], stdout=subprocess.PIPE)
+        decompress = subprocess.Popen([zstd, '-dc'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         importer = subprocess.Popen(['sudo', 'nix-store', '--import'], stdin=decompress.stdout)
         decompress.stdout.close()
+        def feed():
+            try:
+                for path in paths:
+                    with path.open('rb') as stream:
+                        shutil.copyfileobj(stream, decompress.stdin, 4 * 1024 * 1024)
+                    path.unlink(missing_ok=True)
+            except (BrokenPipeError, OSError):
+                pass
+            finally:
+                with contextlib.suppress(OSError):
+                    decompress.stdin.close()
+        feeder = threading.Thread(target=feed, daemon=True)
+        feeder.start()
         imported = importer.wait()
         decompressed = decompress.wait()
+        feeder.join()
         if imported or decompressed:
             raise ValueError('Could not add the prebuilt desktop to /nix/store. Run the installer again.')
         if not (Path(meta['bundle']).is_dir() and Path(meta['graphics']).is_dir()):
@@ -179,7 +238,7 @@ def use_prebuilt():
         meta = None
     if not meta:
         return None
-    print('BrianOS: a prebuilt desktop release is available. No local build is needed.', file=sys.stderr, flush=True)
+    print('BrianOS: a prebuilt desktop release is available. No compile is needed.', file=sys.stderr, flush=True)
     for attempt in (1, 2):
         try:
             download_prebuilt(meta)
@@ -190,7 +249,6 @@ def use_prebuilt():
             print(f'BrianOS: prebuilt download failed ({error}).', file=sys.stderr, flush=True)
             if attempt == 1:
                 print('BrianOS: trying the download again.', file=sys.stderr, flush=True)
-    print('BrianOS: falling back to a local Nix build.', file=sys.stderr, flush=True)
     return None
 
 
@@ -200,6 +258,7 @@ def doctor(home, require_arch=True):
     checks = {'arch_linux': arch, 'x86_64': platform.machine() == 'x86_64',
               'nix': bool(shutil.which('nix')), 'python3': bool(shutil.which('python3')),
               'nix_store': Path('/nix/store').is_dir(),
+              'nix_store_tool': bool(shutil.which('nix-store')),
               'nix_daemon': service_active('nix-daemon.service') or service_active('nix-daemon.socket'),
               'dbus_session': bool(os.environ.get('DBUS_SESSION_BUS_ADDRESS')),
               'pam_lock': Path('/etc/pam.d/brianos-lock').is_file(),
@@ -207,7 +266,7 @@ def doctor(home, require_arch=True):
               'pipewire_session': bool(os.environ.get('XDG_RUNTIME_DIR') and Path(os.environ['XDG_RUNTIME_DIR'],'pipewire-0').exists()),
               'disk_free_gib': round(free_bytes('/') / 1024**3, 1)}
     checks['services']={name:service_active(name) for name in ['NetworkManager','bluetooth','upower']}
-    fatal = ['x86_64','nix','python3','nix_store','nix_daemon'] + (['arch_linux'] if require_arch else [])
+    fatal = ['x86_64','python3','nix_store','nix_store_tool'] + (['arch_linux'] if require_arch else [])
     missing = [k for k in fatal if not checks[k]]
     print(json.dumps({'checks': checks, 'home': str(home), 'fatal_missing': missing,
                       'note': 'D-Bus, PipeWire, PAM and GPU need checking in the real login session.'}, indent=2))
@@ -514,36 +573,29 @@ class Activation:
                           'note':'User preferences, backups, Nix generations and system packages are retained.'},indent=2))
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command',choices=['doctor','install','uninstall','register-session'])
     parser.add_argument('--graphics',choices=['mesa','nvidia','none'],default='mesa')
     parser.add_argument('--bundle',type=Path,help='Use an already built #arch bundle')
-    args=parser.parse_args(argv)
+    parser.add_argument('--build',action='store_true',help='Compile from source when no prebuilt release exists')
+    parser.add_argument('--no-register',action='store_true',help='Do not add the BrianOS login entry')
+    args = parser.parse_args(argv)
     if os.geteuid()==0:parser.error('Run as the regular desktop user, not root. Only system-setup.sh uses sudo.')
     home=Path.home()
     if args.command=='doctor':return 0 if doctor(home) else 1
-    if args.command=='register-session':
-        source=home/'.local/share/wayland-sessions/brianos.desktop'
-        if not source.is_file():
-            print('BrianOS: the desktop is not installed for this user yet. Run install first:',file=sys.stderr)
-            print('  bash '+shlex.quote(str(REPO/'arch/install.sh'))+' install --graphics mesa',file=sys.stderr)
-            print('  bash '+shlex.quote(str(REPO/'arch/install.sh'))+' register-session',file=sys.stderr)
-            return 1
-        target='/usr/share/wayland-sessions/brianos-'+str(os.getuid())+'.desktop'
-        try:
-            subprocess.run(['sudo','install','-b','-Dm644',str(source),target],check=True)
-        except subprocess.CalledProcessError:
-            print('BrianOS: could not add the login entry with sudo. Add it manually:',file=sys.stderr)
-            print('  sudo install -b -Dm644 '+shlex.quote(str(source))+' '+shlex.quote(target),file=sys.stderr)
-            return 1
-        print('Login entry installed: '+target+'; remove with sudo rm '+target);return 0
+    if args.command=='register-session':return 0 if register_session(home) else 1
     activation=Activation(home)
     if args.command=='uninstall':
         if os.environ.get('XDG_CURRENT_DESKTOP','').startswith('BrianOS'):parser.error('Leave the BrianOS session before uninstalling')
         activation.uninstall();return 0
+    if not args.bundle:
+        if not ensure_host_setup():
+            print('BrianOS: host setup failed. Read the message above and run the installer again.', file=sys.stderr)
+            return 1
+        if not Path('/etc/pam.d/brianos-lock').is_file():
+            raise ValueError('Install host PAM prerequisites first: sudo bash '+shlex.quote(str(REPO/'arch/system-setup.sh')))
     if not ensure_nix_ready():return 1
     if not doctor(home):return 1
-    if not Path('/etc/pam.d/brianos-lock').is_file():raise ValueError('Install host PAM prerequisites first: sudo bash '+shlex.quote(str(REPO/'arch/system-setup.sh')))
     builds=activation.root/'builds'
     builds.mkdir(parents=True, exist_ok=True)
     with (builds/'install.lock').open('a') as guard:
@@ -551,7 +603,7 @@ def main(argv=None):
         generation=builds/activation.stamp
         generation.mkdir()
         try:
-            return build_and_activate(activation, generation, args)
+            build_and_activate(activation, generation, args)
         except BaseException:
             if activation.record.exists() and str(generation) in activation.record.read_text():
                 raise
@@ -561,6 +613,12 @@ def main(argv=None):
             with contextlib.suppress(OSError):
                 generation.rmdir()
             raise
+    if not args.no_register and not args.bundle:
+        if not register_session(home):
+            print('BrianOS: the desktop is installed, but the login entry was not added. Run:', file=sys.stderr)
+            print('  bash '+shlex.quote(str(REPO/'arch/install.sh'))+' register-session', file=sys.stderr)
+    print('BrianOS is installed. Log out or restart the computer, then choose BrianOS in the session menu.', file=sys.stderr)
+    return 0
 
 def build_and_activate(activation, generation, args):
     bundle=args.bundle
@@ -570,10 +628,14 @@ def build_and_activate(activation, generation, args):
         if meta:
             if args.graphics!='none':
                 graphics=Path(meta['graphics'])
+            if not register_store_roots(meta['bundle'],graphics):
+                raise ValueError('Could not keep the prebuilt desktop in the Nix store. Run the installer again.')
             activation.activate(Path(meta['bundle']),graphics)
             with contextlib.suppress(OSError):
                 generation.rmdir()
             return 0
+        if not getattr(args,'build',False):
+            raise ValueError('No prebuilt BrianOS desktop release is available right now. The installer does not compile by default. Try again later, or run with --build to compile from source (needs about 25 GiB free and can take hours).')
         make_space(STORE if STORE.is_dir() else '/',LOCAL_BUILD_SPACE,'building BrianOS from source')
         bundle=generation/'bundle'
         subprocess.run(NIX_BUILD+['build',str(REPO)+'#arch','--out-link',str(bundle)],check=True)
