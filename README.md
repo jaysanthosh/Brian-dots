@@ -110,14 +110,17 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 
 ### Manual installation
 
+Use these steps for development or recovery. Do not mix them with a running one-command install. Run each command as your normal user, except `system-setup.sh` with sudo.
+
 ```bash
 git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
-cd ~/.local/share/brianos/source
-sudo bash arch/system-setup.sh
-bash arch/install.sh doctor
-bash arch/install.sh install --graphics mesa
-bash arch/install.sh register-session
+sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
+bash ~/.local/share/brianos/source/arch/install.sh doctor
+bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
+bash ~/.local/share/brianos/source/arch/install.sh register-session
 ```
+
+When the clone already exists, update it with `git -C ~/.local/share/brianos/source pull --ff-only`. Each step is safe to run again. Run `register-session` only after `install` finishes.
 
 ### Update
 
@@ -287,9 +290,10 @@ BrianOS is a fully renamed and improved build of the desktop:
 ## Troubleshooting
 
 - **The installer stops at pacman**: read the package conflict, solve it, then run the installer again. The installer does not force package removals.
-- **The session returns to the text terminal**: check the first Hyprland error in the log. Start from a TTY with `(umask 077 && start-brianos > "$HOME/brianos-login-$$.log" 2>&1)` and read the file before sharing it.
+- **The session returns to the text terminal**: check the first Hyprland error in the log. Start from a TTY with `(umask 077 && ~/.local/bin/brianos-session > "$HOME/brianos-login-$$.log" 2>&1)` and read the file before sharing it.
 - **Screen lock password is rejected**: check PAM messages with `journalctl -b` and `faillock --user "$USER"`. Test the lock from a TTY first.
-- **Installer failed**: open the log path printed at the end of the run. On Arch it is usually `~/.local/share/brianos/builds/install.log`.
+- **Installer failed**: read the last error line. Fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` lists missing requirements.
+- **`register-session` says Install first**: the desktop is not installed yet for your account. Run the full installer, or run the manual `install` command first, then run `register-session` again.
 - **Need details**: read [Troubleshooting](docs/TROUBLESHOOTING.md) and [Arch guide](docs/ARCH.md).
 
 ## Quick answers

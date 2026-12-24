@@ -35,12 +35,12 @@ Run the same install command again. BrianOS keeps finished changes and rolls bac
 If login returns to the TTY, find the first Hyprland error in the log. To record a start from a TTY without a graphical session, run:
 
 ```bash
-(umask 077 && start-brianos > "$HOME/brianos-login-$$.log" 2>&1)
+(umask 077 && ~/.local/bin/brianos-session > "$HOME/brianos-login-$$.log" 2>&1)
 ```
 
 Read the file before sharing only the error part. Keep personal data out of logs.
 
-The installer leaves the last log in `~/.local/share/brianos/builds/install.log` (up to 256 KiB). A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
+If a step stops, read the last error line, fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` shows which requirement is missing. A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
 
 ## Uninstall
 

@@ -27,9 +27,12 @@ def doctor(home, require_arch=True):
               'pipewire_session': bool(os.environ.get('XDG_RUNTIME_DIR') and Path(os.environ['XDG_RUNTIME_DIR'],'pipewire-0').exists())}
     checks['services']={name:subprocess.run(['systemctl','is-active','--quiet',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0 for name in ['NetworkManager','bluetooth','upower']} if shutil.which('systemctl') else {}
     fatal = ['x86_64','nix','python3'] + (['arch_linux'] if require_arch else [])
-    print(json.dumps({'checks': checks, 'home': str(home), 'fatal_missing': [k for k in fatal if not checks[k]],
+    missing = [k for k in fatal if not checks[k]]
+    print(json.dumps({'checks': checks, 'home': str(home), 'fatal_missing': missing,
                       'note': 'D-Bus, PipeWire, PAM and GPU need checking in the real login session.'}, indent=2))
-    return not any(not checks[k] for k in fatal)
+    if missing:
+        print('BrianOS doctor: missing requirements: '+', '.join(missing)+'. Run sudo bash arch/system-setup.sh first.', file=sys.stderr)
+    return not missing
 
 class Activation:
     def __init__(self, home, platform_id=None):
@@ -335,17 +338,27 @@ def main(argv=None):
     parser.add_argument('--bundle',type=Path,help='Use an already built #arch bundle')
     args=parser.parse_args(argv)
     if os.geteuid()==0:parser.error('Run as the regular desktop user, not root. Only system-setup.sh uses sudo.')
-    home=Path.home();activation=Activation(home)
+    home=Path.home()
     if args.command=='doctor':return 0 if doctor(home) else 1
+    if args.command=='register-session':
+        source=home/'.local/share/wayland-sessions/brianos.desktop'
+        if not source.is_file():
+            print('BrianOS: the desktop is not installed for this user yet. Run install first:',file=sys.stderr)
+            print('  bash '+shlex.quote(str(REPO/'arch/install.sh'))+' install --graphics mesa',file=sys.stderr)
+            print('  bash '+shlex.quote(str(REPO/'arch/install.sh'))+' register-session',file=sys.stderr)
+            return 1
+        target='/usr/share/wayland-sessions/brianos-'+str(os.getuid())+'.desktop'
+        try:
+            subprocess.run(['sudo','install','-b','-Dm644',str(source),target],check=True)
+        except subprocess.CalledProcessError:
+            print('BrianOS: could not add the login entry with sudo. Add it manually:',file=sys.stderr)
+            print('  sudo install -b -Dm644 '+shlex.quote(str(source))+' '+shlex.quote(target),file=sys.stderr)
+            return 1
+        print('Login entry installed: '+target+'; remove with sudo rm '+target);return 0
+    activation=Activation(home)
     if args.command=='uninstall':
         if os.environ.get('XDG_CURRENT_DESKTOP','').startswith('BrianOS'):parser.error('Leave the BrianOS session before uninstalling')
         activation.uninstall();return 0
-    if args.command=='register-session':
-        source=home/'.local/share/wayland-sessions/brianos.desktop'
-        if not source.is_file():parser.error('Install first')
-        target='/usr/share/wayland-sessions/brianos-'+str(os.getuid())+'.desktop'
-        subprocess.run(['sudo','install','-b','-Dm644',str(source),target],check=True)
-        print('Login entry installed: '+target+'; remove with sudo rm '+target);return 0
     if not doctor(home):return 1
     if not Path('/etc/pam.d/brianos-lock').is_file():raise ValueError('Install host PAM prerequisites first: sudo bash arch/system-setup.sh')
     builds=activation.root/'builds'
@@ -381,4 +394,8 @@ def build_and_activate(activation, generation, args):
     return 0
 if __name__=='__main__':
     try:sys.exit(main())
-    except (OSError,ValueError,subprocess.CalledProcessError) as e:print('BrianOS install: '+str(e),file=sys.stderr);sys.exit(1)
+    except subprocess.CalledProcessError as e:
+        print('BrianOS install: Nix build failed with exit status '+str(e.returncode)+'.',file=sys.stderr)
+        print('BrianOS install: Read the Nix error above. Check systemctl status nix-daemon.socket, free space in /nix/store and your connection.',file=sys.stderr)
+        sys.exit(1)
+    except (OSError,ValueError) as e:print('BrianOS install: '+str(e),file=sys.stderr);sys.exit(1)

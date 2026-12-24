@@ -9,11 +9,13 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 The manual method below is for development and recovery. Do not mix it with a running installation.
 
 ```sh
-sudo bash arch/system-setup.sh
-bash arch/install.sh doctor
-bash arch/install.sh install --graphics mesa
-bash arch/install.sh register-session
+sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
+bash ~/.local/share/brianos/source/arch/install.sh doctor
+bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
+bash ~/.local/share/brianos/source/arch/install.sh register-session
 ```
+
+Each step is safe to run again. `register-session` needs a finished install first.
 
 `system-setup.sh` prepares host packages, Nix, the BrianOS cache and PAM as root. It does not replace your display manager, GPU driver or network configuration. `install.sh` runs as your normal user and installs a separate Nix bundle for your account. Arch is not changed into NixOS.
 

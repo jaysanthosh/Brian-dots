@@ -39,6 +39,7 @@ jobs:
         run: |
           bash installer/render.sh | bash -n
           bash -n installer/bootstrap.sh
+          bash -n install.sh
           bash -n arch/system-setup.sh
           bash -n arch/install.sh
           python -m compileall -q arch scripts

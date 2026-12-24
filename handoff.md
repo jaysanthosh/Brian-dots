@@ -147,11 +147,34 @@ Commits `e72b60c` to `e649944` added more work on top of the earlier cleanup:
 - GitHub profile bio, display name, repository description and topics refreshed.
 - This handoff updated with all collaborator work.
 
+### Phase 11: Installer fixes after the Arch VM test
+
+The one-line installer stopped after `arch/system-setup.sh` on a real Arch VM. The cause was standard input: `curl ... | bash` sends the script on stdin, and `sudo bash arch/system-setup.sh` let `pacman` and other child programs read that same stdin. The rest of `install.sh` was lost, so step 2 and step 3 never ran. `register-session` then failed with `Install first` because the desktop was not installed yet.
+
+Changes:
+
+- `install.sh` now runs its whole body inside a `main` function. At the end it calls `main "$@"` with stdin from `/dev/tty` when a terminal is attached, and from `/dev/null` otherwise. Child programs (sudo, pacman, git) can no longer eat the script. Piped runs and `bash -s -- --yes` args were checked with a local pipe simulation.
+- `install.sh` now gives a clear failure message if `system-setup.sh` fails, and says that a failed step can be continued by running the same command again.
+- `install.sh` prints a note about `~/.local/bin` and PATH after a successful install.
+- `arch/system-setup.sh` uses `--noconfirm` only when no terminal is attached. Normal runs keep the interactive pacman prompts. It also adds the installing user to the `nix-users` group when that group exists.
+- `arch/install.sh` checks for `python3` before it starts `install.py`.
+- `arch/install.py`:
+  - `register-session` no longer prints a Python argparse usage block. It explains that the desktop is not installed yet and shows the two commands to run.
+  - `doctor` prints the missing requirements to stderr.
+  - A failed `sudo install` for the login entry shows the manual command.
+  - A failed Nix build exits with a clear hint about `nix-daemon.socket`, `/nix/store` space and the network.
+  - `Activation` is created only for the commands that need it.
+- Manual install commands in the docs now use absolute paths under `~/.local/share/brianos/source` so they do not depend on the current folder. Updated `README.md` (through `tools/build_readme.py`), `docs/ONE-COMMAND.md`, `docs/ARCH.md` and `arch/README.md`.
+- The docs no longer claim that the raw Arch installer writes `~/.local/share/brianos/builds/install.log`. They now say to read the last error line and run the same step again. The recovery TTY command now uses `~/.local/bin/brianos-session`.
+- `tests.yml` now runs `bash -n install.sh` with the other shell syntax checks.
+
 ## Current state
 
 - Repository: `jaysanthosh/Brian-dots`
 - Default branch: `main`
 - Latest collaborator commit before the latest polish: `e649944`
+- Latest polish before the installer fix: `8e82680`
+- Installer fix: Phase 11 (pipe-safe one-line installer, clearer `install.py` errors, absolute manual paths)
 - Only the three user screenshots remain in the README.
 - No Quickintosh presentation assets remain.
 - No copied website or site remains.

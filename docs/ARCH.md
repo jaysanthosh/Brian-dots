@@ -20,8 +20,7 @@ You need Arch or an Arch-based system with systemd, x86_64, sudo, internet and f
 
 ```sh
 git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
-cd ~/.local/share/brianos/source
-sudo bash arch/system-setup.sh
+sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
 ```
 
 `system-setup.sh`:
@@ -44,9 +43,9 @@ Arch authentication uses `/usr/bin/python3` and `/usr/lib/libpam.so.0` from Arch
 Before you lock the screen on an existing install:
 
 ```sh
-git pull --ff-only
-sudo /usr/bin/python3 arch/pam_setup.py
-bash arch/install.sh install --graphics mesa
+git -C ~/.local/share/brianos/source pull --ff-only
+sudo /usr/bin/python3 ~/.local/share/brianos/source/arch/pam_setup.py
+bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
 ~/.local/bin/brianos-doctor
 ~/.local/bin/brianos-auth-check
 ```
@@ -56,8 +55,8 @@ The last command asks for your password in the terminal and checks PAM without l
 ## 2. Check and install as your normal user
 
 ```sh
-bash arch/install.sh doctor
-bash arch/install.sh install --graphics mesa
+bash ~/.local/share/brianos/source/arch/install.sh doctor
+bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
 ```
 
 `--graphics mesa` is the default. `--graphics nvidia` builds the same wrapper around the host driver. The wrapper finds the `nvidia-utils` libraries that match the loaded kernel module at every login. Nothing from NVIDIA is downloaded, compiled or uploaded to the cache. After a driver update through pacman, restart the computer. Until then, the wrapper reports this and uses Mesa only.
@@ -68,7 +67,7 @@ To check the GPU without opening a session:
 
 ```sh
 gpu=$(python3 -c 'import json,os; print(os.path.realpath(json.load(open(os.path.expanduser("~/.local/state/brianos-arch/installation.json")))["graphics"]))')
-"$gpu/bin/nixGL" python3 arch/gpu_check.py "$gpu/lib/libgbm.so.1"
+"$gpu/bin/nixGL" python3 ~/.local/share/brianos/source/arch/gpu_check.py "$gpu/lib/libgbm.so.1"
 ```
 
 An NVIDIA card with the proprietary driver should show `nvidia -> NVIDIA`. The installer and updater run this check and stop if it fails.
@@ -97,8 +96,11 @@ Included shortcuts: `Super+S` (scratchpad), `Super+W` (public scratchpad), `Supe
 To add a display manager entry:
 
 ```sh
-bash arch/install.sh register-session
+bash ~/.local/share/brianos/source/arch/install.sh register-session
 ```
+
+Run `register-session` only after `install` has finished. It copies the login entry after the desktop is installed for your account.
+
 
 This asks for sudo only to copy a session file to `/usr/share/wayland-sessions/brianos-UID.desktop`. Your current session entry stays. Log out when convenient and pick **BrianOS**. Do not load this Lua configuration in your current Arch Hyprland session.
 
@@ -152,9 +154,8 @@ Restart the client when you can interrupt a call. Without the companion, detecti
 Update without replacing your current session automatically:
 
 ```sh
-cd ~/.local/share/brianos/source
-git pull
-bash arch/install.sh install --graphics mesa
+git -C ~/.local/share/brianos/source pull --ff-only
+bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
 ```
 
 Log in again to use a new compositor generation. Do not reload a new plugin into an old compositor. After an NVIDIA driver update, restart the computer. The graphics wrapper does not need a rebuild.
@@ -162,8 +163,7 @@ Log in again to use a new compositor generation. Do not reload a new plugin into
 To remove BrianOS, leave the BrianOS session and use another desktop or a TTY:
 
 ```sh
-cd ~/.local/share/brianos/source
-bash arch/install.sh uninstall
+bash ~/.local/share/brianos/source/arch/install.sh uninstall
 sudo rm -f "/usr/share/wayland-sessions/brianos-$(id -u).desktop"
 ```
 

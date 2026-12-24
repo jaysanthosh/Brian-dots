@@ -2,6 +2,13 @@
 # BrianOS installer for Arch Linux and Arch-based distributions.
 # Usage: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 # Options: --uninstall, --yes, --graphics mesa|nvidia|none, --help
+
+# A piped script (`curl ... | bash`) reads the script from stdin. The main body
+# runs inside a function so its stdin can come from the terminal (or /dev/null)
+# and child programs such as sudo, pacman and git never eat the script.
+# See the dispatcher at the end of this file.
+
+main() {
 set -euo pipefail
 
 REPO_URL=${BRIANOS_REPO_URL:-https://github.com/jaysanthosh/Brian-dots.git}
@@ -144,18 +151,19 @@ note 'Your administrator password is needed for sudo.'
 find "$SOURCE/arch" "$SOURCE/installer" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.in' \) \
     -exec sed -i 's/\r$//' {} + 2>/dev/null || true
 sed -i 's/\r$//' "$SOURCE/install.sh" "$SOURCE/arch/session.nix" 2>/dev/null || true
-sudo bash "$SOURCE/arch/system-setup.sh"
+sudo bash "$SOURCE/arch/system-setup.sh" ||
+    fail 'Host setup failed. Read the pacman or PAM message above, fix the problem and run the installer again.'
 
 say 'Step 2 of 3 · Check and build the desktop'
 note 'Prebuilt binaries are tried first. If they are missing, the first build can take a long time.'
-note 'Keep the terminal open.'
+note 'Keep the terminal open. You can run this installer again to continue if a step stops.'
 bash "$SOURCE/arch/install.sh" doctor ||
-    fail 'The BrianOS check failed. Read the message above, fix the missing item and run the installer again.'
+    fail 'The BrianOS check failed. Fix the missing item above and run the installer again.'
 bash "$SOURCE/arch/install.sh" install --graphics "$GRAPHICS" ||
-    fail 'The BrianOS build or activation failed. Check the log above, then run the installer again.'
+    fail 'The BrianOS build or activation failed. Read the message above, then run the installer again.'
 
 [[ -f $HOME/.local/state/brianos-arch/installation.json ]] ||
-    fail 'The installation record is missing. Run the installer again and read the log.'
+    fail 'The installation record is missing. Read the message above and run the installer again.'
 
 say 'Step 3 of 3 · Login entry'
 register_session() {
@@ -180,5 +188,16 @@ fi
 printf '\n  %s✓%s  %sBrianOS installed%s\n' "$green" "$reset" "$bold" "$reset" >&2
 note 'Log out or restart, then choose BrianOS in the session menu.'
 note 'Open Settings → About to see your BrianOS system information.'
+note 'Commands are in ~/.local/bin. Add that folder to PATH to use short command names.'
 note "Uninstall: bash $SOURCE/arch/install.sh uninstall (leave the BrianOS session first)"
 printf '\n' >&2
+}
+
+# `curl ... | bash` sends the script on stdin. Give the installer its own
+# standard input so sudo, pacman and git cannot consume the remaining lines.
+# Interactive runs use the terminal; unattended runs use /dev/null.
+if (exec </dev/tty) 2>/dev/null; then
+    main "$@" </dev/tty
+else
+    main "$@" </dev/null
+fi

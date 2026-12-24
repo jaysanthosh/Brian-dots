@@ -4,8 +4,11 @@ set -euo pipefail
 if [[ $EUID != 0 ]]; then echo 'Use sudo bash arch/system-setup.sh' >&2; exit 1; fi
 source /etc/os-release
 if [[ " ${ID:-} ${ID_LIKE:-} " != *' arch '* ]]; then echo 'Arch/Arch-derived system required' >&2; exit 1; fi
-# Full upgrade: never create a pacman partial upgrade. Keep normal pacman prompts.
-pacman -Syu --needed nix python dbus avahi polkit gnome-keyring pipewire pipewire-pulse wireplumber \
+# Full upgrade: never create a pacman partial upgrade. Keep normal pacman prompts
+# when a terminal is attached; accept the defaults when the input is not a terminal.
+pacman_args=(-Syu --needed)
+if [[ ! -t 0 ]]; then pacman_args+=(--noconfirm); fi
+pacman "${pacman_args[@]}" nix python dbus avahi polkit gnome-keyring pipewire pipewire-pulse wireplumber \
   xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower bluez bluez-utils networkmanager dnsmasq iw ddcutil brightnessctl
 # Allow only the active local seat to create virtual Moonlight controllers.
 printf '%s\n' 'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"' | install -Dm644 /dev/stdin /etc/udev/rules.d/70-quickgaming-input.rules
@@ -17,6 +20,11 @@ else
   echo 'QuickGaming TV requires kernel uinput support for controllers.' >&2
 fi
 systemctl enable --now nix-daemon.socket avahi-daemon.socket
+# Allow the installing user to reach the Nix daemon socket on packages that
+# restrict it to the nix-users group. The change applies at the next login.
+if [[ -n ${SUDO_USER:-} && $SUDO_USER != root ]] && getent group nix-users >/dev/null && id "$SUDO_USER" >/dev/null 2>&1; then
+  usermod -aG nix-users "$SUDO_USER" || true
+fi
 # Prebuilt BrianOS bundles: the daemon only substitutes from caches root trusts.
 cache_content='extra-substituters = https://brianos.cachix.org
 extra-trusted-public-keys = brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
