@@ -212,7 +212,7 @@ The first `prebuilt` CI job (`51538530231`) failed at `brianos-bazaar`: the App 
 
 Changes:
 
-- `modules/brianos/app-store/default.nix` pins the real Bazaar 0.10.1 release archive from GNOME GitLab with `pkgs.fetchurl` and a fixed SHA-256 (`sha256-/0HvidvwC8ik0QswcOtRW4iA8VetgwNa6jR9hArdups=`). The archive was checked locally: `brand.py` and `tahoe/adapt.py` apply without errors and the substituted files exist. `docs/APP-STORE.md` describes the pinned archive.
+- `modules/brianos/app-store/default.nix` pins the real Bazaar 0.10.1 release archive with `pkgs.fetchurl` and a fixed SHA-256 (`sha256-/0HvidvwC8ik0QswcOtRW4iA8VetgwNa6jR9hArdups=`). The archive was checked locally: `brand.py` and `tahoe/adapt.py` apply without errors and the substituted files exist. `docs/APP-STORE.md` describes the store build.
 - `arch/install.py` is now a single complete install command:
   - `ensure_host_setup()` runs `arch/system-setup.sh` with sudo when a host package (nix-store, zstd, pipewire, xdg-desktop-portal), `/nix/store` or the PAM policy is missing.
   - `register_store_roots()` pins the prebuilt bundle and graphics paths with `nix-store --add-root /nix/var/nix/gcroots/brianos/...` so Nix garbage collection keeps them.
@@ -227,14 +227,28 @@ Changes:
 - `.github/workflows/arch-cache.yml` `prebuilt` job now runs on push to `main` as well, so every pushed revision gets a release when no Cachix token exists.
 - Docs updated: `tools/build_readme.py` and regenerated `README.md`, `docs/ONE-COMMAND.md`, `docs/ARCH.md`, `arch/README.md`.
 - New tests in `tests/test_arch_installer.py`: `test_missing_prebuilt_does_not_compile_by_default`, `test_prebuilt_release_activates_without_build`, `test_prebuilt_metadata_is_validated`.
+- Committed as `d7743ec` and pushed to `main`. The Tests workflow run `51543554194` passed.
+
+### Phase 15: Bazaar source mirror and profile repolish
+
+The next prebuilt run (`51543554449`, job `159298160608`) compiled most of the desktop, then failed at `bazaar-v0.10.1.tar.gz`: every download from GNOME GitLab returned HTTP 406 to the GitHub runner (`curl: (22) The requested URL returned error: 406`, `error: cannot download bazaar-v0.10.1.tar.gz from any mirror`). The same URL works from a normal machine, so the block is on the GitLab side for that network.
+
+Changes:
+
+- The Bazaar 0.10.1 archive (4,536,299 bytes, same SHA-256) is uploaded as an asset on a new prerelease `sources-bazaar-0.10.1` in `jaysanthosh/Brian-dots`. The download URL was checked: HTTP 200 with the same size.
+- `modules/brianos/app-store/default.nix` now fetches the archive from `https://github.com/jaysanthosh/Brian-dots/releases/download/sources-bazaar-0.10.1/bazaar-v0.10.1.tar.gz`. The SHA-256 is unchanged and the custom user agent was removed.
+- The profile repository `jaysanthosh/jaysanthosh` got a new README: a wave banner, a row of main buttons, grouped tech badges, a single hero screenshot with a caption, a clean feature table, a centered toolbox, GitHub pulse cards, a Now list and contact links.
+- The profile repository description was updated.
+- This handoff was updated with the recent changes.
 
 ## Current state
 
 - Repository: `jaysanthosh/Brian-dots`
 - Default branch: `main`
-- Latest collaborator commit before the latest polish: `e649944`
+- Latest installer commit on `main`: `d7743ec`, plus the Phase 15 Bazaar source mirror commit
 - Latest polish before the installer fix: `8e82680`
-- Installer fixes: Phase 11 (pipe-safe one-line installer, clearer `install.py` errors, absolute manual paths), Phase 12 (create `/nix/store`, start and initialize Nix before the build) and Phase 13 (disk checks, Arch-safe Nix settings, prebuilt release download path, CI prebuilt release job)
+- Installer fixes: Phase 11 (pipe-safe one-line installer, clearer `install.py` errors, absolute manual paths), Phase 12 (create `/nix/store`, start and initialize Nix before the build), Phase 13 (disk checks, Arch-safe Nix settings, prebuilt release download path, CI prebuilt release job), Phase 14 (single one-command install, prebuilt only by default, session registration inside `install`, lighter host setup) and Phase 15 (Bazaar source archive mirror on a GitHub release)
+- No prebuilt `arch-<sha>` release exists yet. The `prebuilt` job is still failing on the GitHub runner; check the latest run and its failed step before telling a user to install.
 - Only the three user screenshots remain in the README.
 - No Quickintosh presentation assets remain.
 - No copied website or site remains.
@@ -255,3 +269,5 @@ Changes:
 - GitHub Actions is the real verification path for Linux-only tests.
 - The Cachix binary cache still needs to be created. The CI `prebuilt` job publishes a prebuilt GitHub release without Cachix on every push to `main`, on the weekly schedule and on `workflow_dispatch`. Check that release `arch-<sha>` has the `store.tar.zst.part-*` files and `store-parts.json` before telling a user to install.
 - The prebuilt download/import path has been tested only with mocks on Windows. A real Arch VM install is still the final check.
+- The Bazaar 0.10.1 tarball also lives in the `sources-bazaar-0.10.1` release. Update the hash and that asset together if the store version changes.
+- The profile README is in a separate repository: `jaysanthosh/jaysanthosh`.

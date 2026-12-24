@@ -8,10 +8,11 @@ let
     version = "0.10.1";
     # The nixpkgs locked for Hyprland may ship an older Bazaar source. Pin the
     # 0.10.1 release archive so the patches always apply to the same layout.
+    # GNOME GitLab returns HTTP 406 to some CI downloads, so the same archive
+    # is mirrored as a BrianOS release asset. The hash is the upstream archive.
     src = pkgs.fetchurl {
-      url = "https://gitlab.gnome.org/World/bazaar/-/archive/v0.10.1/bazaar-v0.10.1.tar.gz";
+      url = "https://github.com/jaysanthosh/Brian-dots/releases/download/sources-bazaar-0.10.1/bazaar-v0.10.1.tar.gz";
       hash = "sha256-/0HvidvwC8ik0QswcOtRW4iA8VetgwNa6jR9hArdups=";
-      curlOptsList = [ "-A" "Mozilla/5.0 BrianOS-build" ];
     };
     postPatch = (old.postPatch or "") + ''
       ${pkgs.python3}/bin/python3 ${./brand.py} .
