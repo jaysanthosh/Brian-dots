@@ -17,6 +17,7 @@
 [![Binary cache](https://github.com/jaysanthosh/Brian-dots/actions/workflows/arch-cache.yml/badge.svg)](https://github.com/jaysanthosh/Brian-dots/actions/workflows/arch-cache.yml)
 [![Contributors](https://img.shields.io/github/contributors/jaysanthosh/Brian-dots?style=flat-square&color=8b5cf6)](https://github.com/jaysanthosh/Brian-dots/graphs/contributors)
 [![Last commit](https://img.shields.io/github/last-commit/jaysanthosh/Brian-dots/main?style=flat-square&color=0ea5e9)](https://github.com/jaysanthosh/Brian-dots/commits/main)
+[![Stars](https://img.shields.io/github/stars/jaysanthosh/Brian-dots?style=flat-square&color=f59e0b)](https://github.com/jaysanthosh/Brian-dots/stargazers)
 
 [Install](#quick-install) · [Screenshots](#screenshots) · [Features](#features) · [Apps](#apps-included) · [Docs](#documentation) · [Contribute](#contributing-and-credits)
 
@@ -239,8 +240,8 @@ BrianOS is a fully renamed and improved build of the desktop:
 - **Liquid Glass rework**: new `Prism.frag` shader with a softer bevel, smoother five-tap blur, cleaner red and blue dispersion, a directional sheen, a soft bottom inner shade and dithering to stop gradient banding.
 - **Better Control Center**: lighter glass, clearer hover feedback, a glassy Edit Controls pill, better sliders, animated rows and a cleaner editor.
 - **Smoother island motion**: width, height and page transitions use smoother `OutQuint` curves with the same accessibility reduce-motion behavior.
-- **One-command Arch installer**: simple `install.sh` with install, update, `--yes`, `--graphics` and `--uninstall`. It prepares the host, builds or downloads the Nix bundle and registers the login session.
-- **Prebuilt binaries**: CI builds the desktop and publishes a release with the exact Nix store paths in compressed parts. The installer downloads the parts, checks their SHA-256 and imports them into `/nix/store`. When the Cachix credential is ready, CI also pushes the same paths to the **brianos** cache. A local build is the last fallback.
+- **One-command Arch installer**: simple `install.sh` with install, update, `--yes`, `--graphics` and `--uninstall`. It prepares the host, downloads the prebuilt Nix bundle and registers the login session.
+- **Prebuilt binaries**: CI builds the desktop and publishes a release with the exact Nix store paths in compressed parts. The installer downloads the parts, checks their SHA-256 and imports them into `/nix/store`. When the Cachix credential is ready, CI also pushes the same paths to the **brianos** cache. The installer never compiles by default. `--build` on `arch/install.sh install` enables a local source build for development.
 - **Bug fixes**: fixed the no-op branding script, removed a broken external App Store cache URL, fixed renamed links, protected scripts from Windows line endings and tightened the installer checks.
 
 ## Repository layout
@@ -344,6 +345,6 @@ BrianOS is an independent Linux project. Apple Inc. does not develop, sponsor or
 
 **BrianOS** · GPL-3.0 · Built for Arch Linux
 
-[Report a bug](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20) · [Suggest a feature](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20) · [Contributing](CONTRIBUTING.md)
+[Report a bug](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BBug%5D%20) · [Suggest a feature](https://github.com/jaysanthosh/Brian-dots/issues/new?title=%5BFeature%5D%20) · [Contributing](CONTRIBUTING.md) · [Star BrianOS](https://github.com/jaysanthosh/Brian-dots)
 
 </div>
