@@ -27,7 +27,8 @@ sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
 
 - runs a full `pacman -Syu --needed` with normal prompts;
 - installs Nix, Python, PipeWire, portals, NetworkManager, BlueZ, brightness and audio helpers;
-- enables the Nix daemon socket and Avahi;
+- enables the Nix daemon service and socket and Avahi;
+- creates `/nix/store` and initializes the Nix store, because the Arch `nix` package does not create that folder;
 - adds `!include brianos.conf` to `/etc/nix/nix.conf` so the daemon trusts the BrianOS Cachix cache;
 - creates private PAM policies for the lock screen with absolute Arch module paths;
 - keeps your display manager, network and GPU driver unchanged.
@@ -51,6 +52,18 @@ bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
 ```
 
 The last command asks for your password in the terminal and checks PAM without locking the screen. Do not repeat attempts after a failure. Read `journalctl -b` and `faillock --user "$USER"`. The installer does not clear lockout limits or change `unix_chkpwd` permissions. Fingerprint detection is separate from the password stack. Policies with multiple challenges or MFA need their own integration and fail closed.
+
+### Nix says `opening file "/nix/store": No such file or directory`
+
+The Arch `nix` package does not create `/nix/store`. Run host setup again and then run the install step. The installer also creates the folder when it is missing.
+
+```sh
+sudo bash ~/.local/share/brianos/source/arch/system-setup.sh
+bash ~/.local/share/brianos/source/arch/install.sh doctor
+bash ~/.local/share/brianos/source/arch/install.sh install --graphics mesa
+```
+
+If the Nix daemon does not run, enable it with `sudo systemctl enable --now nix-daemon.service`.
 
 ## 2. Check and install as your normal user
 

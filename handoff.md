@@ -168,13 +168,33 @@ Changes:
 - The docs no longer claim that the raw Arch installer writes `~/.local/share/brianos/builds/install.log`. They now say to read the last error line and run the same step again. The recovery TTY command now uses `~/.local/bin/brianos-session`.
 - `tests.yml` now runs `bash -n install.sh` with the other shell syntax checks.
 
+### Phase 12: Nix store fix after the next Arch VM test
+
+The one-line installer reached step 2 on the Arch VM and then failed with:
+
+```
+error: opening file "/nix/store": No such file or directory
+```
+
+The Arch `nix` package installs the Nix daemon socket, but it does not create `/nix/store`. The old `system-setup.sh` only enabled `nix-daemon.socket`, so the first Nix client failed when it opened the missing store. The installer benchmark already recorded the same failure for the older installer.
+
+Changes:
+
+- `arch/system-setup.sh` now creates `/nix` and `/nix/store` as root, runs `nix-store --init` to initialize the store database, and starts `nix-daemon.service` together with `nix-daemon.socket`. It keeps the Avahi socket enable.
+- `arch/install.py`:
+  - `doctor` has two new fatal checks: `nix_store` (`/nix/store` exists) and `nix_daemon` (`nix-daemon.service` or `nix-daemon.socket` is active).
+  - `doctor` prints the absolute path of `system-setup.sh` when a requirement is missing.
+  - New `ensure_nix_ready()` runs before `doctor` for `install`. It creates a missing `/nix/store` with sudo and starts a stopped Nix daemon with sudo. It fails with the exact manual command if sudo fails.
+  - The Nix build failure message now points to `nix-daemon.service` and shows the absolute host setup command.
+- `docs/ARCH.md`, `docs/ONE-COMMAND.md`, `arch/README.md`, `tools/build_readme.py` and the generated `README.md` explain the store error and the fix command.
+
 ## Current state
 
 - Repository: `jaysanthosh/Brian-dots`
 - Default branch: `main`
 - Latest collaborator commit before the latest polish: `e649944`
 - Latest polish before the installer fix: `8e82680`
-- Installer fix: Phase 11 (pipe-safe one-line installer, clearer `install.py` errors, absolute manual paths)
+- Installer fix: Phase 11 (pipe-safe one-line installer, clearer `install.py` errors, absolute manual paths) and Phase 12 (create `/nix/store`, start and initialize Nix before the build)
 - Only the three user screenshots remain in the README.
 - No Quickintosh presentation assets remain.
 - No copied website or site remains.

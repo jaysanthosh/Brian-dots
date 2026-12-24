@@ -10,7 +10,7 @@ Run the command in a terminal as your normal user. Type **1** to install or **0*
 
 1. The installer checks for x86_64 Linux, systemd, sudo and an Arch-based system.
 2. It downloads the BrianOS source to `~/.local/share/brianos/source`.
-3. It runs `arch/system-setup.sh` with sudo. This does a full `pacman -Syu`, installs Nix and the host services, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
+3. It runs `arch/system-setup.sh` with sudo. This does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
 4. It runs `arch/install.sh doctor` and `arch/install.sh install`. Prebuilt Nix binaries are tried first. If they are missing, Nix builds from source.
 5. It adds the **BrianOS** session to your display manager.
 
@@ -40,7 +40,7 @@ If login returns to the TTY, find the first Hyprland error in the log. To record
 
 Read the file before sharing only the error part. Keep personal data out of logs.
 
-If a step stops, read the last error line, fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` shows which requirement is missing. A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
+If a step stops, read the last error line, fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` shows which requirement is missing. If Nix reports `opening file "/nix/store": No such file or directory`, run `sudo bash ~/.local/share/brianos/source/arch/system-setup.sh` again, then run the installer again. A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
 
 ## Uninstall
 

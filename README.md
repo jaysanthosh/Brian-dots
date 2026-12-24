@@ -77,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 Type **1** to install. The installer:
 
 1. Checks your system and downloads the BrianOS source to `~/.local/share/brianos/source`.
-2. Runs `arch/system-setup.sh` with sudo. It does a full `pacman -Syu`, installs Nix and the host services, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
+2. Runs `arch/system-setup.sh` with sudo. It does a full `pacman -Syu`, installs Nix and the host services, creates `/nix/store`, starts the Nix daemon, trusts the BrianOS cache and prepares PAM. Normal pacman prompts stay interactive.
 3. Runs `arch/install.sh doctor` and `arch/install.sh install`. Prebuilt binaries are used first when the cache has them. If not, Nix builds from source.
 4. Adds the **BrianOS** entry to your display manager.
 
@@ -294,6 +294,7 @@ BrianOS is a fully renamed and improved build of the desktop:
 - **Screen lock password is rejected**: check PAM messages with `journalctl -b` and `faillock --user "$USER"`. Test the lock from a TTY first.
 - **Installer failed**: read the last error line. Fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` lists missing requirements.
 - **`register-session` says Install first**: the desktop is not installed yet for your account. Run the full installer, or run the manual `install` command first, then run `register-session` again.
+- **Nix says `opening file "/nix/store": No such file or directory`**: run `sudo bash ~/.local/share/brianos/source/arch/system-setup.sh` again. It creates the store and starts the Nix daemon, then run the installer again.
 - **Need details**: read [Troubleshooting](docs/TROUBLESHOOTING.md) and [Arch guide](docs/ARCH.md).
 
 ## Quick answers

@@ -16,22 +16,47 @@ def digest(path):
 def read_os(path=Path('/etc/os-release')):
     return dict(line.split('=', 1) for line in path.read_text().splitlines() if '=' in line and not line.startswith('#'))
 
+def service_active(name):
+    return bool(shutil.which('systemctl')) and subprocess.run(['systemctl','is-active','--quiet',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
+
+def ensure_nix_ready():
+    """The Arch nix package does not create /nix/store. Create it before the first build."""
+    store = Path('/nix/store')
+    def sudo(*args):
+        return subprocess.run(['sudo',*args]).returncode == 0
+    if not store.is_dir() or not os.access(store, os.R_OK | os.X_OK):
+        print('BrianOS: /nix/store is missing. Creating the Nix store directory with sudo.', file=sys.stderr)
+        if not (sudo('install','-d','-m','0755','/nix') and sudo('install','-d','-m','1775','/nix/store')):
+            print('BrianOS: could not create /nix/store. Run this command and try again:', file=sys.stderr)
+            print('  sudo install -d -m 1775 /nix/store', file=sys.stderr)
+            return False
+    if not (service_active('nix-daemon.service') or service_active('nix-daemon.socket')):
+        print('BrianOS: the Nix daemon is not running. Starting it with sudo.', file=sys.stderr)
+        if not sudo('systemctl','enable','--now','nix-daemon.service'):
+            print('BrianOS: could not start the Nix daemon. Run this command and try again:', file=sys.stderr)
+            print('  sudo systemctl enable --now nix-daemon.service', file=sys.stderr)
+            return False
+    return True
+
 def doctor(home, require_arch=True):
     osinfo = read_os()
     arch = 'arch' in (osinfo.get('ID', '')+' '+osinfo.get('ID_LIKE', '')).replace('"', '').split()
     checks = {'arch_linux': arch, 'x86_64': platform.machine() == 'x86_64',
               'nix': bool(shutil.which('nix')), 'python3': bool(shutil.which('python3')),
+              'nix_store': Path('/nix/store').is_dir(),
+              'nix_daemon': service_active('nix-daemon.service') or service_active('nix-daemon.socket'),
               'dbus_session': bool(os.environ.get('DBUS_SESSION_BUS_ADDRESS')),
               'pam_lock': Path('/etc/pam.d/brianos-lock').is_file(),
               'system_portal': bool(shutil.which('xdg-desktop-portal') or Path('/usr/lib/xdg-desktop-portal').exists()),
               'pipewire_session': bool(os.environ.get('XDG_RUNTIME_DIR') and Path(os.environ['XDG_RUNTIME_DIR'],'pipewire-0').exists())}
-    checks['services']={name:subprocess.run(['systemctl','is-active','--quiet',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0 for name in ['NetworkManager','bluetooth','upower']} if shutil.which('systemctl') else {}
-    fatal = ['x86_64','nix','python3'] + (['arch_linux'] if require_arch else [])
+    checks['services']={name:service_active(name) for name in ['NetworkManager','bluetooth','upower']}
+    fatal = ['x86_64','nix','python3','nix_store','nix_daemon'] + (['arch_linux'] if require_arch else [])
     missing = [k for k in fatal if not checks[k]]
     print(json.dumps({'checks': checks, 'home': str(home), 'fatal_missing': missing,
                       'note': 'D-Bus, PipeWire, PAM and GPU need checking in the real login session.'}, indent=2))
     if missing:
-        print('BrianOS doctor: missing requirements: '+', '.join(missing)+'. Run sudo bash arch/system-setup.sh first.', file=sys.stderr)
+        print('BrianOS doctor: missing requirements: '+', '.join(missing)+'. Run this command first:', file=sys.stderr)
+        print('  sudo bash '+shlex.quote(str(REPO/'arch/system-setup.sh')), file=sys.stderr)
     return not missing
 
 class Activation:
@@ -359,8 +384,9 @@ def main(argv=None):
     if args.command=='uninstall':
         if os.environ.get('XDG_CURRENT_DESKTOP','').startswith('BrianOS'):parser.error('Leave the BrianOS session before uninstalling')
         activation.uninstall();return 0
+    if not ensure_nix_ready():return 1
     if not doctor(home):return 1
-    if not Path('/etc/pam.d/brianos-lock').is_file():raise ValueError('Install host PAM prerequisites first: sudo bash arch/system-setup.sh')
+    if not Path('/etc/pam.d/brianos-lock').is_file():raise ValueError('Install host PAM prerequisites first: sudo bash '+shlex.quote(str(REPO/'arch/system-setup.sh')))
     builds=activation.root/'builds'
     builds.mkdir(parents=True, exist_ok=True)
     with (builds/'install.lock').open('a') as guard:
@@ -396,6 +422,7 @@ if __name__=='__main__':
     try:sys.exit(main())
     except subprocess.CalledProcessError as e:
         print('BrianOS install: Nix build failed with exit status '+str(e.returncode)+'.',file=sys.stderr)
-        print('BrianOS install: Read the Nix error above. Check systemctl status nix-daemon.socket, free space in /nix/store and your connection.',file=sys.stderr)
+        print('BrianOS install: Read the Nix error above. Check systemctl status nix-daemon.service, free space in /nix/store and your connection.',file=sys.stderr)
+        print('BrianOS install: If /nix/store is missing or the daemon is stopped, run: sudo bash '+shlex.quote(str(REPO/'arch/system-setup.sh')),file=sys.stderr)
         sys.exit(1)
     except (OSError,ValueError) as e:print('BrianOS install: '+str(e),file=sys.stderr);sys.exit(1)

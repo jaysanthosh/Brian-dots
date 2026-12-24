@@ -19,7 +19,16 @@ if modprobe uinput; then
 else
   echo 'QuickGaming TV requires kernel uinput support for controllers.' >&2
 fi
-systemctl enable --now nix-daemon.socket avahi-daemon.socket
+# The Arch nix package creates the daemon socket, not /nix/store. Nix clients
+# fail with `error: opening file "/nix/store": No such file or directory`
+# until the store directory exists. Create it as root, start the daemon and
+# initialize the store database before the first client opens it.
+install -d -m 0755 /nix
+install -d -m 1775 /nix/store
+if command -v nix-store >/dev/null 2>&1; then
+  nix-store --init || echo 'Nix store initialization did not finish. Run arch/system-setup.sh again.' >&2
+fi
+systemctl enable --now nix-daemon.service nix-daemon.socket avahi-daemon.socket
 # Allow the installing user to reach the Nix daemon socket on packages that
 # restrict it to the nix-users group. The change applies at the next login.
 if [[ -n ${SUDO_USER:-} && $SUDO_USER != root ]] && getent group nix-users >/dev/null && id "$SUDO_USER" >/dev/null 2>&1; then
