@@ -240,6 +240,7 @@ Changes:
 - The profile repository `jaysanthosh/jaysanthosh` got a new README: a wave banner, a row of main buttons, grouped tech badges, a single hero screenshot with a caption, a clean feature table, a centered toolbox, GitHub pulse cards, a Now list and contact links.
 - The profile repository description was updated.
 - This handoff was updated with the recent changes.
+- The Tests workflow then failed in `tests/test_system_updates.py` (`test_source_cache_uses_exact_commits_without_worktree_edits`): temp folder cleanup hit `OSError: [Errno 39] Directory not empty` in `updates/source.git/objects`. Git was still running automatic maintenance in the private source cache. `arch/update.py` now turns off `gc.auto` and `maintenance.auto` for its Git commands via `GIT_CONFIG_COUNT`.
 
 ## Current state
 

@@ -323,7 +323,10 @@ def source_ref(target, stream):
         return fallback
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1", GIT_CONFIG_GLOBAL=os.devnull,
-               GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="https:file")
+               GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="https:file",
+               # Keep Git from running background maintenance on the private cache.
+               GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="gc.auto", GIT_CONFIG_VALUE_0="0",
+               GIT_CONFIG_KEY_1="maintenance.auto", GIT_CONFIG_VALUE_1="false")
     repo = HOME / "brianos"
     cache = ROOT / "updates" / "source.git"
 
