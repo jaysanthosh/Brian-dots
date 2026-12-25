@@ -10,6 +10,16 @@
 
 This folder holds the guides, design notes, audits and validation reports for BrianOS. Start with the guide that matches what you want to do.
 
+## Start here
+
+| I want to | Read |
+| --- | --- |
+| Install, update or uninstall BrianOS | [One-command installer](ONE-COMMAND.md) |
+| Install Arch by hand | [Arch guide](ARCH.md) |
+| Fix a broken session or installer step | [Troubleshooting](TROUBLESHOOTING.md) |
+| Change the code or the docs | [Contributing](../CONTRIBUTING.md) |
+| Understand how it works | [Architecture](ARCHITECTURE.md) |
+
 ## Install and run
 
 | Document | What it covers |
