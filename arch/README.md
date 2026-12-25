@@ -53,3 +53,10 @@ An existing `~/.config/hypr` is not replaced. Nothing starts automatically on yo
 - `update.py`: transactional updates shared by the installer and Settings. It uses the same prebuilt release files.
 
 Run `python3 tests/test_arch_installer.py` to check activation and rollback in a temporary home.
+
+## Related docs
+
+- [One-command install](../docs/ONE-COMMAND.md)
+- [Arch guide](../docs/ARCH.md)
+- [Updates](../docs/UPDATES.md)
+- [Troubleshooting](../docs/TROUBLESHOOTING.md)
