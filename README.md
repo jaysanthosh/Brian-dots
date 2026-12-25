@@ -319,9 +319,11 @@ BrianOS includes work from many projects. Each component keeps its own license. 
 
 ## Contributors
 
-**2 contributors** · Thank you to everyone who helps build BrianOS. Join in by testing a fix, improving a guide or sharing an idea.
+**3 contributors** · Thank you to everyone who helps build BrianOS. Join in by testing a fix, improving a guide or sharing an idea.
 
 **Code & documentation:** [@jaysanthosh](https://github.com/jaysanthosh), [@v1z1er](https://github.com/v1z1er)
+
+**Ideas & feedback:** [@lintexz](https://github.com/lintexz)
 
 Read the [contribution guide](CONTRIBUTING.md) to report a bug, suggest a feature or send a change.
 
