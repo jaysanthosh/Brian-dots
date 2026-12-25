@@ -19,13 +19,13 @@
 [![Last commit](https://img.shields.io/github/last-commit/jaysanthosh/Brian-dots/main?style=flat-square&color=0ea5e9)](https://github.com/jaysanthosh/Brian-dots/commits/main)
 [![Stars](https://img.shields.io/github/stars/jaysanthosh/Brian-dots?style=flat-square&color=f59e0b)](https://github.com/jaysanthosh/Brian-dots/stargazers)
 
-[Install](#quick-install) · [Screenshots](#screenshots) · [Features](#features) · [Apps](#apps-included) · [Docs](#documentation) · [Contribute](#contributing-and-credits)
+[Install](#quick-install) · [Features](#features) · [Screenshots](#screenshots) · [Apps](#apps-included) · [Requirements](#requirements) · [Docs](#documentation) · [Contribute](#contributing-and-credits)
 
 </div>
 
 BrianOS is a complete desktop experience for Arch Linux and Arch-based systems. It pairs a patched Hyprland compositor with a Quickshell interface, Liquid Glass panels, a Dynamic Island, a full Control Center, Finder, Settings and a set of daily apps. Every part is renamed, themed and tuned for BrianOS.
 
-> **One command. A finished Arch desktop.** BrianOS prepares the host, builds or downloads the desktop and adds a separate login session. Your current desktop stays installed.
+> **One command. A finished Arch desktop.** BrianOS prepares the host, downloads the desktop and adds a separate login session. Your current desktop stays installed.
 
 ## Highlights
 
