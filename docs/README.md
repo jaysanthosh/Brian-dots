@@ -109,3 +109,11 @@ This folder holds the guides, design notes, audits and validation reports for Br
 - `screenshots/` holds the three images used in the [main README](../README.md).
 - `droppy-reference/` holds the comparison reference for the island work.
 - Several older reports keep their original file names and content for history.
+
+---
+
+<div align="center">
+
+<sub><a href="../README.md">Back to the main README</a> · <a href="../CONTRIBUTING.md">Contributing</a></sub>
+
+</div>
