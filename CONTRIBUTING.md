@@ -71,4 +71,3 @@ If your profile is missing after an update, check that GitHub links the commit t
 - [Arch guide](docs/ARCH.md)
 - [Updates](docs/UPDATES.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Code of conduct](CODE_OF_CONDUCT.md)
