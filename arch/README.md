@@ -8,7 +8,8 @@ curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install
 
 ## Manual installation
 
-Use this method for development or recovery. Do not mix it with a running one-command install. Run the commands as your normal user, without sudo.
+Use this method for development or recovery. Do not mix it with a running one-command install.
+Run the commands as your normal user, without sudo.
 
 ```bash
 git clone https://github.com/jaysanthosh/Brian-dots.git ~/.local/share/brianos/source
@@ -39,8 +40,8 @@ bash ~/.local/share/brianos/source/arch/install.sh uninstall         # remove Br
 ```
 
 Each command is safe to run again. `uninstall` needs a finished install first and must run outside the BrianOS session.
-
-`system-setup.sh` prepares host packages, Nix, the store directory and PAM as root. It checks free disk space first. It installs only the packages BrianOS needs and falls back to a full upgrade when the package database is stale or a conflict needs attention. It creates `/nix/store`, because the Arch `nix` package does not create that folder. It sets `sandbox = false` when the host has no value yet and keeps Nix build temporary files on disk at `/var/tmp`. It does not replace your display manager, GPU driver or network configuration.
+`system-setup.sh` prepares host packages, Nix, the store directory and PAM as root. It checks free disk space first. It installs only the packages BrianOS needs and falls back to a full upgrade when the package database is stale or a conflict needs attention. It creates `/nix/store`, because the Arch `nix` package does not create that folder.
+It sets `sandbox = false` when the host has no value yet and keeps Nix build temporary files on disk at `/var/tmp`. It does not replace your display manager, GPU driver or network configuration.
 
 An existing `~/.config/hypr` is not replaced. Nothing starts automatically on your current desktop during installation.
 
