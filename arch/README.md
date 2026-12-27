@@ -6,6 +6,12 @@ Read the [install guide](../docs/ONE-COMMAND.md) first. The recommended install 
 curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
+The one-command installer prints five numbered steps with timings and asks before it changes anything. Press **Enter** or type **1** to install, or **0** to cancel. Use `--doctor` to check the host without installing:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --doctor
+```
+
 ## Manual installation
 
 Use this method for development or recovery. Do not mix it with a running one-command install.

@@ -4,17 +4,29 @@
 curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
 ```
 
-Run the command in a terminal as your normal user. Type **1** to install or **0** / **Enter** to cancel.
+Run the command in a terminal as your normal user. The installer shows the install plan, then asks for confirmation. Press **Enter** or type **1** to install. Type **0** to cancel. Use `--yes` to skip the question.
 
 ## What happens
 
-1. The installer checks for x86_64 Linux, systemd, sudo, an Arch-based system and at least 8 GiB free on `/`.
-2. It downloads the BrianOS source to `~/.local/share/brianos/source`.
-3. It runs `arch/install.sh install`. That command prepares the host with sudo when needed: pacman installs Nix, Python, zstd and the host services, creates `/nix/store`, starts the Nix daemon and prepares PAM.
-4. It downloads the prebuilt desktop release from GitHub, checks its SHA-256, imports it into `/nix/store` and copies the BrianOS configuration and scripts to your home folder. Nothing compiles.
-5. It adds the **BrianOS** entry to your display manager and offers a restart.
+The installer prints five numbered steps. Each step shows its time when it finishes, and the desktop installer prints its own progress below step 4.
+
+1. **Prepare the source.** It checks the host, downloads the BrianOS source to `~/.local/share/brianos/source` and shows the current commit.
+2. **Install host packages and PAM.** When packages are missing, it runs `arch/system-setup.sh` with sudo: pacman installs Nix, Python, zstd and the host services, creates `/nix/store`, starts the Nix daemon and writes the PAM file. When everything is present, it skips this step.
+3. **Check the Nix store and system requirements.** It shows the detected system, user, graphics mode and free disk space, then checks Nix, the store, disk space and the host services.
+4. **Download and activate the desktop.** It downloads the prebuilt release from GitHub, checks its SHA-256, imports it into `/nix/store`, pins it as a Nix garbage-collection root and copies the BrianOS configuration and scripts to your home folder. Nothing compiles.
+5. **Add the login entry.** It adds the **BrianOS** entry to your display manager and offers a restart.
 
 Pick **BrianOS** in the session menu after the restart or after you log out. You can also start `start-brianos` from a TTY.
+
+## Check before you install
+
+Run the same installer with `--doctor` to check the host first. It does not install or change anything:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --doctor
+```
+
+The report lists the checks and names any missing requirement. It also shows the command to fix it.
 
 ## Speed and disk space
 
@@ -48,7 +60,7 @@ Read the file before sharing only the error part. Keep personal data out of logs
 
 If a step stops, read the last error line, fix the problem and run the same installer command again. Finished steps are kept. For the manual method, start again from the failed command. `arch/install.sh doctor` shows which requirement is missing.
 
-- If Nix reports `opening file "/nix/store": No such file or directory`, run `bash ~/.local/share/brianos/source/arch/install.sh install` again. It runs host setup when `/nix/store` is missing.
+- If Nix reports `opening file \"/nix/store\": No such file or directory`, run `bash ~/.local/share/brianos/source/arch/install.sh install` again. It runs host setup when `/nix/store` is missing.
 - If the disk is full or the download fails, free space on `/` and run the installer again.
 - If no prebuilt release exists for the current revision, the installer stops with a clear message instead of compiling. Wait for the release job or pick another time.
 
@@ -62,7 +74,7 @@ Leave the BrianOS session first, then run:
 curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
 ```
 
-The uninstaller removes the BrianOS login entry and restores the files the installer backed up.
+The uninstaller prints numbered steps, removes the BrianOS login entry and restores the files the installer backed up. It asks for confirmation first. Press **0** or **Enter** to cancel.
 
 ## Integrations
 
