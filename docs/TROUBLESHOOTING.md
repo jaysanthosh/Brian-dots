@@ -1,5 +1,27 @@
 # Troubleshooting and removal
 
+## Install, update and login
+
+Start with the requirement report. It does not change anything:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --doctor
+```
+
+Or use the local copy:
+
+```bash
+bash ~/.local/share/brianos/source/arch/install.sh doctor
+```
+
+- **The installer stops at a step.** Read the last error line, fix the problem and run the same command again. Finished steps are kept. Each step shows its number and its time.
+- **The installer says there is no prebuilt release.** The desktop is not compiled on your machine by default. Wait for the release job or run the install again when the release exists. `--build` compiles from source and needs about 25 GiB free and hours.
+- **The installer stops on disk space.** Free space on `/` or enlarge the disk. The prebuilt desktop needs about 8 GiB free.
+- **Nix says `opening file \"/nix/store\": No such file or directory`.** Run the installer again. It runs host setup when `/nix/store` is missing, or run `sudo bash ~/.local/share/brianos/source/arch/system-setup.sh`.
+- **The download fails.** Check the connection and run the installer again. A finished download is checked with SHA-256 before it is unpacked.
+- **The login entry is missing.** Run `bash ~/.local/share/brianos/source/arch/install.sh register-session` after a finished install.
+- **A manual checkout is old.** Run `git -C ~/.local/share/brianos/source pull --ff-only`, then run the install command again.
+
 ## Shell or shortcuts
 
 ```sh
@@ -10,15 +32,25 @@ brianos ipc call capture status
 brianos ipc call voice status
 ```
 
-Log: `~/.local/state/nixos-rice/shell.log`. Restart the shell with `rice-shell restart`. If an old process ended the restart with it, use `rice-shell start`. This can end an active screen recording.
+Shell log: `~/.local/state/nixos-rice/shell.log`. Restart the shell with `rice-shell restart`. If an old process ended the restart with it, use `rice-shell start`. This can end an active screen recording.
 
 Shortcuts are calculated when the Hyprland configuration loads. The managed switch applies the needed changes. Do not start several shells from separate autostart entries. Do not update the compositor apart from its plugins, patches and matched portal.
 
-## First install or compositor change
+## First session or compositor change
 
-NixOS activation does not replace an already running Hyprland binary. To use a new compositor version and its patches, start a new session when you can. Do not load plugins from a different version into an old process.
+BrianOS starts as a separate session. Log out or restart, then choose **BrianOS** in the session menu. You can also start `start-brianos` from a TTY.
 
-The module uses the Hyprland Lua configuration pinned by the flake. It is not made for arbitrary Hyprland versions from another distribution. Brightness keys need a backlight or DDC/CI support on the monitor. Some monitors do not support software brightness control.
+A new install does not replace a running desktop. Start a new BrianOS session when the compositor changes. Do not load plugins from a different version into an old process.
+
+The desktop uses the Hyprland build pinned by the flake. Brightness keys need a backlight or DDC/CI support on the monitor. Some monitors do not support software brightness control.
+
+If login returns to the TTY, record a start from a TTY without a graphical session:
+
+```bash
+(umask 077 && ~/.local/bin/brianos-session > "$HOME/brianos-login-$$.log" 2>&1)
+```
+
+Read the file before sharing only the error part. Keep personal data out of logs.
 
 ## Finder and glass
 
@@ -29,15 +61,6 @@ Finder uses Nautilus/GTK and feature overlays. Transparency also depends on the 
 Quick Look is the default previewer for supported formats while the BrianOS desktop profile is active. The previous external opener is kept. Space, Esc or a click outside closes the preview. Some codecs depend on the Qt Multimedia/GStreamer backend and GPU support.
 
 Quickshot needs a working portal and capture in the Wayland session. Personal screenshots and clipboard contents are not part of this repository. A unit test or build does not replace a visual check on another monitor or GPU.
-
-## Update
-
-```sh
-cd ~/brianos
-git pull
-```
-
-If you use the repository as a remote flake input, update only that input in your system flake and rebuild. Vendored shell sources do not change with `nix flake update`; replacing the upstream needs a review of the integrators. The source commit is recorded in `upstream/SOURCES.json`.
 
 ## Dynamic Island missing or glass showing only wallpaper
 
@@ -57,6 +80,14 @@ After unlock, `captureBlocked` can stay active for 1.5 seconds while captures se
 
 Intermediate control masks now use the real screen density and linear filtering, keeping SVG edges smooth. This fixes jagged edges at 150% scale and with control magnification without replacing icons or changing sizes. Rendering was compared in an isolated Xvfb. Check drivers and appearance on your Arch machine. Do not force Qt libraries from another distribution into the bundle environment.
 
-## Uninstall and roll back
+## Updates, rollback and uninstall
 
-Select another shell through `rice-shell` before you remove the module, so your appearance and associations are restored. Then remove the import or set `brianos.enable = false` and rebuild. Your user files are not deleted automatically. Restore your Hyprland/script backups if you want the previous configuration. You can also pick an earlier NixOS generation at boot.
+Run the same install command again to update. You can also update from **Settings → System Updates**. Each install is a separate generation; a failed update rolls back and the last good generation stays installed.
+
+Leave the BrianOS session first, then remove it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --uninstall
+```
+
+Uninstall restores the files the installer backed up and keeps personal settings, backups and Nix generations. To remove host packages you no longer need, review the package list in `arch/system-setup.sh` first and remove them yourself.
