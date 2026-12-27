@@ -15,6 +15,7 @@ This folder holds the guides, design notes, audits and validation reports for Br
 | I want to | Read |
 | --- | --- |
 | Install, update or uninstall BrianOS | [One-command installer](ONE-COMMAND.md) |
+| Show the profile and install in front of a client | [Demo day runbook](DEMO.md) |
 | Install Arch by hand | [Arch guide](ARCH.md) |
 | Fix a broken session or installer step | [Troubleshooting](TROUBLESHOOTING.md) |
 | Change the code or the docs | [Contributing](../CONTRIBUTING.md) |
@@ -25,6 +26,7 @@ This folder holds the guides, design notes, audits and validation reports for Br
 | Document | What it covers |
 | --- | --- |
 | [One-command installer](ONE-COMMAND.md) | Install, update and uninstall with `install.sh`; cache and release behavior |
+| [Demo day runbook](DEMO.md) | Pre-demo checks, the one-line install, manual steps and recovery |
 | [Arch guide](ARCH.md) | Manual Arch install, PAM, NVIDIA, session entry and the first test list |
 | [Arch installer notes](../arch/README.md) | The Arch scripts, their jobs and their tests |
 | [Updates](UPDATES.md) | Transactional updates, rollback and login behavior |
