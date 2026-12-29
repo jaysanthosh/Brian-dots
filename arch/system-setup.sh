@@ -86,7 +86,7 @@ if [[ -n ${SUDO_USER:-} && $SUDO_USER != root ]] && getent group nix-users >/dev
 fi
 
 # Prebuilt BrianOS store paths from the public cache.
-cache_content='extra-substituters = https://brianos.cachix.org\nextra-trusted-public-keys = brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
+cache_content=$'extra-substituters = https://brianos.cachix.org\nextra-trusted-public-keys = brianos.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
 cache_changed=0
 if [[ ! -f /etc/nix/brianos.conf || $(</etc/nix/brianos.conf) != "$cache_content" ]]; then
   printf '%s\n' "$cache_content" | install -Dm644 /dev/stdin /etc/nix/brianos.conf
