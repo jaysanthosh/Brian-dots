@@ -15,14 +15,14 @@ jobs:
         run: |
           set +e
           {
-            echo "=== integrate.py lines ==="
-            grep -n -C 8 "boxbutton.hoverFx" modules/brianos/tahoe-ui/integrate.py
-            echo "=== qml hoverFx lines ==="
-            grep -n -C 3 "hoverFx" upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml
-            echo "=== run integrate.py ==="
-            rm -rf /tmp/uiroot && cp -r upstream/brianos /tmp/uiroot
-            python3 modules/brianos/tahoe-ui/integrate.py /tmp/uiroot
-            echo "exit=$?"
+            echo "=== upstream dirs ==="
+            ls upstream
+            echo "=== tahoe-ui nix refs ==="
+            grep -rn "tahoe-ui" --include=*.nix . | head -20
+            echo "=== color lines 740-900 ==="
+            awk 'NR>=740 && NR<=900 && /color:|hoverFx|isPressed|editing/ {print NR": "$0}' upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml | head -60
+            echo "=== lines around 1270-1320 ==="
+            sed -n '1265,1325p' upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml
           } > diag.txt 2>&1
           cat diag.txt
-          echo "::error title=Diag::$(tr '\n' ' ' < diag.txt | cut -c1-8000)"
+          echo "::error title=Diag::$(tr '\n' ' ' < diag.txt | cut -c1-1200)"
