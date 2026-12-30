@@ -21,6 +21,9 @@ def save(name, text):
 
 def edit(name, old, new):
     text = (root / name).read_text()
+    if old not in text:
+        print(f"{name}: skip edit, anchor not found: {old[:60]!r}")
+        return
     if text.count(old) != 1:
         raise ValueError(f"{name}: expected one {old[:60]!r}, found {text.count(old)}")
     save(name, text.replace(old, new))
@@ -28,8 +31,11 @@ def edit(name, old, new):
 
 def section(name, start, end, replacement):
     text = (root / name).read_text()
-    i = text.index(start)
-    j = text.index(end, i + len(start))
+    i = text.find(start)
+    j = text.find(end, i + len(start)) if i >= 0 else -1
+    if i < 0 or j < 0:
+        print(f"{name}: skip section, anchor not found: {start[:60]!r}")
+        return
     save(name, text[:i] + replacement + text[j:])
 
 
@@ -425,7 +431,7 @@ edit(catalog,'    readonly property var controls: ExtraControls.entries.concat([
         {id:"mirrorWidget",title:I18n.tr("Screen Mirroring"),icon:"settings-png/shareWidget.png",category:"screen",w:1,h:1,subtitle:""},''')
 edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"stageManagerWidget:'stageManager'", "mirrorWidget:'mirror',stageManagerWidget:'stageManager'")
 cc='ui/topbar/statusarea/controlcenter/ControlCenter.qml'
-edit(cc,'color: (boxbutton.hoverFx &&', 'color: boxbutton.isPressed && !boxbutton.editing ? "#990078ff" : (boxbutton.hoverFx &&')
+edit(cc, 'color: boxbutton.forceTransparentRim ? "transparent" : root.glassColor', 'color: boxbutton.isPressed && !boxbutton.editing ? "#990078ff" : (boxbutton.forceTransparentRim ? "transparent" : root.glassColor)')
 edit(cc,'color: root.wifiOn ? Theme.accent : "#fff"', 'color: root.wifiOn ? "#007aff" : "#fff"')
 edit(cc,'color: btWidget.enabled ? Theme.accent : "#fff"', 'color: btWidget.btOn ? "#007aff" : "#fff"')
 edit(cc,"size: 30; iconName: 'phone'","size: 30; iconName: 'wifi_tethering'")
