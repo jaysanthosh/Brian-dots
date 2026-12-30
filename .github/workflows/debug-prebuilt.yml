@@ -15,14 +15,12 @@ jobs:
         run: |
           set +e
           {
-            echo "=== upstream dirs ==="
-            ls upstream
-            echo "=== tahoe-ui nix refs ==="
-            grep -rn "tahoe-ui" --include=*.nix . | head -20
-            echo "=== color lines 740-900 ==="
-            awk 'NR>=740 && NR<=900 && /color:|hoverFx|isPressed|editing/ {print NR": "$0}' upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml | head -60
-            echo "=== lines around 1270-1320 ==="
-            sed -n '1265,1325p' upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml
+            echo "=== rice.nix 495-545 ==="
+            sed -n '495,545p' modules/rice.nix
+            echo "=== BoxButton 810-845 ==="
+            sed -n '810,845p' upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml
+            echo "=== all color lines ==="
+            grep -n "color:" upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml
           } > diag.txt 2>&1
           cat diag.txt
           echo "::error title=Diag::$(tr '\n' ' ' < diag.txt | cut -c1-1200)"
