@@ -14,13 +14,29 @@ jobs:
       - name: Diagnose
         run: |
           set +e
-          {
-            echo "=== rice.nix 495-545 ==="
-            sed -n '495,545p' modules/rice.nix
-            echo "=== BoxButton 810-845 ==="
-            sed -n '810,845p' upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml
-            echo "=== all color lines ==="
-            grep -n "color:" upstream/brianos/ui/topbar/statusarea/controlcenter/ControlCenter.qml
-          } > diag.txt 2>&1
-          cat diag.txt
-          echo "::error title=Diag::$(tr '\n' ' ' < diag.txt | cut -c1-1200)"
+          rm -rf /tmp/uiroot /tmp/tahoemod
+          cp -r upstream/brianos /tmp/uiroot
+          cp -r modules/brianos/tahoe-ui /tmp/tahoemod
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('/tmp/tahoemod/integrate.py')
+          s = p.read_text()
+          old = '''def edit(name, old, new):
+              text = (root / name).read_text()
+              if text.count(old) != 1:
+                  raise ValueError(f"{name}: expected one {old[:60]!r}, found {text.count(old)}")
+              save(name, text.replace(old, new))'''
+          new = '''def edit(name, old, new):
+              text = (root / name).read_text()
+              if text.count(old) != 1:
+                  print("MISMATCH", name, "|", old.splitlines()[0][:80], "| count", text.count(old))
+                  return
+              save(name, text.replace(old, new))'''
+          assert old in s, "edit block not found"
+          p.write_text(s.replace(old, new))
+          PY
+          python3 /tmp/tahoemod/integrate.py /tmp/uiroot > /tmp/diag.txt 2>&1
+          echo "exit=$?" >> /tmp/diag.txt
+          cat /tmp/diag.txt | cut -c1-500 | head -60
+          msg=$(grep -E 'MISMATCH|Error|exit=' /tmp/diag.txt | tr '\n' ' ' | cut -c1-3000)
+          echo "::error title=Diag::$msg"
