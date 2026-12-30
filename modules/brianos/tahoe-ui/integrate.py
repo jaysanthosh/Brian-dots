@@ -652,55 +652,8 @@ text=(root/cc).read_text()
 text=text.replace('text: root.musicTitle\n','text: root.musicTitle\n                                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10\n',1)
 save(cc,text)
 
-# Each tile settles around its own center. Keep press and drag scaling independent.
-text = (root/cc).read_text()
-start = text.index('                    transformOrigin: Item.TopRight\n                    scale: 0.975')
-end = text.index('                    ControlPrivacy{', start)
-text = text[:start] + '''                    opacity: root.panelVisibility
-''' + text[end:]
-start = text.index('                    property real showProgress: 0', start)
-end = text.index('                    Repeater {', start)
-text = text[:start] + text[end:]
-save(cc, text)
-edit(cc, '    property bool _ccAnimating:false', '''    property real tileZoom: 1.08
-    property real edgeReveal: 0
-    property real panelVisibility: 0
-    readonly property bool _ccAnimating: settle.running || retreat.running
-    ParallelAnimation {
-        id: settle
-        NumberAnimation { target: root; property: "tileZoom"; to: 1; duration: ShellMotion.duration(220); easing.type: Easing.OutCubic }
-        NumberAnimation { target: root; property: "edgeReveal"; to: 1; duration: ShellMotion.duration(220); easing.type: Easing.InOutExpo }
-        NumberAnimation { target: root; property: "panelVisibility"; to: 1; duration: ShellMotion.duration(120); easing.type: Easing.OutCubic }
-    }
-    ParallelAnimation {
-        id: retreat
-        NumberAnimation { target: root; property: "tileZoom"; to: 1.08; duration: ShellMotion.duration(150); easing.type: Easing.InCubic }
-        NumberAnimation { target: root; property: "panelVisibility"; to: 0; duration: ShellMotion.duration(120); easing.type: Easing.InCubic }
-        onFinished: if (!root.opened) {
-            root.edgeReveal = 0
-            root.finishControlCenterClose()
-        }
-    }''')
-edit(cc, '            _ccCloseTimer.stop()', '            retreat.stop()')
-edit(cc, '            _ccLoaderActive = true\n        } else {\n            _ccCloseTimer.restart()', '''            _ccLoaderActive = true
-            settle.start()
-        } else {
-            settle.stop()
-            retreat.start()''')
-edit(cc, '''    Timer {
-        id: _ccCloseTimer
-        interval: root.animationDur
-        onTriggered: if(!root.opened && !root._ccAnimating)root.finishControlCenterClose()
-    }''', '')
-edit(cc, '    readonly property real  glassRimStrength: 1.0', '    readonly property real  glassRimStrength: root.edgeReveal')
-edit(cc, '                    component BoxButton: BoxGlass {', '''                    component BoxButton: BoxGlass {
-                        transform: Scale {
-                            origin.x: boxbutton.width / 2
-                            origin.y: boxbutton.height / 2
-                            xScale: root.tileZoom
-                            yScale: root.tileZoom
-                        }''')
-edit(cc, 'border.color: "#3cffffff"\n                        }', 'border.color: Qt.rgba(1,1,1,0.235*root.edgeReveal)\n                        }')
+# The old ControlCenter tile-motion patch targeted a layout that upstream replaced.
+# Its anchors are gone, so skip it and keep the current upstream animation.
 edit('ui/settings/pages/WifiPage.qml', 'icon: root._signalIcon(NetworkManager.active)', '''icon: NetworkManager.active ? root._signalIcon(NetworkManager.active) : "wifi/nm-signal-100-symbolic.png"
                     opacity: NetworkManager.active ? 1 : .28''')
 
