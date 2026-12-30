@@ -1,0 +1,43 @@
+name: Debug prebuilt
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prebuilt-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /opt/az
+          sudo docker image prune -af
+          df -h /
+      - name: Add swap space
+        run: |
+          if [[ ! -f /mnt/swapfile ]]; then
+            sudo fallocate -l 8G /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=8192
+            sudo chmod 600 /mnt/swapfile
+            sudo mkswap /mnt/swapfile
+            sudo swapon /mnt/swapfile
+          fi
+          free -h
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = 2
+            cores = 4
+      - name: Build the desktop (no -L, error focus)
+        run: |
+          set -o pipefail
+          if ! nix build --no-write-lock-file --no-link .#arch .#arch-mesa .#installer-setup >build.out 2>&1; then
+            tail -n 40 build.out
+            msg=$(grep -A 12 'error:' build.out | tail -n 60 | tr '\n' ' ' | cut -c1-3500)
+            if [ -z "$msg" ]; then msg=$(tail -n 12 build.out | tr '\n' ' ' | cut -c1-3500); fi
+            echo "::error title=Prebuilt debug failed::$msg"
+            exit 1
+          fi
