@@ -34,6 +34,27 @@ The installer does not compile the desktop. It only downloads the prebuilt relea
 
 The installer checks free disk space before it downloads anything. It needs about 8 GiB free on `/`. If the disk is full, free space or enlarge the disk, then run the same command again.
 
+## Installer options
+
+| Option | What it does |
+| --- | --- |
+| `--yes` | Skip the confirmation question |
+| `--graphics mesa` | Use the Mesa wrapper (default) |
+| `--graphics nvidia` | Use the host NVIDIA driver with the Mesa wrapper |
+| `--graphics none` | Do not install a graphics wrapper |
+| `--build` | Compile from source when no prebuilt release exists (development, needs about 25 GiB free and can take hours) |
+| `--uninstall` | Remove BrianOS and restore the files the installer backed up |
+| `--doctor` | Check the host requirements and print a report |
+| `--help` | Show help |
+
+## Build from source (development)
+
+Use `--build` only when you develop or when GitHub has no prebuilt release for the current revision. The installer passes it to `arch/install.sh install`. It needs about 25 GiB free on `/`, and the build can take hours. Normal installs never use it.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash -s -- --build
+```
+
 ## Arch, CachyOS and EndeavourOS
 
 `arch/system-setup.sh` keeps your existing GPU driver, display manager and network configuration. It installs only the packages BrianOS needs. If pacman reports a stale database or a conflict, the script runs a full upgrade with the normal prompts. NVIDIA works through a wrapper around the host driver. Hybrid graphics are experimental.
@@ -62,7 +83,7 @@ If a step stops, read the last error line, fix the problem and run the same inst
 
 - If Nix reports `opening file \"/nix/store\": No such file or directory`, run `bash ~/.local/share/brianos/source/arch/install.sh install` again. It runs host setup when `/nix/store` is missing.
 - If the disk is full or the download fails, free space on `/` and run the installer again.
-- If no prebuilt release exists for the current revision, the installer stops with a clear message instead of compiling. Wait for the release job or pick another time.
+- If no prebuilt release exists for the current revision, the installer stops with a clear message instead of compiling. Wait for the release job, pick another time, or pass `--build` to compile from source.
 
 A failure before session registration keeps the installed version. Uninstall restores managed files and preserves personal files.
 
