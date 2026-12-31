@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # BrianOS installer for Arch Linux and Arch-based distributions.
 # Usage: curl -fsSL https://raw.githubusercontent.com/jaysanthosh/Brian-dots/main/install.sh | bash
-# Options: --uninstall, --yes, --graphics mesa|nvidia|none, --doctor, --help
+# Options: --uninstall, --yes, --graphics mesa|nvidia|none, --build, --doctor, --help
 
 # A piped script (`curl ... | bash`) reads the script from stdin. The main body
 # runs inside a function so its stdin can come from the terminal (or /dev/null)
@@ -17,6 +17,7 @@ SOURCE=${BRIANOS_SOURCE:-$HOME/.local/share/brianos/source}
 GRAPHICS=mesa
 MODE=install
 ASSUME_YES=0
+BUILD=0
 STARTED=$SECONDS
 STEP=0
 TOTAL_STEPS=5
@@ -62,6 +63,7 @@ BrianOS installer for Arch Linux and Arch-based systems
 Options:
   --yes                  Skip the confirmation question
   --graphics MODE        mesa (default), nvidia or none
+  --build                Compile from source when no prebuilt release exists (development)
   --uninstall            Remove the installed BrianOS generation
   --doctor               Check the host requirements and print a report
   --help                 Show this help
@@ -116,6 +118,7 @@ while (( $# )); do
         --uninstall) MODE=uninstall ;;
         --doctor) MODE=doctor ;;
         --yes|-y) ASSUME_YES=1 ;;
+        --build) BUILD=1 ;;
         --graphics)
             (( $# >= 2 )) || fail 'Missing graphics mode. Use --graphics mesa, nvidia or none.'
             GRAPHICS=$2; shift ;;
@@ -203,8 +206,10 @@ fi
 # The prebuilt desktop is imported into the root filesystem. Stop before any
 # download when the disk cannot hold it, so pacman and Nix do not fill the disk.
 free_mib=$(( $(df -Pk / | awk 'NR==2 {print $4}') / 1024 ))
-if (( free_mib < 8192 )); then
-    fail "Not enough free disk space on /. BrianOS needs at least 8 GiB free, and only ${free_mib} MiB is free. Free space or enlarge the disk, then run the installer again."
+required_mib=8192
+(( BUILD )) && required_mib=25600
+if (( free_mib < required_mib )); then
+    fail "Not enough free disk space on /. BrianOS needs at least $(( required_mib / 1024 )) GiB free, and only ${free_mib} MiB is free. Free space or enlarge the disk, then run the installer again."
 fi
 
 printf '\n' >&2
@@ -212,15 +217,23 @@ say 'BrianOS installs a separate desktop session. Your current desktop and Hyprl
 note "System: ${PRETTY_NAME:-Arch Linux} · kernel $(uname -r)"
 note "User: $(id -un) · graphics mode: $GRAPHICS"
 note "Source folder: $SOURCE"
-note "Free disk space on /: ${free_mib} MiB (at least 8192 MiB is required)"
-note 'The desktop is a prebuilt download. Nothing is compiled.'
-note 'Your administrator password is needed for sudo.'
+note "Free disk space on /: ${free_mib} MiB (at least ${required_mib} MiB is required)"
+if (( BUILD )); then
+    note 'Source build requested: the desktop compiles locally and can take hours.'
+else
+    note 'The desktop is a prebuilt download. Nothing is compiled.'
+    note 'Your administrator password is needed for sudo.'
+fi
 printf '\n' >&2
 note 'Install plan:'
 note '1 · Prepare the BrianOS source'
 note '2 · Install host packages and PAM'
 note '3 · Check the Nix store and system requirements'
-note '4 · Download and unpack the prebuilt desktop'
+if (( BUILD )); then
+    note '4 · Compile the BrianOS desktop from source'
+else
+    note '4 · Download and unpack the prebuilt desktop'
+fi
 note '5 · Activate the BrianOS session and the login entry'
 
 if (( ! ASSUME_YES )); then
@@ -262,11 +275,17 @@ note 'The installer checks Nix, the Nix store, disk space and the host services.
 stage_ok 'Host checks are complete'
 
 stage 'Downloading and activating the BrianOS desktop'
-note 'The desktop files, daily apps and the BrianOS session are written now.'
-note 'Download progress, checksums and activation messages appear below.'
-bash "$SOURCE/arch/install.sh" install --graphics "$GRAPHICS" ||
+if (( BUILD )); then
+    note 'Compiling the desktop from source. This can take hours.'
+else
+    note 'The desktop files, daily apps and the BrianOS session are written now.'
+    note 'Download progress, checksums and activation messages appear below.'
+fi
+install_args=(install --graphics "$GRAPHICS")
+if (( BUILD )); then install_args+=(--build); fi
+bash "$SOURCE/arch/install.sh" "${install_args[@]}" ||
     fail 'The BrianOS install failed. Read the message above, fix the problem and run the installer again.'
-stage_ok 'Desktop downloaded, unpacked and activated'
+stage_ok 'Desktop ready and activated'
 
 stage 'Adding the login entry'
 session_entry="/usr/share/wayland-sessions/brianos-$(id -u).desktop"
