@@ -1,0 +1,41 @@
+name: Bug report
+about: Something in BrianOS is broken or does not behave as expected
+title: ''
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make BrianOS better. Short, specific reports are fixed fastest.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BrianOS revision
+      description: The output of `cat /etc/brianos-release` (or the install log line with the revision).
+  - type: dropdown
+    id: distro
+    attributes:
+      label: Distribution
+      options:
+        - Arch
+        - CachyOS
+        - EndeavourOS
+        - Fedora
+        - Ubuntu
+        - Linux Mint
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Paste the last lines of `~/.local/share/brianos/builds/*/install.log` or `journalctl --user -b`.
+      render: text
