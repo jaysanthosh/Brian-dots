@@ -283,13 +283,18 @@ jobs:
           set -o pipefail
           if ! nix build --no-write-lock-file --no-link -L .#arch .#arch-mesa .#installer-setup 2>&1 | tee build.log; then
             tail -n 60 build.log
-            echo "::error title=BrianOS prebuilt build failed::$(tail -n 12 build.log | tr '\n' ' ' | cut -c1-1200)"
+            summary=$(grep -Ei 'error:|valueerror|assertionerror|traceback' build.log | tail -n 4 || true)
+            [[ -n $summary ]] || summary=$(tail -n 12 build.log)
+            echo "::error title=BrianOS prebuilt build failed::$(printf '%s' "$summary" | tr '\n' ' ' | cut -c1-1200)"
             exit 1
           fi
       - name: Export prebuilt binaries
         run: |
-          set -euo pipefail
-          mkdir release
+          set -Eeuo pipefail
+          exec 2> >(tee export.err >&2)
+          trap 'code=$?; sleep 0.5; echo "::error title=Export prebuilt binaries failed::exit $code at line $LINENO: ${BASH_COMMAND:0:160} | $(tail -n 4 export.err 2>/dev/null | tr "\n" " " | cut -c1-800)"; exit $code' ERR
+          mkdir -p release
+          df -h /
           CACHE_OUTPUTS=1 installer/render.sh > release/install.sh
           bash -n release/install.sh
           nix eval --json --no-write-lock-file .#archOutputs > release/outputs.json
@@ -299,10 +304,11 @@ jobs:
           setup=$(python3 -c 'import json; print(json.load(open("release/outputs.json"))["installer-setup"])')
           nix path-info -r "$bundle" "$mesa" "$setup" | sort -u > paths.txt
           wc -l paths.txt
+          mapfile -t paths < paths.txt
           nix path-info --json -r "$bundle" "$mesa" "$setup" > info.json
           python3 -c 'import json; print(sum(p["narSize"] for p in json.load(open("info.json"))))' > store.size
           cat store.size
-          nix-store --export $(cat paths.txt) | zstd -T0 -3 > store.tar.zst
+          nix-store --export "${paths[@]}" | zstd -T0 -3 > store.tar.zst
           sha256sum store.tar.zst | awk '{print $1}' > store.sha256
           split -b 1800M -d -a 2 store.tar.zst release/store.tar.zst.part-
           rm store.tar.zst
